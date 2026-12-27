@@ -23,3 +23,16 @@ export {
   type TableResult,
   type TableRow,
 } from "./table.js";
+export {
+  suggestColumns,
+  type ColumnProfile,
+  type ColumnSuggestions,
+} from "./suggestions.js";
+export {
+  prepareTables,
+  type ColumnMapping,
+  type MappingIssue,
+  type PreparedRow,
+  type PreparedTable,
+  type PreparedTables,
+} from "./mapping.js";
