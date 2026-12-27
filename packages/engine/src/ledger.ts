@@ -1,5 +1,11 @@
-import { validScale } from "./amount.js";
-import type { MappingIssue, PreparedRow, PreparedTable, PreparedTables } from "./mapping.js";
+import { parseAmount, validScale } from "./amount.js";
+import {
+  validMapping,
+  type MappingIssue,
+  type PreparedRow,
+  type PreparedTable,
+  type PreparedTables,
+} from "./mapping.js";
 import { trimPadding } from "./table.js";
 
 export type LedgerCause = "matched" | "changed" | "only_a" | "only_b" | "unexplained";
@@ -48,24 +54,35 @@ function invalidInput(): LedgerResult {
   return { status: "INCONCLUSIVE", issues: [{ code: "invalid_prepared_input" }] };
 }
 
-// B03 owns parsing. Check the prepared row references and sums before using
-// them as an index. A duplicated zero-valued row can pass a sum check alone.
-function orderedRows(table: PreparedTable): PreparedRow[] | undefined {
+// Reuse B03's confirmed positions and format. A stale measure selection
+// or a duplicated zero-valued row can pass a sum check alone.
+function orderedRows(table: PreparedTable, scale: number): PreparedRow[] | undefined {
+  if (!Array.isArray(table?.rows) || !Array.isArray(table.headers)) return undefined;
   const count = table.rows.length;
+  if (!count || !validMapping(table.mapping, table.headers.length)) return undefined;
   const keys = table.mapping.keys;
-  if (!count || !keys.length) return undefined;
   const ordered = new Array<PreparedRow>(count);
   let sum = 0n;
   for (const record of table.rows) {
     if (!record || typeof record.units !== "bigint") return undefined;
     const { row, key, cells } = record;
     if (!Number.isInteger(row) || row < 1 || row > count || ordered[row - 1]) return undefined;
-    if (key.length !== keys.length || cells.length !== table.headers.length) return undefined;
+    if (
+      !Array.isArray(key) ||
+      key.length !== keys.length ||
+      !Array.isArray(cells) ||
+      cells.length !== table.headers.length
+    )
+      return undefined;
     for (const [i, position] of keys.entries()) {
       const value = key[i];
       if (typeof value !== "string" || !trimPadding(value) || value !== cells[position - 1])
         return undefined;
     }
+    const raw = cells[table.mapping.measure - 1];
+    if (typeof raw !== "string") return undefined;
+    const amount = parseAmount(raw, table.format, scale);
+    if (!amount.ok || amount.units !== record.units) return undefined;
     ordered[row - 1] = record;
     sum += record.units;
   }
@@ -123,12 +140,12 @@ function absolute(value: bigint): bigint {
 
 /** Partition confirmed B03 rows by exact raw key. No normalization or cause inference. */
 export function buildLedger(input: PreparedTables): LedgerResult {
-  if (input.status === "INCONCLUSIVE") return input;
-  if (!validScale(input.scale) || input.a.mapping.keys.length !== input.b.mapping.keys.length)
+  if (input?.status === "INCONCLUSIVE") return input;
+  if (input?.status !== "READY" || !validScale(input.scale)) return invalidInput();
+  const a = orderedRows(input.a, input.scale);
+  const b = orderedRows(input.b, input.scale);
+  if (!a || !b || input.a.mapping.keys.length !== input.b.mapping.keys.length)
     return invalidInput();
-  const a = orderedRows(input.a);
-  const b = orderedRows(input.b);
-  if (!a || !b) return invalidInput();
 
   const groups = new Map<string, Group>();
   const assignmentA = assign(a, "a", groups);

@@ -39,7 +39,7 @@ export type PreparedTables =
   | { status: "READY"; scale: number; a: PreparedTable; b: PreparedTable; gap: bigint }
   | { status: "INCONCLUSIVE"; issues: MappingIssue[] };
 
-function validMapping(mapping: ColumnMapping, width: number): boolean {
+export function validMapping(mapping: ColumnMapping, width: number): boolean {
   if (!Array.isArray(mapping?.keys) || !mapping.keys.length || mapping.keys.length >= width)
     return false;
   const positions = [...mapping.keys, mapping.measure];
