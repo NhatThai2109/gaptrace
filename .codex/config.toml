@@ -1,0 +1,6 @@
+[agents]
+# The cap excludes the primary thread. Allow two concurrent subagents.
+max_concurrent_threads_per_session = 2
+# Stops built-in agents from inheriting a more expensive model by accident.
+default_subagent_model = "gpt-6.2-sol"
+default_subagent_reasoning_effort = "medium"
