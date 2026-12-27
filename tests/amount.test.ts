@@ -10,7 +10,7 @@ describe("explicit amount grammar", () => {
     const raw = `-${"9".repeat(38)}.012345678901`;
     expect(parseAmount(raw, dot, 12)).toEqual({
       ok: true,
-      units: -BigInt("9".repeat(38) + "012345678901"),
+      units: -BigInt(`${"9".repeat(38)}012345678901`),
     });
   });
 
@@ -74,7 +74,7 @@ describe("explicit amount grammar", () => {
       "1\u00a0",
       "\ufeff9",
       "1\0",
-      "1" + " ".repeat(50_000) + "2",
+      `1${" ".repeat(50_000)}2`,
     ]) {
       expect(parseAmount(raw, us, 2).ok).toBe(false);
     }
@@ -199,6 +199,53 @@ describe("whole-column interpretation", () => {
         { side: "a", row: 2, code: "syntax" },
         { side: "b", row: 2, code: "blank" },
       ],
+    });
+  });
+});
+
+describe("review regressions", () => {
+  test("a missing cell is a row error with or without an explicit profile", () => {
+    const sparse = new Array<string>(2);
+    sparse[1] = "12.34";
+    for (const options of [{}, { a: dot }]) {
+      expect(parseAmountColumns(sparse, ["0"], options)).toEqual({
+        status: "INCONCLUSIVE",
+        issues: [{ side: "a", row: 1, code: "syntax" }],
+      });
+    }
+  });
+
+  test("untrusted runtime inputs never coerce a non-string to money", () => {
+    const invalid = JSON.parse('[42, null, true, {}, ["1"]]');
+    expect(parseAmountColumns(invalid, ["0"])).toEqual({
+      status: "INCONCLUSIVE",
+      issues: [1, 2, 3, 4, 5].map((row) => ({ side: "a", row, code: "syntax" })),
+    });
+  });
+
+  test("only resolved separators survive in the output and later caller edits have no effect", () => {
+    const format = { decimal: "dot", group: "none", extra: "private" } as const;
+    const result = parseAmountColumns(["1.25"], ["0"], { a: format });
+    Object.assign(format, { group: "comma" });
+    expect(result.status).toBe("READY");
+    if (result.status === "READY") expect(result.a.format).toStrictEqual(dot);
+  });
+
+  test("a shared scale from the other column resolves only equivalent zero readings", () => {
+    expect(parseAmountColumns(["0,000"], ["1.2340"])).toMatchObject({
+      status: "READY",
+      scale: 4,
+      gap: 12340n,
+    });
+    expect(parseAmountColumns(["1.2340"], ["-0,000"])).toMatchObject({
+      status: "READY",
+      scale: 4,
+      gap: -12340n,
+    });
+    expect(parseAmountColumns(["0,000"], ["0.000"])).toMatchObject({ status: "INCONCLUSIVE" });
+    expect(parseAmountColumns(["1,234", "-1,234"], ["0.0000"])).toMatchObject({
+      status: "INCONCLUSIVE",
+      issues: [{ side: "a", code: "ambiguous_format" }],
     });
   });
 });

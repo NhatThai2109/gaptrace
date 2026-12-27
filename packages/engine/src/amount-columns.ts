@@ -2,7 +2,6 @@ import {
   type AmountCellError,
   type AmountDigits,
   type AmountFormat,
-  MAX_SCALE,
   readAmount,
   toUnits,
   validFormat,
@@ -38,24 +37,23 @@ interface Candidate {
   format: AmountFormat;
   precision: number;
   cells: (AmountDigits | AmountCellError)[];
+  // Different readings of zero can change the scale without changing any amount.
+  alternative?: { format: AmountFormat; precision: number };
 }
 
 function scan(rows: readonly string[], format: AmountFormat): Candidate {
   let precision = 0;
-  const cells = rows.map((raw) => {
+  // Array.from visits sparse positions too. A missing cell is an error, never an omission.
+  const cells = Array.from(rows, (raw) => {
     const cell = readAmount(raw, format);
     if (typeof cell !== "string") precision = Math.max(precision, cell.precision);
     return cell;
   });
-  return { format, precision, cells };
+  return { format: { decimal: format.decimal, group: format.group }, precision, cells };
 }
 
 // Group-enabled formats also admit plain digits. Prefer no grouping when unused.
-function detect(
-  rows: readonly string[],
-  side: Side,
-  scale: number | undefined,
-): Candidate | AmountIssue[] {
+function detect(rows: readonly string[], side: Side): Candidate | AmountIssue[] {
   const dot = scan(rows, { decimal: "dot", group: "comma" });
   const comma = scan(rows, { decimal: "comma", group: "dot" });
   const issues: AmountIssue[] = [];
@@ -69,7 +67,9 @@ function detect(
     const second = comma.cells[i];
     if (typeof first === "string" && typeof second === "string") {
       issues.push({ side, row: i + 1, code: first === "syntax" ? second : first });
-    } else if (typeof first === "string" || typeof second === "string") {
+      continue;
+    }
+    if (typeof first === "string" || typeof second === "string") {
       restricted.push(i + 1);
       if (typeof first === "string") commaOnly = true;
       else dotOnly = true;
@@ -88,42 +88,58 @@ function detect(
   }
   if (dotOnly) return dot;
   if (commaOnly) return comma;
-  const sameScale =
-    dot.precision === comma.precision ||
-    (scale !== undefined && scale >= Math.max(dot.precision, comma.precision));
-  if (sameValues && sameScale) return hasComma && !hasDot ? comma : dot;
-  issues.push({ side, code: "ambiguous_format", choices: [dot.format, comma.format] });
-  return issues;
+  if (!sameValues) {
+    issues.push({ side, code: "ambiguous_format", choices: [dot.format, comma.format] });
+    return issues;
+  }
+  const [preferred, other] =
+    hasComma && !hasDot ? ([comma, dot] as const) : ([dot, comma] as const);
+  if (preferred.precision !== other.precision) {
+    preferred.alternative = { format: other.format, precision: other.precision };
+  }
+  return preferred;
+}
+
+function inspect(
+  rows: readonly string[],
+  side: Side,
+  format?: AmountFormat,
+): Candidate | AmountIssue[] {
+  if (format !== undefined && !validFormat(format)) return [{ side, code: "invalid_format" }];
+  if (rows.length === 0) return [{ side, code: "empty_column" }];
+  return format ? scan(rows, format) : detect(rows, side);
+}
+
+// An undecided column cannot force its own scale or resolve another undecided column.
+function minimumScale(candidate: Candidate | AmountIssue[]): number {
+  if (Array.isArray(candidate)) return 0;
+  return Math.min(candidate.precision, candidate.alternative?.precision ?? candidate.precision);
 }
 
 interface PreparedColumn {
   format: AmountFormat;
-  precision: number;
   cells: AmountDigits[];
 }
 
 function prepare(
-  rows: readonly string[],
+  candidate: Candidate | AmountIssue[],
   side: Side,
-  format: AmountFormat | undefined,
-  scale: number | undefined,
+  scale: number,
 ): PreparedColumn | AmountIssue[] {
-  if (format !== undefined && !validFormat(format)) return [{ side, code: "invalid_format" }];
-  if (rows.length === 0) return [{ side, code: "empty_column" }];
-  const candidate = format ? scan(rows, format) : detect(rows, side, scale);
   if (Array.isArray(candidate)) return candidate;
-
   const issues: AmountIssue[] = [];
+  const { format, alternative } = candidate;
+  const ambiguous = alternative && scale < Math.max(candidate.precision, alternative.precision);
   const cells: AmountDigits[] = [];
   for (const [i, cell] of candidate.cells.entries()) {
     if (typeof cell === "string") issues.push({ side, row: i + 1, code: cell });
-    else if (cell.precision > (scale ?? MAX_SCALE))
+    else if (!ambiguous && cell.precision > scale)
       issues.push({ side, row: i + 1, code: "precision" });
     else cells.push(cell);
   }
-  return issues.length
-    ? issues
-    : { format: candidate.format, precision: candidate.precision, cells };
+  if (ambiguous)
+    issues.push({ side, code: "ambiguous_format", choices: [format, alternative.format] });
+  return issues.length ? issues : { format, cells };
 }
 
 function total(column: PreparedColumn, scale: number): AmountColumn {
@@ -141,13 +157,15 @@ export function parseAmountColumns(
   if (scale !== undefined && !validScale(scale)) {
     return { status: "INCONCLUSIVE", issues: [{ code: "invalid_scale" }] };
   }
-  const left = prepare(a, "a", options.a, scale);
-  const right = prepare(b, "b", options.b, scale);
+  const profileA = inspect(a, "a", options.a);
+  const profileB = inspect(b, "b", options.b);
+  const shared = scale ?? Math.max(minimumScale(profileA), minimumScale(profileB));
+  const left = prepare(profileA, "a", shared);
+  const right = prepare(profileB, "b", shared);
   if (Array.isArray(left) || Array.isArray(right)) {
     const issues = Array.isArray(left) ? left : [];
     return { status: "INCONCLUSIVE", issues: Array.isArray(right) ? issues.concat(right) : issues };
   }
-  const shared = scale ?? Math.max(left.precision, right.precision);
   const first = total(left, shared);
   const second = total(right, shared);
   return { status: "READY", scale: shared, a: first, b: second, gap: second.sum - first.sum };
