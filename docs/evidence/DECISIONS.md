@@ -1,0 +1,70 @@
+# Decision log
+
+## 27 December 2026 · Evidence for the problem
+
+The owner asked for difficult public examples when personal cases were unavailable. We replaced the planned interview anecdotes with [source-linked failure modes and synthetic cases](../01-understand.md). Personal investigation time, savings and the owner's usual spreadsheet workflow remain unknown. An actual timed trial requires fresh cases.
+
+## 27 December 2026 · Codex in Orca
+
+The owner confirmed Codex in Orca and requested Codex only. The exact integration type is unknown. The owner's screenshot shows GPT-6.3-Astra selected with Ultra. A picker selection is evidence of an option, with no guarantee about a particular execution.
+
+| Work | Requested setting | Reason or open point |
+|---|---|---|
+| Stage 2 planning | GPT-6.3-Astra · Ultra | The owner requested extra effort when choosing scope and evaluating competing designs. |
+| Architecture, algorithms, review and programming | GPT-6.3-Astra · High | The owner raised effort for decisions that affect correctness and chose the same model for implementation. Use High for dedicated sessions. |
+| Test runs | GPT-6.1-Sol · High | The owner chose the model. We retained the QA role's prior High effort as a working assumption. |
+| Read-only research and evidence | GPT-6.2-Sol · Medium and GPT-6-Luna · High, respectively | Keep the original roles for bounded lookups and clerical work. |
+
+The [original defaults](../CHALLENGE_BRIEF.md) remain in the preserved brief. The new choices govern routine work. Revisit the comparison pair and independent verifier model before Build so the experiments stay meaningful and within budget. The lead cannot change the owner's selection.
+
+## 27 December 2026 · Subagent count
+
+The [official reference](https://learn.chatgpt.com/docs/agent-configuration/subagents.md#global-settings) counts spawned threads separately from the primary. The [project setting](../../.codex/config.toml) is therefore 2 to enforce the intended limit of a lead and two concurrent helpers. The brief's example used 3. The [model reference](https://learn.chatgpt.com/docs/models.md) and available session model list were checked before delegating. Automatic loading by Orca remains unverified.
+
+## Initial finding · Product name
+
+An unrelated [PyPI project](https://pypi.org/project/gaptrace/) uses the same command. [Naming notes](../research/alternatives.md#working-name) propose TallyWitness for consideration. The later publication decision retains GapTrace.
+
+## 27 December 2026 · Owner approval and publication
+
+The owner accepted the three Understand outcomes and chose the public name `gaptrace`. The owner also authorized the first push and GitHub issues. The [repository](https://github.com/NhatThai2109/gaptrace), [research PR](https://github.com/NhatThai2109/gaptrace/pull/28), [planning PR](https://github.com/NhatThai2109/gaptrace/pull/29) and 27 issues are public. Retain the CLI name collision as a distribution risk. Neither merge nor further integrations follow automatically from publication.
+
+## 27 December 2026 · Proposed safeguards
+
+The [algorithm challenge](../adversarial-cases.md) showed that equal amounts can exchange row references while every sum still agrees. Reserve VERIFIED for comparisons with a separately trusted digest. Identify collisions before consuming any row. Block overlapping repairs and withhold a cutoff explanation until comparable windows exist. Owner approval is pending.
+
+Use the owner's programming choice of Astra High for the future verifier in its own isolated session. The original model comparison remains a proposed exception for one measured task. Confirm the pair before running it.
+
+## 27 December 2026 · Build starts with CI only
+
+The owner approved Stage 2 and the start of Stage 3 using Astra High. Permission covers the [read-only CI workflow](../../.github/workflows/ci.yml) for pull requests and pushes to main. Website deployment is still withheld. Keep the worksheet, React components and browser checks for the interactive milestone. B01 builds the browser worker and CLI from one strict engine package without adding a placeholder site.
+
+## 27 December 2026 · Decimal ambiguity
+
+B02 considers two formats equivalent only if every amount and the final shared scale agree. Equal totals by themselves cannot resolve ambiguity. A fixed scale cannot silently convert excess fractional precision into a thousands separator. The [parser decision](../adr/002-exact-arithmetic.md) and [regression record](B02.md) explain why a zero can be resolved when the other column independently requires enough precision.
+
+## 27 December 2026 · TradePulse walkthrough
+
+The owner approved [P02](https://github.com/NhatThai2109/gaptrace/issues/32) during Build. Retain GapTrace and use the [promotion claim case](../promotion-claims.md) to show why a reviewer would hold a batch with equal totals. An import comparison uses the existing two-file contract. A stock transfer would require batch inventory, expiry, demand, authorization and an external write. Defer that separate application until after the challenge.
+
+Keep the same source bytes, general engine, milestones and freeze. Sample labels belong in the walkthrough and worksheet sample only. When time is short, drop the business framing before cutting the generic offset example. No deployment, external integration, payment approval or implementation work follows from this decision.
+
+## 27 December 2026 · B03 input boundary
+
+The [shared host adapter](../../apps/shared/input.ts) accepts bytes or a string with an explicit comma or tab delimiter. Copy file bytes and encode pasted text exactly once. Reject unpaired surrogates before encoding. Keep the original BOM and line endings in the byte snapshot for future hashing. Only the [engine scanner](../../packages/engine/src/table.ts) consumes a leading BOM. Its host-supplied UTF-8 decoder must be fatal and preserve embedded BOMs. This keeps platform APIs out of the engine.
+
+The scanner counts unescaped field bytes and logical records using the [table grammar](../certificate-spec.md#4-tables-and-amounts). Header diagnostics use row 0. Data records and columns start at 1. A structural error stops that source before any partial table escapes. Quoted control characters and formula-like text stay inert data. Export escaping remains a separate task.
+
+[Suggestions](../../packages/engine/src/suggestions.ts) are advisory. They use per-cell syntax and cannot settle a column's decimal convention. Leave equally ranked choices open. If a named ID or amount column is unusable, avoid substituting unrelated notes or quantities. Use [confirmed positions](../../packages/engine/src/mapping.ts) for every run. Keep a row with an invalid key in its original position when passing measures to B02. Return issues without totals and require correction. Key text is never trimmed for matching.
+
+## 27 December 2026 · B04 raw-key ledger
+
+The owner requested GPT-6.3-Astra xHigh for B04. This applies to this issue. Keep the test runner at GPT-6.1-Sol High. The [run log](MODEL_LOG.md) records which settings could be observed.
+
+Use the [B04 assignment rules](../adr/001-assignment.md#b04--exact-raw-keys) until B06 adds evidence for individual copies. A repeated key is one unresolved group even when every amount offsets. Count every row, including credits and zeros. Expose the warning and keep the grouped gross separate from any item-level claim. Reusing the B03 mapping guard and exact parser prevents stale measure selections from silently producing a complete ledger.
+
+## 27 December 2026 · B05 local processing and publication
+
+The owner requested GPT-6.3-Astra xHigh for [B05](B05.md) and separately approved enabling GitHub Pages for this static comparison from the gh-pages branch, including a signed-out smoke test. This supersedes the earlier deployment hold for B05 only. Keep PR checks read-only and leave merges to the owner. Further integrations, releases, costs and secrets still require approval.
+
+The first worksheet compares one raw key and one amount on each side. Require confirmation for user files, including number-format choices when detection is ambiguous. Only the bundled synthetic example has a predetermined mapping. A repeated key can occur in identical files. Keep the group unresolved and avoid asserting that rows differ solely because their key repeats. Preserve hidden characters for matching and escape them in key labels.

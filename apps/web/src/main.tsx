@@ -1,0 +1,305 @@
+import "@fontsource-variable/plus-jakarta-sans";
+import "./style.css";
+import { Icon } from "./icons.js";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createRoot } from "react-dom/client";
+import sampleA from "../../../fixtures/understand/offset/a.csv?raw";
+import sampleB from "../../../fixtures/understand/offset/b.csv?raw";
+import { Guide } from "./common.js";
+import { Inputs, nameOf, type Selection } from "./Inputs.js";
+import mark from "./mark.svg";
+import type {
+  Command,
+  Evidence,
+  Fields,
+  Item,
+  Page,
+  Pair,
+  Profile,
+  Reply,
+  Source,
+  Summary,
+} from "./protocol.js";
+import { Results, RowEvidence } from "./Results.js";
+import { Review } from "./Review.js";
+import ComparisonWorker from "./worker.ts?worker&inline";
+
+const titles = {
+  files: "Compare two files",
+  review: "Review columns",
+  result: "Comparison results",
+  reading: "Reading files",
+  comparing: "Comparing rows",
+};
+type Stage = keyof typeof titles;
+const sampleFields: Fields = { key: 1, measure: 2, format: "dot" };
+const empty: Selection = { a: null, b: null };
+
+function Worksheet() {
+  const [sources, setSources] = useState<Selection>(empty);
+  const [stage, setStage] = useState<Stage>("files");
+  const [error, setError] = useState("");
+  const [guide, setGuide] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [profiles, setProfiles] = useState<Pair<Profile>>();
+  const [fields, setFields] = useState<Pair<Fields>>();
+  const [summary, setSummary] = useState<Summary>();
+  const [entries, setEntries] = useState<Page<Item>>();
+  const [filtered, setFiltered] = useState(false);
+  const [detail, setDetail] = useState<{ item: Item; rows: Page<Evidence> }>();
+  const [session, setSession] = useState(0);
+  const worker = useRef<Worker | null>(null);
+  const sample = useRef(false);
+  const requested = useRef<Item | null>(null);
+  const title = useRef<HTMLHeadingElement>(null);
+  const alert = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (error) alert.current?.focus();
+    else if (stage !== "files" || session > 0) title.current?.focus();
+  }, [stage, session, error]);
+
+  const clearResult = useCallback(() => {
+    requested.current = null;
+    setDetail(undefined);
+    setSummary(undefined);
+    setEntries(undefined);
+    setFiltered(false);
+  }, []);
+  function reset(next: Selection = empty) {
+    worker.current?.terminate();
+    worker.current = null;
+    setReady(false);
+    setSession((n) => n + 1);
+    setSources(next);
+    sample.current = false;
+    setProfiles(undefined);
+    setFields(undefined);
+    setError("");
+    clearResult();
+    setStage("files");
+  }
+  const fail = useCallback(() => {
+    worker.current?.terminate();
+    worker.current = null;
+    setReady(false);
+    setStage("files");
+    setSources(empty);
+    setFields(undefined);
+    setProfiles(undefined);
+    sample.current = false;
+    clearResult();
+    setError("The local worker stopped. Start over to retry in a current browser.");
+  }, [clearResult]);
+  const send = useCallback(
+    (command: Command) => {
+      try {
+        if (!worker.current) throw Error("Unavailable");
+        worker.current.postMessage(command);
+      } catch {
+        fail();
+      }
+    },
+    [fail],
+  );
+
+  useEffect(() => {
+    let active: Worker;
+    try {
+      active = new ComparisonWorker({ name: `gaptrace-${session}` });
+    } catch {
+      fail();
+      return;
+    }
+    worker.current = active;
+    active.onerror = active.onmessageerror = () => {
+      if (worker.current === active) fail();
+    };
+    active.onmessage = ({ data }: MessageEvent<Reply>) => {
+      // Cancel and reset retire the entire run, including already queued messages.
+      if (worker.current !== active) return;
+      switch (data.type) {
+        case "ready":
+          setReady(true);
+          break;
+        case "profiles": {
+          setProfiles(data.profiles);
+          if (sample.current) {
+            const selected = { a: sampleFields, b: sampleFields };
+            setFields(selected);
+            send({ type: "compare", fields: selected });
+          } else {
+            setFields({ a: data.profiles.a.suggestion, b: data.profiles.b.suggestion });
+            setStage("review");
+          }
+          break;
+        }
+        case "result":
+          setEntries(data.entries);
+          setSummary(data.summary);
+          setStage("result");
+          break;
+        case "entries":
+          setEntries(data.entries);
+          break;
+        case "rows": {
+          const item = requested.current;
+          if (item?.id === data.id) setDetail({ item, rows: data.rows });
+          break;
+        }
+        case "error":
+          clearResult();
+          setStage(data.stage === "read" ? "files" : "review");
+          setError(data.message);
+      }
+    };
+    return () => active.terminate();
+  }, [session, fail, send, clearResult]);
+
+  function read(files: Pair<Source>, isSample = false) {
+    setSources(files);
+    sample.current = isSample;
+    setStage("reading");
+    setError("");
+    send({ type: "read", sources: files });
+  }
+  const names = sample.current
+    ? { a: "Distributor submission", b: "Staging export" }
+    : { a: sources.a ? nameOf(sources.a) : "", b: sources.b ? nameOf(sources.b) : "" };
+  const busy = stage === "reading" || stage === "comparing";
+  const intro =
+    stage === "files"
+      ? "Find missing rows and changed amounts, even when totals match."
+      : stage === "review"
+        ? "Check the suggested columns. Keys match exactly, including spaces and leading zeros."
+        : sample.current
+          ? "TradePulse sample · Synthetic promotion claims in thousands of VND."
+          : "Only the selected keys and amounts are compared.";
+  return (
+    <>
+      <header>
+        <div className="nav">
+          <div className="brand">
+            <img src={mark} width="36" height="36" alt="" />
+            GapTrace
+          </div>
+          <div className="privacy">
+            <Icon name="ShieldCheck" />
+            Local processing
+          </div>
+          <button type="button" className="plain" onClick={() => setGuide(true)}>
+            <Icon name="CircleHelp" />
+            How it works
+          </button>
+        </div>
+      </header>
+      <main>
+        <div className="intro">
+          <div>
+            <h1 tabIndex={-1} ref={title}>
+              {titles[stage]}
+            </h1>
+            {!busy && <p>{intro}</p>}
+          </div>
+          {!busy && (stage !== "files" || sources.a || sources.b || error) && (
+            <button type="button" className="plain" onClick={() => reset()}>
+              <Icon name="RotateCcw" />
+              Start over
+            </button>
+          )}
+        </div>
+        {error && (
+          <div tabIndex={-1} role="alert" className="alert" ref={alert}>
+            <Icon name="CircleAlert" />
+            {error}
+          </div>
+        )}
+        {busy && (
+          <div className="sheet progress">
+            <Icon name="LoaderCircle" className="spin" />
+            <p role="status">Processing locally in this tab…</p>
+            <button type="button" className="secondary" onClick={() => reset()}>
+              Cancel
+            </button>
+          </div>
+        )}
+        {!ready && !error && <p role="status">Starting local processing…</p>}
+        {ready && stage === "files" && (
+          <Inputs
+            sources={sources}
+            change={(next) => {
+              setSources(next);
+              setError("");
+            }}
+            read={() => {
+              if (sources.a && sources.b) read({ a: sources.a, b: sources.b });
+            }}
+            sample={() =>
+              read(
+                {
+                  a: { data: sampleA, delimiter: "comma" },
+                  b: { data: sampleB, delimiter: "comma" },
+                },
+                true,
+              )
+            }
+          />
+        )}
+        {stage === "review" && profiles && fields && (
+          <Review
+            profiles={profiles}
+            fields={fields}
+            names={names}
+            change={(next) => {
+              setFields(next);
+              setError("");
+            }}
+            back={() => reset(sample.current ? empty : sources)}
+            compare={() => {
+              setStage("comparing");
+              setError("");
+              send({ type: "compare", fields });
+            }}
+          />
+        )}
+        {stage === "result" && profiles && fields && entries && summary && (
+          <Results
+            summary={summary}
+            entries={entries}
+            names={names}
+            profiles={profiles}
+            fields={fields}
+            edit={() => {
+              clearResult();
+              setStage("review");
+            }}
+            filtered={filtered}
+            load={(start, only) => {
+              setFiltered(only);
+              send({ type: "entries", start, differences: only });
+            }}
+            inspect={(item) => {
+              requested.current = item;
+              send({ type: "rows", id: item.id, start: 0 });
+            }}
+          />
+        )}
+        {detail && profiles && (
+          <RowEvidence
+            {...detail}
+            profiles={profiles}
+            load={(start) => send({ type: "rows", id: detail.item.id, start })}
+            close={() => {
+              requested.current = null;
+              setDetail(undefined);
+            }}
+          />
+        )}
+      </main>
+      {guide && <Guide close={() => setGuide(false)} />}
+    </>
+  );
+}
+
+const root = document.getElementById("root");
+if (root) createRoot(root).render(<Worksheet />);
