@@ -1,13 +1,12 @@
 import { defineConfig } from "vite";
 
-// Build the worker by itself until the first worksheet is ready.
 export default defineConfig({
+  base: "./",
+  // Include every font subset in the stylesheet. A key containing a new
+  // script must never cause a font request after the files are selected.
   build: {
+    license: { fileName: "licenses.txt" },
     target: "es2023",
-    lib: {
-      entry: "src/worker.ts",
-      formats: ["es"],
-      fileName: () => "worker.js",
-    },
+    assetsInlineLimit: (path) => path.endsWith(".woff2"),
   },
 });

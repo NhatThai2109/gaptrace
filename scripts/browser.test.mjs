@@ -147,7 +147,7 @@ test("structural errors omit cell text, ambiguous decimals require a choice, edi
 
 test("cancel drops the active worker and permits an immediate new run", async (t) => {
   const page = await worksheet(t);
-  const big = fixture("many.csv", "id,amount\n" + "old,30\n".repeat(190000));
+  const big = fixture("many.csv", `id,amount\n${"old,30\n".repeat(190000)}`);
   await select(page, big, big);
   await button(page, "Cancel").click();
   await see(page, "Compare two files");

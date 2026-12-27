@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { runInNewContext } from "node:vm";
 
 const version = JSON.parse(readFileSync("packages/engine/package.json", "utf8")).version;
 const runCli = (...args) =>
@@ -21,9 +20,22 @@ test("an unsupported command never reports a successful run", () => {
   assert.match(result.stderr, /Usage/);
 });
 
-test("the worker bundle starts with only postMessage available", () => {
-  const messages = [];
-  const code = readFileSync("apps/web/dist/worker.js", "utf8");
-  runInNewContext(code, { postMessage: (message) => messages.push(structuredClone(message)) });
-  assert.deepEqual(messages, [{ type: "ready", engineVersion: version }]);
+test("the built worksheet restricts connections and loads assets relative to the project", () => {
+  const html = readFileSync("apps/web/dist/index.html", "utf8");
+  assert.match(html, /http-equiv="Content-Security-Policy"/);
+  for (const rule of [
+    "default-src 'none'",
+    "connect-src 'none'",
+    "script-src 'self'",
+    "worker-src blob:",
+    "form-action 'none'",
+  ]) {
+    assert.ok(html.includes(rule), rule);
+  }
+  const assets = [...html.matchAll(/(?:src|href)="([^"]+)"/g)];
+  assert.ok(assets.length >= 3);
+  for (const [, url] of assets) {
+    assert.ok(url.startsWith("./assets/"));
+    assert.ok(readFileSync(`apps/web/dist/${url}`).length);
+  }
 });

@@ -2,5 +2,8 @@
   "formatter": {
     "indentStyle": "space",
     "lineWidth": 100
+  },
+  "files": {
+    "includes": ["**", "!!**/dist", "!!**/coverage"]
   }
 }
