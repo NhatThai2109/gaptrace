@@ -1,0 +1,11 @@
+{
+  "name": "@gaptrace/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@gaptrace/engine": "0.0.0"
+  }
+}
