@@ -42,3 +42,9 @@ The owner approved Stage 2 and the start of Stage 3 using Astra High. Permission
 ## 27 December 2026 · Decimal ambiguity
 
 B02 considers two formats equivalent only if every amount and the final shared scale agree. Equal totals by themselves cannot resolve ambiguity. A fixed scale cannot silently convert excess fractional precision into a thousands separator. The [parser decision](../adr/002-exact-arithmetic.md) and [regression record](B02.md) explain why a zero can be resolved when the other column independently requires enough precision.
+
+## 27 December 2026 · TradePulse walkthrough
+
+The owner approved [P02](https://github.com/NhatThai2109/gaptrace/issues/32) during Build. Retain GapTrace and use the [promotion claim case](../promotion-claims.md) to show why a reviewer would hold a batch with equal totals. An import comparison uses the existing two-file contract. A stock transfer would require batch inventory, expiry, demand, authorization and an external write. Defer that separate application until after the challenge.
+
+Keep the same source bytes, general engine, milestones and freeze. Sample labels belong in the walkthrough and worksheet sample only. When time is short, drop the business framing before cutting the generic offset example. No deployment, external integration, payment approval or implementation work follows from this decision.

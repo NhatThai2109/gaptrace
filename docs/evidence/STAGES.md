@@ -38,6 +38,8 @@ The [Plan PR](https://github.com/NhatThai2109/gaptrace/pull/29) is open and has 
 
 **B02.** The owner requested exact amounts and continuation with the same model choices after an interruption. [PR #31](https://github.com/NhatThai2109/gaptrace/pull/31) adds scaled BigInt parsing and column-level format decisions. The [test record](B02.md) links the initial failures, implementation and four review regressions.
 
+**P02 · Plan amendment during Build.** The owner approved the [promotion claim walkthrough](../promotion-claims.md). [PR #33](https://github.com/NhatThai2109/gaptrace/pull/33) maps the existing offset data to a distributor import and connects the demonstration to the worksheet, Tier 1, evaluation and documentation issues. [Checks](PLAN_CHECKS.md#p02-amendment) cover arithmetic and the current workspace. The walkthrough has yet to be built or timed.
+
 **Gate pending.** The next task is reading delimited files and pasted cells. The live worksheet, CLI reconciliation and independent certificate verification are still outstanding.
 
 ## Remaining stages

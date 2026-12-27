@@ -45,3 +45,13 @@ The owner requested GPT-6.3-Astra High and asked to resume with the same model c
 | Initial amount parser | Bounded implementation helper | gpt-6.3-astra · high | Implemented explicit and inferred formats against frozen red tests in a separate worktree. The 11 examples passed before interruption. | Recovered the three saved engine files. The lead checked the diff and all four generated properties independently. | [Initial implementation](https://github.com/NhatThai2109/gaptrace/commit/d5b8d9372a0319c92d5bc90600a68c8e2384ba72) |
 | Challenge the saved implementation | Ledger auditor | gpt-6.3-astra · high | A separate read-only review exercised ambiguous scales, ownership of output metadata and invalid cells. | Useful. Three findings produced four regression tests. The initial scratch emit needed an explicit root directory. | [Corrections](https://github.com/NhatThai2109/gaptrace/commit/02d8614a6ad301394f905b2ad8c54b4637a0004c) |
 | Full suite on a clean checkout | QA runner | gpt-6.1-sol · high | Used the requested test model in a fresh worktree with the pinned Node version. | All 27 checks passed. The lead repeated the 15 example tests and checked the public CI job. | [Test record](B02.md) · [CI](https://github.com/NhatThai2109/gaptrace/actions/runs/52115017955) |
+
+## P02 · Plan amendment during Build · 27 December 2026
+
+The owner requested GPT-6.3-Astra Ultra for this amendment. Helper settings below are explicit requests accepted by Codex. The lead's effective settings and remaining allowance are unknown.
+
+| Task | Role | Model · effort | Reason and outcome | Corrections and value | Evidence |
+|---|---|---|---|---|---|
+| Choose and document the sample, update milestones and issues | Lead | unknown · unknown | Keep the existing inputs and scope while adding a review decision. | Rechecked the sample, separated test expectations from shipped capabilities and kept the original schedule. | [Plan commit](https://github.com/NhatThai2109/gaptrace/commit/d5ccefb4911bb657cc901efa082086b91b42c66d) |
+| Challenge the planned scenario against the fixtures and policy | Read-only ledger auditor scope | gpt-6.3-astra · ultra | Independent planning pass at the owner's requested effort. Both arithmetic blocks passed. | Found the incompatible generic CLI key and established what a per-key spreadsheet can detect. No edits or retry. | [Acceptance checks](../promotion-claims.md#delivery-checks) |
+| Clean install and workspace check | QA runner | gpt-6.1-sol · high | Keep the full suite output in a separate checkout. | The version guard caught Node 26 before installation. One retry using Node 22.17.1 passed all 27 tests and both builds. | [Check record](PLAN_CHECKS.md#p02-amendment) |

@@ -8,6 +8,6 @@
 | Codex capability use and fit | 25 | [Capability evidence and limits](CAPABILITIES.md) |
 | Model and effort discipline | 20 | [Owner's model choices](DECISIONS.md), [run log](MODEL_LOG.md) and [pending comparison](MODEL_COMPARISON.md) |
 | Working result and engineering craft | 15 | [Exact decimals and generated cases](B02.md), [workspace checks](B01.md) and [hand arithmetic](CASE_CHECKS.md) for [ten example files](../../fixtures/understand/). |
-| Problem and originality | 10 | [Public reports and synthetic examples](../01-understand.md) and [alternative review](../research/alternatives.md) |
+| Problem and originality | 10 | [Synthetic promotion claim decision](../promotion-claims.md), [planning checks](PLAN_CHECKS.md#p02-amendment), [source examples](../01-understand.md) and [alternative review](../research/alternatives.md) |
 
 The repository and first push were authorized. The [Understand PR](https://github.com/NhatThai2109/gaptrace/pull/28) and [Plan PR](https://github.com/NhatThai2109/gaptrace/pull/29) are open and have not been merged. Stage 2 has a written plan, six proposed ADRs, a certificate specification and schema examples, plus 26 adversarial cases. The [first Build PR](https://github.com/NhatThai2109/gaptrace/pull/30) establishes the workspace. The [second Build PR](https://github.com/NhatThai2109/gaptrace/pull/31) adds exact amounts. Row matching and the independent verifier remain future work.
