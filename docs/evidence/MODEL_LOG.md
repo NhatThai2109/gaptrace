@@ -55,3 +55,14 @@ The owner requested GPT-6.3-Astra Ultra for this amendment. Helper settings belo
 | Choose and document the sample, update milestones and issues | Lead | unknown · unknown | Keep the existing inputs and scope while adding a review decision. | Rechecked the sample, separated test expectations from shipped capabilities and kept the original schedule. | [Plan commit](https://github.com/NhatThai2109/gaptrace/commit/d5ccefb4911bb657cc901efa082086b91b42c66d) |
 | Challenge the planned scenario against the fixtures and policy | Read-only ledger auditor scope | gpt-6.3-astra · ultra | Independent planning pass at the owner's requested effort. Both arithmetic blocks passed. | Found the incompatible generic CLI key and established what a per-key spreadsheet can detect. No edits or retry. | [Acceptance checks](../promotion-claims.md#delivery-checks) |
 | Clean install and workspace check | QA runner | gpt-6.1-sol · high | Keep the full suite output in a separate checkout. | The version guard caught Node 26 before installation. One retry using Node 22.17.1 passed all 27 tests and both builds. | [Check record](PLAN_CHECKS.md#p02-amendment) |
+
+## Build B03 · 27 December 2026
+
+The owner requested GPT-6.3-Astra High. The scoped Codex roles below have explicit model and effort settings. The lead's effective runtime and usage are unknown.
+
+| Task | Role | Model · effort | Reason and outcome | Corrections and value | Evidence |
+|---|---|---|---|---|---|
+| Design and implement the reader and column preparation | Lead | unknown · unknown | Kept the byte adapter outside the pure engine and reused B02 for both measures. | Reproduced and fixed misleading suggestions and mutable row evidence. Reran all 47 B03 checks. | [B03 record](B03.md) |
+| Generate independent expected rows | Fixture maker | gpt-6.3-astra · high | Built valid synthetic inputs from raw cells in an isolated worktree. Seed 51103 reproduced 300 tables. | The lead checked determinism and used the original strings as the oracle. No expected output came from the parser. | [Generator](../../fixtures/input/tables.ts) and [round trips](../../tests/table.property.test.ts) |
+| Challenge strict parsing and record alignment | Ledger auditor | gpt-6.3-astra · high | Read-only review found a transferred buffer crash and unsafe handling of invalid host arguments. | The lead reproduced the failures and retained the bounded grammar, byte and side-swap checks. | [Review tests](../../tests/input.controls.test.ts) and [regressions](B03.md#review-regressions) |
+| Run the clean workspace check | QA runner | gpt-6.1-sol · high | Isolated clean checkout with the pinned Node version. | Locked install and full check passed all 74 tests on the first run. | [Results and limits](B03.md#reproduction-and-limits) |

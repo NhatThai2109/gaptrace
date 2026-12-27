@@ -25,7 +25,7 @@
 | AGENTS.md | Share engine invariants and review rules across sessions. | Used for B01 · [updated commands](../../AGENTS.md) and [PR #30](https://github.com/NhatThai2109/gaptrace/pull/30) |
 | Plan before implementation | Get owner agreement on the scope, architecture and trade-offs. | Approved · [stage record](STAGES.md) |
 | Repository skills | Reuse detector and evidence procedures after proving them manually. | Planned |
-| Worktrees | Isolate the import guard, decimal implementation and clean installs. The [model comparison](MODEL_COMPARISON.md) remains separate. | Used · [B01](B01.md) and [B02](B02.md) |
+| Worktrees | Isolate the import guard, decimal implementation, seeded table generator and clean installs. The [model comparison](MODEL_COMPARISON.md) remains separate. | Used · [B01](B01.md), [B02](B02.md) and [B03](B03.md) |
 | Hooks | Guard against committing private exports. | Planned |
 | Browser checks | Check small screens, keyboard access and local processing. | Planned |
 | `@codex review` | Obtain separate findings on behavior changes. | Planned |

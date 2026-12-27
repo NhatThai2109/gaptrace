@@ -48,3 +48,11 @@ B02 considers two formats equivalent only if every amount and the final shared s
 The owner approved [P02](https://github.com/NhatThai2109/gaptrace/issues/32) during Build. Retain GapTrace and use the [promotion claim case](../promotion-claims.md) to show why a reviewer would hold a batch with equal totals. An import comparison uses the existing two-file contract. A stock transfer would require batch inventory, expiry, demand, authorization and an external write. Defer that separate application until after the challenge.
 
 Keep the same source bytes, general engine, milestones and freeze. Sample labels belong in the walkthrough and worksheet sample only. When time is short, drop the business framing before cutting the generic offset example. No deployment, external integration, payment approval or implementation work follows from this decision.
+
+## 27 December 2026 · B03 input boundary
+
+The [shared host adapter](../../apps/shared/input.ts) accepts bytes or a string with an explicit comma or tab delimiter. Copy file bytes and encode pasted text exactly once. Reject unpaired surrogates before encoding. Keep the original BOM and line endings in the byte snapshot for future hashing. Only the [engine scanner](../../packages/engine/src/table.ts) consumes a leading BOM. Its host-supplied UTF-8 decoder must be fatal and preserve embedded BOMs. This keeps platform APIs out of the engine.
+
+The scanner counts unescaped field bytes and logical records using the [table grammar](../certificate-spec.md#4-tables-and-amounts). Header diagnostics use row 0. Data records and columns start at 1. A structural error stops that source before any partial table escapes. Quoted control characters and formula-like text stay inert data. Export escaping remains a separate task.
+
+[Suggestions](../../packages/engine/src/suggestions.ts) are advisory. They use per-cell syntax and cannot settle a column's decimal convention. Leave equally ranked choices open. If a named ID or amount column is unusable, avoid substituting unrelated notes or quantities. Use [confirmed positions](../../packages/engine/src/mapping.ts) for every run. Keep a row with an invalid key in its original position when passing measures to B02. Return issues without totals and require correction. Key text is never trimmed for matching.

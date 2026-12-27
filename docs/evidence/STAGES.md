@@ -40,7 +40,9 @@ The [Plan PR](https://github.com/NhatThai2109/gaptrace/pull/29) is open and has 
 
 **P02 · Plan amendment during Build.** The owner approved the [promotion claim walkthrough](../promotion-claims.md). [PR #33](https://github.com/NhatThai2109/gaptrace/pull/33) maps the existing offset data to a distributor import and connects the demonstration to the worksheet, Tier 1, evaluation and documentation issues. [Checks](PLAN_CHECKS.md#p02-amendment) cover arithmetic and the current workspace. The walkthrough has yet to be built or timed.
 
-**Gate pending.** The next task is reading delimited files and pasted cells. The live worksheet, CLI reconciliation and independent certificate verification are still outstanding.
+**B03.** The owner requested the reader on issue #5. [PR #34](https://github.com/NhatThai2109/gaptrace/pull/34) preserves source bytes, raw keys and logical record numbers through column preparation. The [evidence](B03.md) includes independent seeded inputs, a read-only review, six regression cases and a clean workspace run.
+
+**Gate pending.** The next task is the minimal exact-key ledger. The live worksheet, CLI reconciliation and independent certificate verification are still outstanding.
 
 ## Remaining stages
 

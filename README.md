@@ -4,7 +4,17 @@ A distributor submits three promotion claim lines totaling 230. The import also 
 
 In the [synthetic TradePulse case](docs/promotion-claims.md), one line appears twice and another is absent. The two differences cancel. GapTrace aims to trace all 250 in offsetting differences to the source rows and let a second reviewer check the arithmetic.
 
-**Build status · B02** — The TypeScript engine now reads signed decimal amounts and compares totals from two in-memory columns. File import, the worksheet and independent verification are still ahead. There is no hosted application or release yet.
+**Build status · B03** — The shared input adapter and engine accept UTF-8 CSV and TSV bytes or pasted text, preserve source rows and compute exact amounts from confirmed columns. These are library APIs. The CLI still exposes only `--version`. The interactive worksheet, row matching, independent verification and deployment are pending.
+
+## Try the input checks
+
+After the install below, run `npm test -- tests/input.test.ts tests/mapping.test.ts`. The [mapping examples](tests/mapping.test.ts) load both synthetic claim exports. Each sums to 230.00. Both copies of E01 remain available for the next step.
+
+1. Call [`readInput`](apps/shared/input.ts) once per side with a `Uint8Array` or exact pasted text and either `"comma"` or `"tab"`. A successful read returns the original bytes and a table. A structural error returns only a diagnostic. Keep track of which side supplied the input.
+2. Inspect [`suggestColumns(table)`](packages/engine/src/suggestions.ts). It uses header tokens, coverage, distinct strings and per-cell number syntax. Ties can return `null`. Verify the posting grain, period, measure and unit with the source owner.
+3. Pass both successful tables and explicit one-based positions to [`prepareTables`](packages/engine/src/mapping.ts). For the sample, use `{ a: { keys: [1], measure: 2 }, b: { keys: [1], measure: 2 } }`. Override either side or select an ordered composite key. Optional format and scale settings follow the [amount API](docs/adr/002-exact-arithmetic.md).
+
+`READY` at this point means the rows have aligned raw keys and exact numeric units. A zero gap can still hide offsetting differences. `INCONCLUSIVE` withholds totals until the issues are resolved. See [B03 checks and limits](docs/evidence/B03.md).
 
 ## Exact amounts
 
