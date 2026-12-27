@@ -14,3 +14,12 @@ export {
   type AmountColumnsResult,
   type AmountIssue,
 } from "./amount-columns.js";
+export {
+  MAX_SOURCE_BYTES,
+  parseTable,
+  type Delimiter,
+  type Table,
+  type TableIssue,
+  type TableResult,
+  type TableRow,
+} from "./table.js";

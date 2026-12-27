@@ -97,7 +97,7 @@ describe("file bytes and spreadsheet paste", () => {
     ['id,n\n1,"a"b', "after_quote", 1, 2],
     ['id,n\n1,"a\0b"', "nul", 1, 2],
     ["id,n\n1,a\n2,\0", "nul", 2, 2],
-  ] as const)("rejects malformed structure at row %s (%s)", (text, code, row, column) => {
+  ] as const)("rejects malformed structure %#", (text, code, row, column) => {
     expect(readInput(text, "comma")).toEqual({
       status: "INCONCLUSIVE",
       issue: { code, row, column },
@@ -116,9 +116,9 @@ describe("file bytes and spreadsheet paste", () => {
 describe("source bounds", () => {
   const mib = 1024 * 1024;
   test("counts unescaped UTF-8 bytes instead of UTF-16 code units or doubled quotes", () => {
-    const field = "é".repeat(mib / 2 - 1) + '""""';
-    expect(readInput('id\n"' + field + '"', "comma").status).toBe("READY");
-    expect(readInput('id\n"' + field + 'a"', "comma")).toEqual({
+    const field = `${"é".repeat(mib / 2 - 1)}""""`;
+    expect(readInput(`id\n"${field}"`, "comma").status).toBe("READY");
+    expect(readInput(`id\n"${field}a"`, "comma")).toEqual({
       status: "INCONCLUSIVE",
       issue: { code: "field_too_large", row: 1, column: 1 },
     });
@@ -133,13 +133,13 @@ describe("source bounds", () => {
       issue: { code: "source_too_large" },
     });
     const headers = Array.from({ length: 512 }, (_, i) => String(i)).join(",");
-    expect(readInput(headers + "\n" + ",".repeat(511), "comma").status).toBe("READY");
-    expect(readInput(headers + ",extra\n", "comma")).toMatchObject({
+    expect(readInput(`${headers}\n${",".repeat(511)}`, "comma").status).toBe("READY");
+    expect(readInput(`${headers},extra\n`, "comma")).toMatchObject({
       issue: { code: "too_many_columns", row: 0, column: 513 },
     });
-    const max = "id\n" + "x\n".repeat(200000);
+    const max = `id\n${"x\n".repeat(200000)}`;
     expect(readInput(max, "tab").status).toBe("READY");
-    expect(readInput(max + "x", "tab")).toMatchObject({
+    expect(readInput(`${max}x`, "tab")).toMatchObject({
       issue: { code: "too_many_rows", row: 200001, column: 1 },
     });
   });
