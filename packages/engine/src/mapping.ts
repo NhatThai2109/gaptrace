@@ -30,7 +30,7 @@ export interface PreparedTable extends Table {
 }
 
 export type MappingIssue =
-  | { code: "key_arity" | "invalid_scale" }
+  | { code: "key_arity" | "invalid_scale" | "invalid_options" }
   | { code: "invalid_mapping"; side: Side }
   | { code: "missing_key"; side: Side; row: number; column: number }
   | (Extract<AmountIssue, { side: Side }> & { column: number });
@@ -71,7 +71,7 @@ function prepare(source: Table, mapping: ColumnMapping, amounts: AmountColumn): 
   const { keys, measure, date, category } = mapping;
   return {
     delimiter: source.delimiter,
-    headers: source.headers,
+    headers: [...source.headers],
     mapping: {
       keys: [...keys],
       measure,
@@ -83,7 +83,7 @@ function prepare(source: Table, mapping: ColumnMapping, amounts: AmountColumn): 
     rows: source.rows.map(({ row, cells }, i) => {
       const units = amounts.units[i];
       if (units === undefined) throw new Error("Amount column lost a source row");
-      return { row, cells, key: keys.map((column) => cells[column - 1] ?? ""), units };
+      return { row, cells: [...cells], key: keys.map((column) => cells[column - 1] ?? ""), units };
     }),
   };
 }
@@ -95,6 +95,16 @@ export function prepareTables(
   mappings: { readonly a: ColumnMapping; readonly b: ColumnMapping },
   options: AmountColumnOptions = {},
 ): PreparedTables {
+  if (
+    !mappings ||
+    typeof mappings !== "object" ||
+    Array.isArray(mappings) ||
+    !options ||
+    typeof options !== "object" ||
+    Array.isArray(options)
+  ) {
+    return { status: "INCONCLUSIVE", issues: [{ code: "invalid_options" }] };
+  }
   const issues: MappingIssue[] = [];
   if (!validMapping(mappings.a, a.headers.length))
     issues.push({ code: "invalid_mapping", side: "a" });

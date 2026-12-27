@@ -44,25 +44,32 @@ function uniqueBest(scores: number[]): number | null {
 export function suggestColumns(table: Table): ColumnSuggestions {
   const count = table.rows.length;
   const columns = table.headers.map((_, i) => profile(table, i));
-  const keys: number[] = [];
-  const measures: number[] = [];
-  for (const [i, column] of columns.entries()) {
-    const name = trimPadding(table.headers[i] ?? "")
-      .toLowerCase()
-      .replace(/[_-]/g, " ");
-    const id = /(^| )(id|key|code|sku|mã)( |$)/.test(name);
-    const money = /(^| )(amount|total|value|price|balance|tiền)( |$)/.test(name);
-    const complete = column.populated === count;
-    const unique = column.distinct === count;
-    const numeric = column.numeric === count;
-    // A repeated posting ID is useful evidence. A unique notes field must not outrank it.
-    let keyScore = 0;
-    if (complete && id) keyScore = unique ? 3 : 2;
-    else if (complete && unique && !numeric && !money) keyScore = 1;
-    keys.push(keyScore);
-    measures.push(!id && numeric ? (money ? 2 : 1) : 0);
-  }
-  const key = uniqueBest(keys);
-  const measure = uniqueBest(measures);
-  return { columns, key, measure: key === null && !measures.includes(2) ? null : measure };
+  const roles = table.headers.map((header) => {
+    const name = trimPadding(header).toLowerCase().replace(/[_-]/g, " ");
+    if (/(^| )(id|key|code|sku|mã)( |$)/.test(name)) return "key";
+    if (/(^| )(amount|total|value|price|balance|tiền)( |$)/.test(name)) return "measure";
+    return null;
+  });
+  // A bad cell in a named column calls for review, never a silent fallback to notes or quantity.
+  const hasKey = roles.includes("key");
+  const hasMeasure = roles.includes("measure");
+  const key = uniqueBest(
+    columns.map((column, i) => {
+      if (column.populated !== count) return 0;
+      const unique = column.distinct === count;
+      if (hasKey) {
+        if (roles[i] !== "key") return 0;
+        return unique ? 2 : 1;
+      }
+      return !roles[i] && unique && column.numeric !== count ? 1 : 0;
+    }),
+  );
+  const measure = uniqueBest(
+    columns.map((column, i) => {
+      if (column.numeric !== count) return 0;
+      if (hasMeasure) return roles[i] === "measure" ? 1 : 0;
+      return key !== null && !roles[i] ? 1 : 0;
+    }),
+  );
+  return { columns, key, measure };
 }

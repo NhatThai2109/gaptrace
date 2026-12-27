@@ -33,7 +33,7 @@ type RecordError =
   | "too_many_rows";
 
 export type TableIssue =
-  | { code: "source_too_large" | "invalid_delimiter" | "invalid_unicode" }
+  | { code: "source_too_large" | "invalid_delimiter" }
   | { code: RecordError; row: number; column: number };
 
 export type TableResult =
