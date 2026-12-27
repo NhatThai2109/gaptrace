@@ -12,4 +12,15 @@ All entries below are from 27 December 2026. Usage and remaining allowance are u
 | Draft four evidence files | Evidence clerk | gpt-6-luna · high | Mechanical extraction from notes and two commits | Drafted the index, stage record, capabilities and comparison plan. Lead corrected brief authorship, pending decisions and metrics. Useful for indexing, required editorial review. | [Stage record](STAGES.md) and [comparison plan](MODEL_COMPARISON.md) in this evidence commit |
 | Review evidence and check links | Lead | unknown · unknown | Lead owns the gate and accuracy of disclosures. | Checked local references and the external research sources. Recorded package lookup misses separately. Gate open. | [Index](README.md) in this evidence commit |
 
-The local hashes above can be inspected with `git show <hash>`. No public repository exists yet. Run records are session notes. No external run links, token counts or machine timestamps are inferred.
+The local hashes above can be inspected with `git show <hash>`. At that checkpoint there was no public repository. Run records are session notes. No external run links, token counts or machine timestamps are inferred.
+
+## Plan · 27 December 2026
+
+The owner requested GPT-6.3-Astra Ultra for this stage. The main session's effective model and effort are unknown. A scoped planning challenge was explicitly launched with the requested model and effort. The helper settings below describe accepted requests. No usage figure was available.
+
+| Task | Role | Model · effort | Reason and outcome | Corrections and value | Evidence |
+|---|---|---|---|---|---|
+| Plan architecture, rules, scope and delivery | Lead | unknown · unknown | Cross-cutting decisions require owner context. Wrote the plan and six decision records. | Separated business-policy success from arithmetic verification and kept the four-day freeze. | [de9914f](https://github.com/NhatThai2109/gaptrace/commit/de9914f5830a94754b747e793649ca2f53628aa6) |
+| Challenge the initial algorithm and proof claims | Ledger auditor, read-only | gpt-6.3-astra · ultra | Independent planning pass requested at the owner's Stage 2 effort. Reproduced equal-amount reassignment, collision and duplicate ordering ambiguity, repair overlap and reciprocal ratios. | Worthwhile. Required a separate trusted digest, collision-first handling and disjoint repair targets. No workspace edits or retries. | [Checks](../adversarial-cases.md) · [specification](../certificate-spec.md) |
+| Specify interchange, verify design examples and publish approved work | Lead | unknown · unknown | The lead owns the specification, Git and coordination. Two schemas and three example certificates were checked, and 27 issues were opened. | Bounded results to sample arithmetic. No checker implementation or product test was run. | [334395c](https://github.com/NhatThai2109/gaptrace/commit/334395cb1963efd1ea8e5d3798f63655d7da021a) · [design checks](PLAN_CHECKS.md) |
+| Update four evidence records | Evidence clerk | gpt-6-luna · high | Bounded index, stage, prompt and capability updates from the two planning commits and PRs. | Drafting saved transcription. Lead corrected relative paths and separated requested settings from proven runs. Retain link checks. | [Stage record](STAGES.md) · [planning PR](https://github.com/NhatThai2109/gaptrace/pull/29) |

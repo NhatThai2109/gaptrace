@@ -10,12 +10,20 @@
 | Evidence clerk | Assemble four linked records. Lead review corrected omissions. | Used · [run notes](MODEL_LOG.md) and [index](README.md) |
 | Automatic custom agent discovery | Apply [role files](../../.codex/agents/) without manually reading them. Scoped runs used explicit settings. | Planned · automatic loading in Orca unverified |
 
+## Evidence from Plan
+
+| Capability | Problem and fit | Evidence and status |
+|---|---|---|
+| Planning before coding | Owner requested a detailed Stage 2 plan after accepting Stage 1. | Used · [plan](../02-plan.md). [Model log](MODEL_LOG.md) distinguishes the Ultra helper request from the unverified lead settings. |
+| Independent read-only ledger challenge | The brief calls for an independent attack on the written design. The challenge reproduced balanced row swaps and other counterexamples, which were recorded as adversarial cases. | Used for design review only · [adversarial cases](../adversarial-cases.md). No verifier implementation was delegated or created. |
+| ADRs and certificate design | Make decisions and verifier expectations reviewable before implementation. | Written · [six proposed ADRs](../adr/), [certificate specification](../certificate-spec.md), [schema](../../schemas/certificate-v1.schema.json) and [examples](../../fixtures/certificate/) |
+
 ## Planned work
 
 | Capability | Intended use | Status |
 |---|---|---|
-| AGENTS.md | Share engine invariants and review rules across sessions. | Planned |
-| Plan before implementation | Get owner agreement on the scope, architecture and trade-offs. | Planned |
+| AGENTS.md | Share engine invariants and review rules across sessions. | Written · [repository agreement](../../AGENTS.md) |
+| Plan before implementation | Get owner agreement on the scope, architecture and trade-offs. | Stage 2 plan written · approval pending |
 | Repository skills | Reuse detector and evidence procedures after proving them manually. | Planned |
 | Worktrees | Isolate the [model comparison](MODEL_COMPARISON.md). | Planned |
 | Hooks | Guard against committing private exports. | Planned |

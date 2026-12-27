@@ -1,6 +1,6 @@
 # When two reports agree and both checks miss the error
 
-**Stage 1 · Understand · 27 December 2026 · Awaiting owner review**
+**Stage 1 · Understand · 27 December 2026 · Owner approved the three cases on 27 December 2026**
 
 Two reports have three rows each and both total 230. One repeats a payment and omits another. A check on totals and row counts would let them through. Can a reviewer show exactly which rows offset each other, predict what a single correction will do, and tell when the files cannot establish the cause?
 
@@ -95,4 +95,4 @@ This is a proposal for a later mixed test. Preserve the three individual cases f
 
 The [comparison of existing tools](research/alternatives.md) found substantial overlap. The proposed contribution is a reproducible way to challenge a reconciliation. Independently recount every row and the signed amounts from the originals, measure cause attribution against labeled cases including ambiguous ones, then compare a predicted remaining gap with an actual rerun on a copy. A verified sum can coexist with an incorrect business explanation. All three capabilities remain unbuilt.
 
-**Review before planning.** Does the reviewer want the zero-gap alert in case 1, a tentative cutoff in case 2, and an unresolved group in case 3? Confirm or amend those outcomes. The project name also needs a decision before publication.
+**Review outcome.** The owner accepted the zero-gap alert, tentative cutoff and unresolved group, then selected the repository name GapTrace. See the [decision record](evidence/DECISIONS.md).

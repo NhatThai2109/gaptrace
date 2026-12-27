@@ -5,8 +5,11 @@ These are edited English summaries of the original requests. Personal fields, ac
 | Date | Request | Effect |
 |---|---|---|
 | 27 Dec 2026 | Use [the challenge brief](../CHALLENGE_BRIEF.md) to build a solo project, with one owner review per lifecycle stage. Start by collecting the workshop date, Codex settings and real cases. | Intake preceded local setup. The [status](STATUS.md) records the workshop window. |
-| 27 Dec 2026 | Use Codex in Orca only. Use Astra Ultra for planning, Astra High for architecture, algorithms, review and code, and 6.1 Sol for running tests. | [Revised model choices](DECISIONS.md) and [role definitions](../../.codex/agents/). |
+| 27 Dec 2026 | Use Codex in Orca only. Use Astra Ultra for planning, Astra High for architecture, algorithms, review and code, and 6.1 Sol for running tests. | [Revised model choices](DECISIONS.md) and [role definitions](../../.codex/agents/). Effective lead model remains unknown. |
 | 27 Dec 2026 | Plan research into especially difficult mismatches because personal examples are unavailable. | [Three synthetic cases](../01-understand.md) tied to published issues, with limits on what a reviewer can infer. |
+| 27 Dec 2026 | After accepting Stage 1, prepare a detailed Stage 2 plan using GPT-6.3-Astra Ultra. Include the architecture, decisions, certificate design, adversarial cases and delivery gates. Stop before product implementation. | [Stage 2 plan](../02-plan.md), [six proposed ADRs](../adr/), [certificate specification](../certificate-spec.md) and [26 adversarial cases](../adversarial-cases.md). Plan approval remains pending. |
+| 27 Dec 2026 | Independently challenge the written ledger design with a read-only Codex review. | Balanced reassignment and other counterexamples were reproduced and added to the [adversarial cases](../adversarial-cases.md). The verifier is reserved for a separate session. |
+| 27 Dec 2026 | Create the public gaptrace repository, make the first push and create issues. | [Repository](https://github.com/NhatThai2109/gaptrace) and [issues](https://github.com/NhatThai2109/gaptrace/issues). |
 
 ## Scoped instructions in brief
 

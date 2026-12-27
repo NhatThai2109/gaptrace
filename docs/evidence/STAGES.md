@@ -8,16 +8,30 @@
 
 **Work.** Codex preserved the supplied brief, checked official configuration guidance and reviewed overlapping tools. The lead wrote three synthetic examples and expected ledgers. Two read-only scouts returned research and configuration findings. QA ran a reproducible arithmetic check and the lead repeated it. The evidence clerk drafted four records. See the [run log](MODEL_LOG.md).
 
-| Local commit | Artifact |
+| Commit | Artifact |
 |---|---|
-| `ecb240b554fdf7dd62c1b5d772846bdba2966399` | [Unchanged brief](../CHALLENGE_BRIEF.md) and [bounded configuration](../../.codex/config.toml) |
-| `bb1129a3e2165dc2a7a4b45351b15414455dc5fa` | [Case research](../01-understand.md), [alternatives](../research/alternatives.md) and [arithmetic checks](CASE_CHECKS.md) |
+| [ecb240b](https://github.com/NhatThai2109/gaptrace/commit/ecb240b554fdf7dd62c1b5d772846bdba2966399) | [Unchanged brief](../CHALLENGE_BRIEF.md) and [bounded configuration](../../.codex/config.toml) |
+| [bb1129a](https://github.com/NhatThai2109/gaptrace/commit/bb1129a3e2165dc2a7a4b45351b15414455dc5fa) | [Case research](../01-understand.md), [alternatives](../research/alternatives.md) and [arithmetic checks](CASE_CHECKS.md) |
 
-**Gate pending.** The owner must review the three explanations. The name is open. No remote or PR exists. See [status](STATUS.md) for the next action.
+**Gate passed.** On 27 December the owner accepted Stage 1 and authorized the public repository and first push. The [Understand PR](https://github.com/NhatThai2109/gaptrace/pull/28) is open and has not been merged.
+
+## 2. Plan · 27 December 2026
+
+**Goal.** Define a reviewable implementation scope, exact ledger rules, trust boundaries and evidence gates before product work.
+
+**Owner direction.** After accepting Stage 1, the owner requested a detailed Stage 2 plan using GPT-6.3-Astra Ultra. The original brief calls for a separate challenge of the written algorithm.
+
+**Work.** The plan sets the delivery order, architecture, release criteria, schedule and owner handoffs. Six proposed ADRs record assignment, arithmetic, local processing, determinism, governance and scope. The certificate specification and schema examples define consistency and trusted-digest checks. The 26 adversarial cases include balanced reassignment and other counterexamples reproduced by the independent challenge. The checks cover planning artifacts only. No verifier or product code was written.
+
+| Commit | Artifact |
+|---|---|
+| [334395c](https://github.com/NhatThai2109/gaptrace/commit/334395cb1963efd1ea8e5d3798f63655d7da021a) | [Certificate specification](../certificate-spec.md), [schema](../../schemas/certificate-v1.schema.json) and [sample vectors](../../fixtures/certificate/) |
+| [de9914f](https://github.com/NhatThai2109/gaptrace/commit/de9914f5830a94754b747e793649ca2f53628aa6) | [Stage 2 plan](../02-plan.md), [six proposed ADRs](../adr/) and [adversarial cases](../adversarial-cases.md) |
+
+The [Plan PR](https://github.com/NhatThai2109/gaptrace/pull/29) is open and has not been merged. **Gate pending.** The plan is written and awaits owner approval. Automatic role loading and the effective lead model remain unverified. See [status](STATUS.md) for the current gate.
 
 ## Remaining stages
 
-2. Plan — pending
 3. Build — pending
 4. Test — pending
 5. Review — pending
