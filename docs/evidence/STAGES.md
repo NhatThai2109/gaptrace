@@ -28,11 +28,18 @@
 | [334395c](https://github.com/NhatThai2109/gaptrace/commit/334395cb1963efd1ea8e5d3798f63655d7da021a) | [Certificate specification](../certificate-spec.md), [schema](../../schemas/certificate-v1.schema.json) and [sample vectors](../../fixtures/certificate/) |
 | [de9914f](https://github.com/NhatThai2109/gaptrace/commit/de9914f5830a94754b747e793649ca2f53628aa6) | [Stage 2 plan](../02-plan.md), [six proposed ADRs](../adr/) and [adversarial cases](../adversarial-cases.md) |
 
-The [Plan PR](https://github.com/NhatThai2109/gaptrace/pull/29) is open and has not been merged. **Gate pending.** The plan is written and awaits owner approval. Automatic role loading and the effective lead model remain unverified. See [status](STATUS.md) for the current gate.
+The [Plan PR](https://github.com/NhatThai2109/gaptrace/pull/29) is open and has not been merged. **Gate passed.** The owner approved the written scope and requested the start of Build. Automatic role loading and the effective lead model remain unverified. See [status](STATUS.md) for the current gate.
+
+## 3. Build · Started 27 December 2026
+
+**Goal.** Build a shared, reviewable reconciliation engine and both delivery surfaces. The owner requested GPT-6.3-Astra High and approved read-only CI for PRs and pushes to main. Website deployment is excluded.
+
+**B01.** The [workspace commit](https://github.com/NhatThai2109/gaptrace/commit/c7698837c046f01d7c6a0e659ae9f261d480b56b) establishes the compiler profiles, shared package, two host entry points and CI. A clean worktree was used for the [recorded checks](B01.md). [PR #30](https://github.com/NhatThai2109/gaptrace/pull/30) is for the owner to merge after the planning PR.
+
+**Gate pending.** The next task is exact decimals. The live worksheet, CLI reconciliation and independent certificate verification are still outstanding.
 
 ## Remaining stages
 
-3. Build — pending
 4. Test — pending
 5. Review — pending
 6. Document — pending

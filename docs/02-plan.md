@@ -1,6 +1,6 @@
 # GapTrace implementation plan
 
-**Stage 2 · 27 December 2026 · Proposed for owner approval**
+**Stage 2 · 27 December 2026 · Approved for Build**
 
 The first public demonstration should take one click. Two three-row reports each total 230. The worksheet shows a repeated 125 and a missing 125. Removing the extra posting in a copy makes the gap **−125**. The reviewer can inspect the rows, check that prediction and independently recount the original files. A second case shows when no defensible pairing exists.
 
@@ -11,9 +11,9 @@ The first public demonstration should take one click. Two three-row reports each
 | Tier 1 | Public sample, local comparison, exports and CLI by 10 January, day +14 of 31. |
 | Tier 2 | Certificate first, then policy gate, repairs and masking by 17 January, day +21. This is two days ahead of the 75% milestone. |
 | Hard stop | End feature work by 22 January. Protect 23–26 January. Target submission on 26 January, one day ahead of the calculated deadline. |
-| Out of scope | No server, accounts or hosted data. Defer databases, history, translation and XLSX. No product code has been authorized yet. |
+| Out of scope | No server, accounts or hosted data. Defer databases, history, translation and XLSX. The initial Build task is the shared workspace. |
 
-**What the owner is approving.** The delivery order, conservative rules, trusted-digest boundary, difficulty-based cut line and use of synthetic cases. The first push and public [repository](https://github.com/NhatThai2109/gaptrace) were approved separately. Integrations, secrets, releases and costs still require permission.
+**Approved scope.** The delivery order, conservative rules, trusted-digest boundary, difficulty-based cut line and use of synthetic cases. The first push and public [repository](https://github.com/NhatThai2109/gaptrace) were approved separately. Read-only CI for PRs and main was approved with B01. Additional integrations, deployment, secrets, releases and costs still require permission.
 
 ## 1. Architecture and trust boundaries
 
@@ -116,7 +116,7 @@ Dates are local to Asia/Ho_Chi_Minh. The window runs from 27 December 2026 to 27
 
 | Date | Work | Exit evidence |
 |---|---|---|
-| Dec 27 | [Understand](https://github.com/NhatThai2109/gaptrace/issues/1) and [Plan](https://github.com/NhatThai2109/gaptrace/issues/2) | Examples approved. Scope and schedule awaiting owner approval. |
+| Dec 27 | [Understand](https://github.com/NhatThai2109/gaptrace/issues/1) and [Plan](https://github.com/NhatThai2109/gaptrace/issues/2) | Examples, scope and schedule approved. |
 | Dec 28–30 | [Workspace](https://github.com/NhatThai2109/gaptrace/issues/3), [numbers](https://github.com/NhatThai2109/gaptrace/issues/4), [reader](https://github.com/NhatThai2109/gaptrace/issues/5) | Clean install and failing-then-passing parsing tests |
 | Dec 31–Jan 2 | [Basic ledger](https://github.com/NhatThai2109/gaptrace/issues/6) and [thin deployment](https://github.com/NhatThai2109/gaptrace/issues/7) | Matched, changed and one-sided rows live after permission |
 | Jan 3–6 | [Identity](https://github.com/NhatThai2109/gaptrace/issues/8), [controlled model comparison](https://github.com/NhatThai2109/gaptrace/issues/9), [factor and rounding](https://github.com/NhatThai2109/gaptrace/issues/10), [cutoff and category](https://github.com/NhatThai2109/gaptrace/issues/11) | One detector at a time, each with negative controls |

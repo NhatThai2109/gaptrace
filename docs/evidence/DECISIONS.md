@@ -34,3 +34,7 @@ The owner accepted the three Understand outcomes and chose the public name `gapt
 The [algorithm challenge](../adversarial-cases.md) showed that equal amounts can exchange row references while every sum still agrees. Reserve VERIFIED for comparisons with a separately trusted digest. Identify collisions before consuming any row. Block overlapping repairs and withhold a cutoff explanation until comparable windows exist. Owner approval is pending.
 
 Use the owner's programming choice of Astra High for the future verifier in its own isolated session. The original model comparison remains a proposed exception for one measured task. Confirm the pair before running it.
+
+## 27 December 2026 · Build starts with CI only
+
+The owner approved Stage 2 and the start of Stage 3 using Astra High. Permission covers the [read-only CI workflow](../../.github/workflows/ci.yml) for pull requests and pushes to main. Website deployment is still withheld. Keep the worksheet, React components and browser checks for the interactive milestone. B01 builds the browser worker and CLI from one strict engine package without adding a placeholder site.

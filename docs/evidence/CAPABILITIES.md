@@ -18,16 +18,16 @@
 | Independent read-only ledger challenge | The brief calls for an independent attack on the written design. The challenge reproduced balanced row swaps and other counterexamples, which were recorded as adversarial cases. | Used for design review only · [adversarial cases](../adversarial-cases.md). No verifier implementation was delegated or created. |
 | ADRs and certificate design | Make decisions and verifier expectations reviewable before implementation. | Written · [six proposed ADRs](../adr/), [certificate specification](../certificate-spec.md), [schema](../../schemas/certificate-v1.schema.json) and [examples](../../fixtures/certificate/) |
 
-## Planned work
+## Implementation and planned work
 
 | Capability | Intended use | Status |
 |---|---|---|
-| AGENTS.md | Share engine invariants and review rules across sessions. | Written · [repository agreement](../../AGENTS.md) |
-| Plan before implementation | Get owner agreement on the scope, architecture and trade-offs. | Stage 2 plan written · approval pending |
+| AGENTS.md | Share engine invariants and review rules across sessions. | Used for B01 · [updated commands](../../AGENTS.md) and [PR #30](https://github.com/NhatThai2109/gaptrace/pull/30) |
+| Plan before implementation | Get owner agreement on the scope, architecture and trade-offs. | Approved · [stage record](STAGES.md) |
 | Repository skills | Reuse detector and evidence procedures after proving them manually. | Planned |
-| Worktrees | Isolate the [model comparison](MODEL_COMPARISON.md). | Planned |
+| Worktrees | Isolate the import guard and clean install. The [model comparison](MODEL_COMPARISON.md) remains separate. | Used · [B01](B01.md) |
 | Hooks | Guard against committing private exports. | Planned |
 | Browser checks | Check small screens, keyboard access and local processing. | Planned |
 | `@codex review` | Obtain separate findings on behavior changes. | Planned |
 | Scheduled task | Review CI and dependency maintenance each week. | Planned |
-| GitHub Actions | Test, deploy, benchmark and exercise reconciliation gates. | Planned |
+| GitHub Actions | Run checks on pull requests and main. Deployment and benchmark automation remain planned. | Used for PR checks · [CI run](https://github.com/NhatThai2109/gaptrace/actions/runs/52078213556). Main trigger pending. |

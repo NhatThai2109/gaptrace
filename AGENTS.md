@@ -11,10 +11,12 @@ Read this file, `docs/evidence/STATUS.md`, and only the relevant parts of `docs/
 
 ## Commands
 
-For planning files run `git status --short --branch`, `git diff --check` and the shell blocks in `docs/evidence/CASE_CHECKS.md` and `docs/adversarial-cases.md`. No application commands exist at the Plan gate. After B01 establishes the workspace, confirm and update these intended commands against package.json.
+Run `git status --short --branch` and `git diff --check` before handoff. For planning arithmetic, use the shell blocks in `docs/evidence/CASE_CHECKS.md` and `docs/adversarial-cases.md`.
 
-- Install with `npm ci`. Target with `npm test -- <test-file>`.
-- Before a PR run `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` and, once available, `npm run test:e2e`.
+- Use the Node version in `.nvmrc`. Install at the root with `npm ci --ignore-scripts --no-audit --no-fund`.
+- Target one file with `npm test -- tests/workspace.test.ts` or replace its path. Use `npm run test:boundary` after import or compiler changes.
+- Before a PR, run `npm run check` once. It includes lint, strict type checks, boundary tests, Vitest, both builds and smoke tests. Add a browser suite when the worksheet exists.
+- Keep engine sources under `packages/engine/src`. Use relative module specifiers with a .js suffix for local TypeScript files. Both hosts import the engine through its workspace name.
 - Update status, model log, evidence links, failures, and decisions. Report actual results and limitations. Do not invent duration, savings or benchmark data.
 
 ## Boundaries and delegation
