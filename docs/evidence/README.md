@@ -1,0 +1,13 @@
+# GapTrace evidence index
+
+**Stage 2 plan written and awaiting owner approval.** Challenge weights are unchanged. Scoring and product evaluation are pending. Start with the [delivery plan](../02-plan.md), [design checks](PLAN_CHECKS.md) and [zero-gap example](../01-understand.md#1-a-duplicate-and-an-omission-cancel).
+
+| Criterion | Points | What can be checked today |
+|---|---:|---|
+| Lifecycle coverage and depth | 30 | [Stage record](STAGES.md), [intake prompts](PROMPTS.md) and the [current gate](STATUS.md) |
+| Codex capability use and fit | 25 | [Capability evidence and limits](CAPABILITIES.md) |
+| Model and effort discipline | 20 | [Owner's model choices](DECISIONS.md), [run log](MODEL_LOG.md) and [pending comparison](MODEL_COMPARISON.md) |
+| Working result and engineering craft | 15 | [Reproducible arithmetic check](CASE_CHECKS.md) for [ten example files](../../fixtures/understand/). Product tests pending. |
+| Problem and originality | 10 | [Public reports and synthetic examples](../01-understand.md) and [alternative review](../research/alternatives.md) |
+
+The repository and first push were authorized. The [Understand PR](https://github.com/NhatThai2109/gaptrace/pull/28) and [Plan PR](https://github.com/NhatThai2109/gaptrace/pull/29) are open and have not been merged. Stage 2 has a written plan, six proposed ADRs, a certificate specification and schema examples, plus 26 adversarial cases. No product code or independent verifier exists.
