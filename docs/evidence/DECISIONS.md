@@ -38,3 +38,7 @@ Use the owner's programming choice of Astra High for the future verifier in its 
 ## 27 December 2026 · Build starts with CI only
 
 The owner approved Stage 2 and the start of Stage 3 using Astra High. Permission covers the [read-only CI workflow](../../.github/workflows/ci.yml) for pull requests and pushes to main. Website deployment is still withheld. Keep the worksheet, React components and browser checks for the interactive milestone. B01 builds the browser worker and CLI from one strict engine package without adding a placeholder site.
+
+## 27 December 2026 · Decimal ambiguity
+
+B02 considers two formats equivalent only if every amount and the final shared scale agree. Equal totals by themselves cannot resolve ambiguity. A fixed scale cannot silently convert excess fractional precision into a thousands separator. The [parser decision](../adr/002-exact-arithmetic.md) and [regression record](B02.md) explain why a zero can be resolved when the other column independently requires enough precision.

@@ -12,6 +12,7 @@ These are edited English summaries of the original requests. Personal fields, ac
 | 27 Dec 2026 | Create the public gaptrace repository, make the first push and create issues. | [Repository](https://github.com/NhatThai2109/gaptrace) and [issues](https://github.com/NhatThai2109/gaptrace/issues). |
 | 27 Dec 2026 | Approve the plan and start Stage 3 using GPT-6.3-Astra High. | [First workspace task](B01.md) and [PR #30](https://github.com/NhatThai2109/gaptrace/pull/30). |
 | 27 Dec 2026 | Enable CI on pull requests and main without deploying a website. | [Read-only workflow](../../.github/workflows/ci.yml) with no release or deployment jobs. |
+| 27 Dec 2026 | Continue Stage 3 with issue #4 using GPT-6.3-Astra High. Resume with the same model choices after the interrupted session. | [B02 tests and corrections](B02.md) and [PR #31](https://github.com/NhatThai2109/gaptrace/pull/31). |
 
 ## Scoped instructions in brief
 

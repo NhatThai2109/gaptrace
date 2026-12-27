@@ -1,6 +1,6 @@
 # Project status
 
-**Build · Stage 3 of 8 · B01 workspace prepared for owner review**
+**Build · Stage 3 of 8 · B02 exact decimal parser prepared for owner review**
 
 | Milestone | Local date or status |
 |---|---|
@@ -15,15 +15,18 @@
 
 - The owner accepted the [plan](../02-plan.md) with GO and requested Astra High for Build. The owner approved read-only GitHub Actions checks on PRs and main, with no website deployment. Future integrations, Pages, releases, costs or secrets require separate approval.
 - [B01](https://github.com/NhatThai2109/gaptrace/issues/3) adds a locked TypeScript workspace, isolated engine, CLI version command, browser worker and [checks](B01.md). There is no working file reconciliation or interactive UI yet.
-- The owner controls the merges. Review the [research PR](https://github.com/NhatThai2109/gaptrace/pull/28), [planning PR](https://github.com/NhatThai2109/gaptrace/pull/29) and [workspace PR](https://github.com/NhatThai2109/gaptrace/pull/30) in that order. All target main. The branches share history, so preserve commits if possible.
+- [B02](https://github.com/NhatThai2109/gaptrace/issues/4) adds exact decimal parsing, independent column formats, shared-scale sums and explicit failure diagnostics. See the [B02 test record](B02.md). The CLI and worker still expose only the workspace check. No website has been deployed.
+- The owner controls the merges. Review the [research PR](https://github.com/NhatThai2109/gaptrace/pull/28), [planning PR](https://github.com/NhatThai2109/gaptrace/pull/29), [workspace PR](https://github.com/NhatThai2109/gaptrace/pull/30) and [amount PR](https://github.com/NhatThai2109/gaptrace/pull/31) in that order. All target main. The branches share history, so preserve commits if possible.
 - The [12-file disconnected verifier handoff](PLAN_CHECKS.md#clean-room-handoff) is for B14 only. Resolve the command name collision before distribution. Follow the [decision log](DECISIONS.md) when the original brief differs.
 
 ## Next task
 
-[B02 · Exact decimal parsing](https://github.com/NhatThai2109/gaptrace/issues/4). Check ancestry and start a separate branch from the latest approved B01 commit. Reuse the [number rules](../adr/002-exact-arithmetic.md) and [adversarial examples](../adversarial-cases.md). Begin with a failing amount test and stop before file parsing. The Build gate remains open until the live Tier 1 checks and independent certificate tests pass and any Tier 2 cuts are recorded.
+[B03 · CSV, TSV and paste](https://github.com/NhatThai2109/gaptrace/issues/5). Check branch ancestry first. Use the latest B02 commit if it is still under review. Preserve original text keys and logical record numbers through UTF-8 BOM, CRLF and quoted newlines. Pass aligned measure strings to the [B02 API](../adr/002-exact-arithmetic.md). Reject malformed structure, preserve source error locations, and supply mapping suggestions with manual overrides.
+
+The Build gate still requires a live Tier 1 run, independent certificate verification, negative controls and recorded Tier 2 cuts. The owner has authorized read-only CI only. Do not deploy a website or enable another integration.
 
 ## Next session
 
 Select **GPT-6.3-Astra · High** in Orca. Use this opening message.
 
-> Continue Stage 3 Build with B02, GitHub issue #4 only. Read AGENTS.md, docs/evidence/STATUS.md and the relevant brief, ADR and certificate number grammar. Check the PR base. Show the failing exact-decimal tests first, implement the smallest correct parser, prove it with generated cases, update evidence and open a scoped PR. No deployment or new integrations. Speak Vietnamese and write repository files in English.
+> Continue Stage 3 Build with B03, GitHub issue #5 only. Read AGENTS.md, docs/evidence/STATUS.md and the relevant input grammar. Check the PR base. Write failing tests first for CSV, TSV, pasted cells, robust UTF-8 handling and logical row numbers. Preserve key strings, integrate B02 diagnostics and support mapping overrides. Run checks, update evidence and open a scoped PR. Stop before B04. No deployment or new integrations. Speak Vietnamese and write repository files in English.

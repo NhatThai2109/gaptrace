@@ -2,7 +2,19 @@
 
 Two reports can each total 230 and still disagree by 250 in offsetting entries. [See the worked example](docs/01-understand.md#1-a-duplicate-and-an-omission-cancel). GapTrace aims to show which rows account for a difference and let another reviewer check the arithmetic.
 
-**Build status · B01** — The shared engine package, CLI entry point and browser worker compile and report the same development version. File comparison, the worksheet and independent verification are still ahead. There is no hosted application or release yet.
+**Build status · B02** — The TypeScript engine now reads signed decimal amounts and compares totals from two in-memory columns. File import, the worksheet and independent verification are still ahead. There is no hosted application or release yet.
+
+## Exact amounts
+
+With no format override, the engine interprets each column as a whole. Two formats can express the same value. Ambiguous amounts block the result until a caller chooses the format.
+
+| A | B | Engine outcome |
+|---|---|---|
+| `1.234,56` | `1,234.56` | Same amount, gap 0.00 |
+| `9007199254740992.01` | `9007199254740992.02` | Gap +0.01 with no loss of precision |
+| `1,234` and `-1,234` | `0` | Inconclusive despite equal totals. Each row has two possible values. |
+
+See the [amount API and format rules](docs/adr/002-exact-arithmetic.md) and [B02 test results](docs/evidence/B02.md).
 
 ## Check the workspace
 
@@ -21,7 +33,7 @@ The last command prints `gaptrace 0.0.0`. The development CLI accepts only `--ve
 | `npm run lint` | Biome and the engine import guard |
 | `npm run typecheck` | Strict engine, CLI, worker and test profiles |
 | `npm run test:boundary` | Negative import and ambient-global examples |
-| `npm test -- tests/workspace.test.ts` | Target one Vitest file |
+| `npm test -- tests/amount.test.ts` | Run the exact amount examples |
 | `npm test` | All Vitest cases |
 | `npm run build` | Bundle the two hosts using the same engine source |
 | `npm run smoke` | Check both built outputs after a build |

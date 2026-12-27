@@ -8,7 +8,7 @@
 | Parallel read-only scouts | Review multiple repositories and current configuration guidance without mixing long source extracts. The second lookup partly duplicated work. | Used · [run notes](MODEL_LOG.md), [comparison](../research/alternatives.md) and [settings rationale](DECISIONS.md) |
 | Scoped QA | Run a fixed calculation on ten files with no edits. Useful first check, cheap to repeat directly. | Used · [observed results](CASE_CHECKS.md) and [run notes](MODEL_LOG.md) |
 | Evidence clerk | Assemble four linked records. Lead review corrected omissions. | Used · [run notes](MODEL_LOG.md) and [index](README.md) |
-| Automatic custom agent discovery | Apply [role files](../../.codex/agents/) without manually reading them. Scoped runs used explicit settings. | Planned · automatic loading in Orca unverified |
+| Custom roles | The first runs read role files manually. B02 used the registered ledger-auditor and qa-runner roles to review the implementation and run the clean suite. | Used · [run log](MODEL_LOG.md) and [review findings](B02.md). No claim about other clients or roles. |
 
 ## Evidence from Plan
 
@@ -25,7 +25,7 @@
 | AGENTS.md | Share engine invariants and review rules across sessions. | Used for B01 · [updated commands](../../AGENTS.md) and [PR #30](https://github.com/NhatThai2109/gaptrace/pull/30) |
 | Plan before implementation | Get owner agreement on the scope, architecture and trade-offs. | Approved · [stage record](STAGES.md) |
 | Repository skills | Reuse detector and evidence procedures after proving them manually. | Planned |
-| Worktrees | Isolate the import guard and clean install. The [model comparison](MODEL_COMPARISON.md) remains separate. | Used · [B01](B01.md) |
+| Worktrees | Isolate the import guard, decimal implementation and clean installs. The [model comparison](MODEL_COMPARISON.md) remains separate. | Used · [B01](B01.md) and [B02](B02.md) |
 | Hooks | Guard against committing private exports. | Planned |
 | Browser checks | Check small screens, keyboard access and local processing. | Planned |
 | `@codex review` | Obtain separate findings on behavior changes. | Planned |

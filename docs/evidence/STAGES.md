@@ -36,7 +36,9 @@ The [Plan PR](https://github.com/NhatThai2109/gaptrace/pull/29) is open and has 
 
 **B01.** The [workspace commit](https://github.com/NhatThai2109/gaptrace/commit/c7698837c046f01d7c6a0e659ae9f261d480b56b) establishes the compiler profiles, shared package, two host entry points and CI. A clean worktree was used for the [recorded checks](B01.md). [PR #30](https://github.com/NhatThai2109/gaptrace/pull/30) is for the owner to merge after the planning PR.
 
-**Gate pending.** The next task is exact decimals. The live worksheet, CLI reconciliation and independent certificate verification are still outstanding.
+**B02.** The owner requested exact amounts and continuation with the same model choices after an interruption. [PR #31](https://github.com/NhatThai2109/gaptrace/pull/31) adds scaled BigInt parsing and column-level format decisions. The [test record](B02.md) links the initial failures, implementation and four review regressions.
+
+**Gate pending.** The next task is reading delimited files and pasted cells. The live worksheet, CLI reconciliation and independent certificate verification are still outstanding.
 
 ## Remaining stages
 
