@@ -144,3 +144,22 @@ describe("source bounds", () => {
     });
   });
 });
+
+test("rejects missing inputs and objects that would be coerced into bytes", () => {
+  for (const input of [null, undefined, [105, 100, 10, 65], new Uint16Array([105, 100, 10, 321])]) {
+    // @ts-expect-error Only a string or a byte array is valid at the adapter boundary.
+    expect(readInput(input, "tab")).toEqual({
+      status: "INCONCLUSIVE",
+      issue: { code: "invalid_source" },
+    });
+  }
+});
+
+test("reusing a transferred buffer reports an unreadable source", () => {
+  const source = encode("id\nA");
+  structuredClone(source, { transfer: [source.buffer] });
+  expect(readInput(source, "tab")).toEqual({
+    status: "INCONCLUSIVE",
+    issue: { code: "invalid_source" },
+  });
+});

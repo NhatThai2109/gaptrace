@@ -193,3 +193,52 @@ describe("explicit column positions and exact amounts", () => {
     });
   });
 });
+
+describe("mapping review regressions", () => {
+  test("does not substitute unique notes for an incomplete identifier", () => {
+    const source = table("id,amount,notes\n,4,a\ny,3,b");
+    expect(suggestColumns(source)).toMatchObject({ key: null, measure: 2 });
+  });
+
+  test("does not suggest units sold when a named money column contains a bad cell", () => {
+    const source = table("id,amount,qty\nA,30,1\nB,unknown,2");
+    expect(suggestColumns(source)).toMatchObject({ key: 1, measure: null });
+  });
+
+  test("changing caller-owned arrays cannot detach the evidence from its key and amount", () => {
+    const cells = ["0017", "1.00"];
+    const headers = ["id", "amount"];
+    const source: Table = { delimiter: "comma", headers, rows: [{ row: 1, cells }] };
+    const prepared = prepareTables(source, clean, both);
+    cells.splice(0, 2, "other", "700");
+    headers[0] = "changed";
+    expect(prepared).toMatchObject({
+      status: "READY",
+      a: {
+        headers: ["id", "amount"],
+        rows: [
+          {
+            cells: ["0017", "1.00"],
+            key: ["0017"],
+            units: 100n,
+          },
+        ],
+      },
+    });
+  });
+});
+
+test("invalid host configuration cannot crash or silently enable inference", () => {
+  // @ts-expect-error Missing confirmation from an untyped caller
+  expect(prepareTables(clean, clean, null)).toEqual({
+    status: "INCONCLUSIVE",
+    issues: [{ code: "invalid_options" }],
+  });
+  for (const value of [null, [], "auto"]) {
+    // @ts-expect-error Invalid options from an untyped caller
+    expect(prepareTables(clean, clean, both, value)).toEqual({
+      status: "INCONCLUSIVE",
+      issues: [{ code: "invalid_options" }],
+    });
+  }
+});
