@@ -1,0 +1,47 @@
+# Codex work log
+
+All entries below are from 27 December 2026. Usage and remaining allowance are unknown. The lead picker showed GPT-6.3-Astra with Ultra. Lead execution metadata is unverified. The helper columns record explicit model and effort requests accepted by Codex. Each helper read its role file manually, used a bounded prompt, and returned its role name or instruction limit. Orca's automatic discovery of these files remains unverified.
+
+| Task | Role | Model · effort | Why this fit | Result, corrections and value | Related evidence |
+|---|---|---|---|---|---|
+| Intake and local setup | Lead | unknown · unknown | Owner chose the main session. Setup required interpreting the project constraints. | Corrected the proposed concurrency setting from 3 to 2 after checking the documentation. Preserved the brief. | `ecb240b` · [configuration](../../.codex/config.toml) and [decisions](DECISIONS.md) |
+| Compare methods across four products | Scout | gpt-6.2-sol · medium | Independent, read-only comparison of multiple public repositories | Useful. Identified overlap with Settler and Reconify. Lead checked primary materials and narrowed the claim. No edits or retries. | `bb1129a` · [source review](../research/alternatives.md) |
+| Cross-check seven configuration files | Scout, documentation | gpt-6.2-sol · medium | Keep a long reference review separate from the case research | Confirmed the cap excludes the lead and the fields are documented. Limited additional value after the first lookup. No edits or retries. | `ecb240b` · [role files](../../.codex/agents/) and [reference](https://learn.chatgpt.com/docs/agent-configuration/subagents.md) |
+| Select incidents, write ledgers, assess alternatives | Lead | unknown · unknown | Cases needed a judgment about what the exports actually establish. | Hand-wrote three cases. Kept one possible cause tentative and one group unresolved. The independent arithmetic rerun passed without changes. | `bb1129a` · [worked examples](../01-understand.md) |
+| Check ten CSV files | QA runner | gpt-6.1-sol · high | Owner requested Sol 6.1 for test runs. The command had an objective pass condition. | Three cases passed on the first run. No changes. A useful initial role check. Repeat this small check directly in future. | `bb1129a` · [command and observed results](CASE_CHECKS.md) |
+| Draft four evidence files | Evidence clerk | gpt-6-luna · high | Mechanical extraction from notes and two commits | Drafted the index, stage record, capabilities and comparison plan. Lead corrected brief authorship, pending decisions and metrics. Useful for indexing, required editorial review. | [Stage record](STAGES.md) and [comparison plan](MODEL_COMPARISON.md) in this evidence commit |
+| Review evidence and check links | Lead | unknown · unknown | Lead owns the gate and accuracy of disclosures. | Checked local references and the external research sources. Recorded package lookup misses separately. Gate open. | [Index](README.md) in this evidence commit |
+
+The local hashes above can be inspected with `git show <hash>`. At that checkpoint there was no public repository. Run records are session notes. No external run links, token counts or machine timestamps are inferred.
+
+## Plan · 27 December 2026
+
+The owner requested GPT-6.3-Astra Ultra for this stage. The main session's effective model and effort are unknown. A scoped planning challenge was explicitly launched with the requested model and effort. The helper settings below describe accepted requests. No usage figure was available.
+
+| Task | Role | Model · effort | Reason and outcome | Corrections and value | Evidence |
+|---|---|---|---|---|---|
+| Plan architecture, rules, scope and delivery | Lead | unknown · unknown | Cross-cutting decisions require owner context. Wrote the plan and six decision records. | Separated business-policy success from arithmetic verification and kept the four-day freeze. | [de9914f](https://github.com/NhatThai2109/gaptrace/commit/de9914f5830a94754b747e793649ca2f53628aa6) |
+| Challenge the initial algorithm and proof claims | Ledger auditor, read-only | gpt-6.3-astra · ultra | Independent planning pass requested at the owner's Stage 2 effort. Reproduced equal-amount reassignment, collision and duplicate ordering ambiguity, repair overlap and reciprocal ratios. | Worthwhile. Required a separate trusted digest, collision-first handling and disjoint repair targets. No workspace edits or retries. | [Checks](../adversarial-cases.md) · [specification](../certificate-spec.md) |
+| Specify interchange, verify design examples and publish approved work | Lead | unknown · unknown | The lead owns the specification, Git and coordination. Two schemas and three example certificates were checked, and 27 issues were opened. | Bounded results to sample arithmetic. No checker implementation or product test was run. | [334395c](https://github.com/NhatThai2109/gaptrace/commit/334395cb1963efd1ea8e5d3798f63655d7da021a) · [design checks](PLAN_CHECKS.md) |
+| Update four evidence records | Evidence clerk | gpt-6-luna · high | Bounded index, stage, prompt and capability updates from the two planning commits and PRs. | Drafting saved transcription. Lead corrected relative paths and separated requested settings from proven runs. Retain link checks. | [Stage record](STAGES.md) · [planning PR](https://github.com/NhatThai2109/gaptrace/pull/29) |
+
+## Build B01 · 27 December 2026
+
+The owner requested GPT-6.3-Astra High for implementation and previously selected GPT-6.1-Sol for test runs. The helper entries below record explicit spawn settings. Effective lead settings and usage remain unknown.
+
+| Task | Role | Model · effort | Reason and outcome | Corrections and value | Evidence |
+|---|---|---|---|---|---|
+| Workspace, both hosts, shared version, CI and integration | Lead | unknown · unknown | Lead owned branch ancestry, package boundaries, test-first integration and the authorized read-only workflow. | The first engine version test failed, then passed. Added a negative compiler test for host globals and checked the remote job. | [Implementation](https://github.com/NhatThai2109/gaptrace/commit/c7698837c046f01d7c6a0e659ae9f261d480b56b) · [B01 evidence](B01.md) |
+| Enforce the engine import boundary | Isolated implementation helper | gpt-6.3-astra · high | Independent check across engine, host and test profiles. Wrote the syntax guard and test fixture set in a separate worktree. | Valuable. The helper caught the nested dependency path after an initial failure. Lead read the diff, reformatted and reran the guard and tests. | [Guard](../../scripts/check-engine.mjs) · [tests](../../scripts/check-engine.test.mjs) |
+| Clean installation and full check | QA runner | gpt-6.1-sol · high | Mechanical clean-worktree check isolated from the lead installation. Eight tests passed and both outputs built. | Useful for confirming reproducibility. No retries or source edits. | [B01 results](B01.md) · [matching CI run](https://github.com/NhatThai2109/gaptrace/actions/runs/52078213556) |
+
+## Build B02 · 27 December 2026
+
+The owner requested GPT-6.3-Astra High and asked to resume with the same model choices after an interruption. The table records explicit helper settings. The lead's effective runtime settings and usage were not exposed.
+
+| Task | Role | Model · effort | Reason and outcome | Corrections and value | Evidence |
+|---|---|---|---|---|---|
+| Tests, integration, fixes and PR | Lead | unknown · unknown | Kept the numeric contract and expected answers independent of the implementation. Integrated the saved work and reran targeted checks. | Preserved the red commits and reproduced four additional failures before fixing them. | [Generated checks](../../tests/amount.property.test.ts) · [review record](B02.md) |
+| Initial amount parser | Bounded implementation helper | gpt-6.3-astra · high | Implemented explicit and inferred formats against frozen red tests in a separate worktree. The 11 examples passed before interruption. | Recovered the three saved engine files. The lead checked the diff and all four generated properties independently. | [Initial implementation](https://github.com/NhatThai2109/gaptrace/commit/d5b8d9372a0319c92d5bc90600a68c8e2384ba72) |
+| Challenge the saved implementation | Ledger auditor | gpt-6.3-astra · high | A separate read-only review exercised ambiguous scales, ownership of output metadata and invalid cells. | Useful. Three findings produced four regression tests. The initial scratch emit needed an explicit root directory. | [Corrections](https://github.com/NhatThai2109/gaptrace/commit/02d8614a6ad301394f905b2ad8c54b4637a0004c) |
+| Full suite on a clean checkout | QA runner | gpt-6.1-sol · high | Used the requested test model in a fresh worktree with the pinned Node version. | All 27 checks passed. The lead repeated the 15 example tests and checked the public CI job. | [Test record](B02.md) · [CI](https://github.com/NhatThai2109/gaptrace/actions/runs/52115017955) |
