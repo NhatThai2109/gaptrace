@@ -1,6 +1,8 @@
 # GapTrace
 
-Two reports can each total 230 and still disagree by 250 in offsetting entries. [See the worked example](docs/01-understand.md#1-a-duplicate-and-an-omission-cancel). GapTrace aims to show which rows account for a difference and let another reviewer check the arithmetic.
+A distributor submits three promotion claim lines totaling 230. The import also has three lines totaling 230. Would you pass the batch on for review?
+
+In the [synthetic TradePulse case](docs/promotion-claims.md), one line appears twice and another is absent. The two differences cancel. GapTrace aims to trace all 250 in offsetting differences to the source rows and let a second reviewer check the arithmetic.
 
 **Build status · B02** — The TypeScript engine now reads signed decimal amounts and compares totals from two in-memory columns. File import, the worksheet and independent verification are still ahead. There is no hosted application or release yet.
 

@@ -1,17 +1,19 @@
 # GapTrace implementation plan
 
-**Stage 2 · 27 December 2026 · Approved for Build**
+**Approved for Build · 27 December 2026 · P02 amendment during Stage 3**
 
-The first public demonstration should take one click. Two three-row reports each total 230. The worksheet shows a repeated 125 and a missing 125. Removing the extra posting in a copy makes the gap **−125**. The reviewer can inspect the rows, check that prediction and independently recount the original files. A second case shows when no defensible pairing exists.
+**Should this promotion claim batch move forward?** The owner chose the [synthetic TradePulse walkthrough](promotion-claims.md) as the first public example. A distributor submits three lines totaling 230. The staging export has the same count, total and amounts. One ID repeats and another is missing. Hold the batch for investigation. Removing the surplus on a copy makes the gap **−125**.
 
-| Decision | Proposed commitment |
+This amendment changes the sample description, review steps and judge walkthrough. The engine remains general purpose. The [current status](evidence/STATUS.md) separates implemented behavior from the targets below.
+
+| Decision | Commitment |
 |---|---|
 | Primary user | An analyst explaining a difference to a QA reviewer. The reviewer must be able to challenge each entry. |
 | Deliverable | Static browser worksheet plus a CLI on the same engine. Independent Python checker in a separate distribution. |
 | Tier 1 | Public sample, local comparison, exports and CLI by 10 January, day +14 of 31. |
 | Tier 2 | Certificate first, then policy gate, repairs and masking by 17 January, day +21. This is two days ahead of the 75% milestone. |
 | Hard stop | End feature work by 22 January. Protect 23–26 January. Target submission on 26 January, one day ahead of the calculated deadline. |
-| Out of scope | No server, accounts or hosted data. Defer databases, history, translation and XLSX. The initial Build task is the shared workspace. |
+| Out of scope | No ERP connection, payment decision, inventory transfer, AI service, server, accounts or hosted data. Defer databases, history, translation and XLSX. |
 
 **Approved scope.** The delivery order, conservative rules, trusted-digest boundary, difficulty-based cut line and use of synthetic cases. The first push and public [repository](https://github.com/NhatThai2109/gaptrace) were approved separately. Read-only CI for PRs and main was approved with B01. Additional integrations, deployment, secrets, releases and costs still require permission.
 
@@ -78,7 +80,7 @@ For input signed measures, an A row contributes its negative and a B row contrib
 
 ## 3. What users will see
 
-1. Open directly on a two-source worksheet. Either select files, paste cells or choose **Try a sample**. Show that processing stays local and provide a reset action.
+1. Open directly on a two-source worksheet. Select files, paste cells or choose **Try a sample** to compare the synthetic distributor submission with its staging export in one click. Keep the scenario labels and unit in the sample description only. Show that processing stays local and provide a reset action.
 2. Suggest key and measure from headers, uniqueness, coverage and parse success. Explain ambiguity. Show raw and normalized key previews with collision counts. Require confirmation before lossy matching or ambiguous numeric interpretation.
 3. Display a short finding, net, gross, located amount, explained amount and unresolved count. Keep a readable waterfall with equivalent tabular values. Show zero-net observations even when a bar has no width.
 4. Inspect an entry to see the evidence rows, cause rule, secondary signals and what is still unknown. Keep tabular numerals, aligned decimals, keyboard navigation, visible focus and clear error recovery at 375 px. No marketing screen or decorative card grid.
@@ -94,9 +96,9 @@ For input signed measures, an A row contributes its negative and a B row contrib
 | Import and map | CSV, TSV, pasted spreadsheet cells, Vietnamese UTF-8 and quoted newlines round-trip. Override suggestions. Ambiguous numbers require a choice. Invalid cells and files have actionable errors. |
 | Reconcile | Reproduce net and grouped gross of 0/250, −30/130 and +5/5 for the approved cases under their stated settings. Show the cutoff as tentative without windows. Show unknown item gross for the collision. |
 | Explain | Cover each primary label, ties, overlaps and negative controls in the [adversarial list](adversarial-cases.md). Every entry links to its rows. Display supported explanations separately from located-only changes and unresolved groups. |
-| Present | One-click sample, waterfall, text equivalent, rule order and drill-down. Exercise empty, loading, cancellation, errors, offsetting differences, all-clean and fully unresolved states. |
+| Present | Open the [claim batch](promotion-claims.md#expected-ledger) in one click. Reach all six source rows by keyboard. Show 250 located, 125 explained and the open question about E02. Include the waterfall, text equivalent and rule order. Exercise empty, loading, cancellation, errors, offsetting differences, all-clean and fully unresolved states. |
 | Export | Download Markdown and evidence CSV. Preserve logical row references and neutralize formula prefixes after checking leading whitespace and control characters. Render HTML and Markdown safely. |
-| CLI parity | Run `gaptrace run a.csv b.csv --key order_id --measure amount` on synthetic inputs. Default stdout is structured JSON. Same inputs and resolved options produce the same ledger and totals in both hosts. |
+| CLI parity | Target `gaptrace run a.csv b.csv --key event_id --measure amount` in the offset folder. Use `event_id` for cutoff and `item_id` for collision with the same resolved options in both hosts. Compare ledgers and totals using structured JSON. |
 | Deliver | Signed-out live URL, copyable CLI instructions, keyboard and 375 px checks, WCAG AA contrast, axe results and an observed zero-request test during processing. Attach the real results and limitations. |
 
 ### Tier 2 · implement in order
@@ -108,6 +110,8 @@ For input signed measures, an A row contributes its negative and a B row contrib
 | 3. Tested repairs | Support at least removing an identified surplus on a copy, reversing a sign and an exact unit conversion. Show a generic SQL example and preconditions. Offer re-export guidance for missing rows. Never invent absent data or offer an ambiguous key repair. Reject fractional results outside scale. |
 | 4. Masked output | Canary tests cover web and CLI reports, CSV, JSON, clipboard, previews and errors. Propagate masking through derived text. Suppress sensitive amounts and disallow incompatible certificate export. No raw rows in logs. |
 
+Apply the [walkthrough checks](promotion-claims.md#delivery-checks) at their existing milestones. Keep the independent recount, policy decision and simulated repair separate. A verified certificate can accompany a failed policy.
+
 **Build gate.** Require the Tier 1 live run, a passing independently verified engine certificate, rejected mutations and a recorded decision for every Tier 2 cut. An unavailable deployment or missing checker remains a visible unmet gate. No silent substitution of a local success.
 
 ## 5. Calendar and dependencies
@@ -117,15 +121,16 @@ Dates are local to Asia/Ho_Chi_Minh. The window runs from 27 December 2026 to 27
 | Date | Work | Exit evidence |
 |---|---|---|
 | Dec 27 | [Understand](https://github.com/NhatThai2109/gaptrace/issues/1) and [Plan](https://github.com/NhatThai2109/gaptrace/issues/2) | Examples, scope and schedule approved. |
+| Dec 27, after B02 | [Promotion claim walkthrough](https://github.com/NhatThai2109/gaptrace/issues/32) | Owner-approved example and acceptance checks. Existing Build order and dates stand. |
 | Dec 28–30 | [Workspace](https://github.com/NhatThai2109/gaptrace/issues/3), [numbers](https://github.com/NhatThai2109/gaptrace/issues/4), [reader](https://github.com/NhatThai2109/gaptrace/issues/5) | Clean install and failing-then-passing parsing tests |
 | Dec 31–Jan 2 | [Basic ledger](https://github.com/NhatThai2109/gaptrace/issues/6) and [thin deployment](https://github.com/NhatThai2109/gaptrace/issues/7) | Matched, changed and one-sided rows live after permission |
 | Jan 3–6 | [Identity](https://github.com/NhatThai2109/gaptrace/issues/8), [controlled model comparison](https://github.com/NhatThai2109/gaptrace/issues/9), [factor and rounding](https://github.com/NhatThai2109/gaptrace/issues/10), [cutoff and category](https://github.com/NhatThai2109/gaptrace/issues/11) | One detector at a time, each with negative controls |
-| Jan 7–10 | [Worksheet](https://github.com/NhatThai2109/gaptrace/issues/12), [exports and CLI](https://github.com/NhatThai2109/gaptrace/issues/13), [Tier 1](https://github.com/NhatThai2109/gaptrace/issues/14) | Live sample, accessible evidence and host parity |
+| Jan 7–10 | [Worksheet](https://github.com/NhatThai2109/gaptrace/issues/12), [exports and CLI](https://github.com/NhatThai2109/gaptrace/issues/13), [Tier 1](https://github.com/NhatThai2109/gaptrace/issues/14) | One-click claim sample, accessible evidence and matching CLI output |
 | Jan 11–13 | [Issue certificates](https://github.com/NhatThai2109/gaptrace/issues/15) and [verify independently](https://github.com/NhatThai2109/gaptrace/issues/16) | New isolated session, real engine vector and negative controls |
 | Jan 14–17 | [Policy](https://github.com/NhatThai2109/gaptrace/issues/17), [repairs](https://github.com/NhatThai2109/gaptrace/issues/18), [masking](https://github.com/NhatThai2109/gaptrace/issues/19) | Tier 2 and Build gate. Resolve cuts before Test. |
 | Jan 18 | [Test](https://github.com/NhatThai2109/gaptrace/issues/20) and [GapBench](https://github.com/NhatThai2109/gaptrace/issues/21) | Consolidate checks built during implementation. Green CI, real numbers and known limits. |
 | Jan 19 | [Review](https://github.com/NhatThai2109/gaptrace/issues/22) | Fresh engineering and controller review. Resolve severe findings. Owner explains five decisions. |
-| Jan 20 | [Document](https://github.com/NhatThai2109/gaptrace/issues/23) | Signed-off clean-clone instructions and judge walkthrough |
+| Jan 20 | [Document](https://github.com/NhatThai2109/gaptrace/issues/23) | Clean-clone instructions and actual timing of the [five-minute walkthrough](promotion-claims.md#five-minute-walkthrough) |
 | Jan 21 | [Ship](https://github.com/NhatThai2109/gaptrace/issues/24) | Approved release, anonymous smoke tests and tested rollback |
 | Jan 22 | [Regression and deployment](https://github.com/NhatThai2109/gaptrace/issues/25), [demonstration gates](https://github.com/NhatThai2109/gaptrace/issues/26) | Actual runs linked. Owner gets weekly maintenance setup. |
 | Jan 23–26 | [Feature freeze and submission](https://github.com/NhatThai2109/gaptrace/issues/27) | Jan 23 audit, Jan 24 PDF and links, Jan 25 demo rehearsal, Jan 26 owner submission |
@@ -134,6 +139,8 @@ Dates are local to Asia/Ho_Chi_Minh. The window runs from 27 December 2026 to 27
 The late stages are deliberately short. Build each test with its behavior, capture evidence continuously and prepare gate inputs during the preceding task. Never mark a later stage approved just because its date arrived. Each lifecycle transition requires a new owner `GO`.
 
 ## 6. Verification and measurement
+
+The three worked examples and their published combinations are development material. Exclude them from held-out scoring and timed comparisons. Per-key counts and sums already expose both claim discrepancies. Credit the baseline for what it finds.
 
 - **First failing test.** Record the failing case against the previous implementation, then the focused pass and the full PR check. Use Vitest and fast-check. Exercise six invariants on generated duplicates, empty groups, multicolumn Unicode keys and signed amounts.
 - **Adversarial review.** Convert all [26 examples](adversarial-cases.md) into regression checks. Seek smaller counterexamples on core changes. Capture failures and the full minimal inputs.
@@ -147,8 +154,8 @@ The late stages are deliberately short. Build each test with its behavior, captu
 
 | Trigger | Decision |
 |---|---|
-| Approval of this plan | Start B01 on a separate branch using GPT-6.3-Astra High. Request integration permission before enabling hosting or CI features. |
-| First Tier 1 slippage or low usage | Keep Tier 3 out. Reduce UI extras and defer optional extensions. Preserve row integrity, tests and evidence. Record any missed requirement. |
+| After P02 | Resume at B03 only on owner GO. The amendment authorizes documentation. Deployment and additional integrations still need approval. |
+| First Tier 1 slippage or low usage | Drop the distribution-specific presentation first. Keep the one-click offset example, row integrity, tests and evidence. Keep Tier 3 out. Record any missed requirement. |
 | Jan 10 sample, CLI or privacy gate incomplete | Finish Tier 1 and the verifier first. Propose cutting masking, then unsupported repair types, then policy automation. Disable unsafe exports when a protection is missing. |
 | Jan 13 independent verification fails | Pause Tier 2 expansion. Reduce the counterexample, resolve the spec conflict, retain the failure. A missing independent checker blocks the Build gate. |
 | Jan 17 testing backlog or delayed approvals | Reserve the review buffer. Ask for an explicit scope cut. Keep the smallest proven release and name any missing proof. |
