@@ -158,3 +158,65 @@ test("cancel drops the active worker and permits an immediate new run", async (t
   assert.equal(await page.getByText("old", { exact: true }).count(), 0);
   await accessible(page);
 });
+
+async function paste(page, side, content) {
+  await button(page, `Paste data for ${side}`).click();
+  await page.getByRole("textbox").fill(content);
+  await button(page, "Use data").click();
+}
+
+test("identical repeated inputs are unresolved without asserting that rows differ", async (t) => {
+  const page = await worksheet(t);
+  for (const side of ["A", "B"]) await paste(page, side, "id,amount\nx,1\nx,1");
+  await button(page, "Review columns").click();
+  await button(page, "Compare files").click();
+  await see(page, "Unresolved");
+  assert.equal(
+    await page.locator(".finding").innerText(),
+    "The amounts balance. Some keys still need review.",
+  );
+  await button(page, "Inspect x").click();
+  for (const ref of ["A1", "A2", "B1", "B2"]) await see(page, ref);
+});
+
+test("zero-valued records, padding and invisible key characters remain distinguishable", async (t) => {
+  const page = await worksheet(t);
+  await select(
+    page,
+    fixture("a.csv", "id,amount\nx,0\n y,0"),
+    fixture("b.csv", "id,amount\nx\u200B,0\ny,0"),
+  );
+  await button(page, "Compare files").click();
+  await see(page, "Only in B");
+  const keys = await page.locator("tbody th button").allTextContents();
+  assert.deepEqual(keys, ["x", '" y"', '"x\\u200b"', "y"]);
+  await see(page, "The amounts balance. Some keys still need review.");
+  await button(page, 'Inspect "x\\u200b"').click();
+  await see(page, "B1");
+});
+
+test("paged raw rows stay inert and a change past the first page survives filtering", async (t) => {
+  const page = await worksheet(t, 375);
+  const shared = Array.from({ length: 20 }, (_, i) => `k${i}\t1\t=${i}+1\n`).join("");
+  const markup = '<img src="/canary" onerror="alert(1)">';
+  const header = "Mã\tSố tiền\tNotes\n";
+  const group = "Đỏ\t1\t=2+2\n".repeat(8);
+  await paste(page, "A", `${header}${shared}${group}`);
+  const quoted = `"${markup.replaceAll('"', '""')}"`;
+  await paste(page, "B", `${header}${shared}Đỏ\t8\t${quoted}\n`);
+  await button(page, "Review columns").click();
+  await accessible(page);
+  await button(page, "Compare files").click();
+  await see(page, "1–20 of 21");
+  await button(page, "Next page").click();
+  await see(page, "21–21 of 21");
+  await page.getByRole("checkbox").check();
+  await see(page, "Unresolved");
+  await button(page, "Inspect Đỏ").click();
+  await see(page, "A28");
+  await see(page, "=2+2");
+  await page.getByRole("dialog").getByRole("button", { name: "Next page" }).click();
+  await see(page, "B21");
+  await see(page, markup);
+  assert.equal(await page.locator("dialog img").count(), 0);
+});
