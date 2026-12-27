@@ -16,6 +16,7 @@ These are edited English summaries of the original requests. Personal fields, ac
 | 27 Dec 2026 | Compare the TradePulse concept with GapTrace, then update the official plan with the approved combined example using GPT-6.3-Astra Ultra. | [Decision](DECISIONS.md#27-december-2026--tradepulse-walkthrough), [sample and scope](../promotion-claims.md) and [PR #33](https://github.com/NhatThai2109/gaptrace/pull/33). |
 | 27 Dec 2026 | Continue Stage 3 with B03, issue #5, using GPT-6.3-Astra High. | [Input and mapping checks](B03.md) and [PR #34](https://github.com/NhatThai2109/gaptrace/pull/34). |
 | 27 Dec 2026 | Continue Stage 3 with B04, issue #6, using GPT-6.3-Astra xHigh. | [Ledger checks and review](B04.md) and [PR #35](https://github.com/NhatThai2109/gaptrace/pull/35). |
+| 27 Dec 2026 | Continue Stage 3 with B05, issue #7, using GPT-6.3-Astra xHigh. Approve publishing B05 on GitHub Pages after tests and checking it signed out. | [Browser evidence](B05.md) and [PR #36](https://github.com/NhatThai2109/gaptrace/pull/36). |
 
 ## Scoped instructions in brief
 

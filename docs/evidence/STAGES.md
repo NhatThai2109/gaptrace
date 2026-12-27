@@ -44,7 +44,9 @@ The [Plan PR](https://github.com/NhatThai2109/gaptrace/pull/29) is open and has 
 
 **B04.** [PR #35](https://github.com/NhatThai2109/gaptrace/pull/35) adds a complete raw-key partition and warnings for repeated keys and hidden offsets. The [test record](B04.md) separates the current grouped findings from future individual copy detection, and documents the review failure and fix.
 
-**Gate pending.** The next task is the first browser comparison. Deployment requires owner approval. The live worksheet, CLI reconciliation and independent certificate verification are still outstanding.
+**B05.** With separate owner approval, [PR #36](https://github.com/NhatThai2109/gaptrace/pull/36) provides the [first public comparison](https://nhatthai2109.github.io/gaptrace/). A signed-out Chrome session reproduced all six source references, including a second comparison from local files while offline. See [B05 checks and limitations](B05.md).
+
+**Gate pending.** Next is B06 on owner GO. Individual copy detection, later worksheet features, CLI reconciliation and independent certificate verification are still outstanding.
 
 ## Remaining stages
 

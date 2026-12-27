@@ -25,9 +25,10 @@
 | AGENTS.md | Share engine invariants and review rules across sessions. | Used for B01 · [updated commands](../../AGENTS.md) and [PR #30](https://github.com/NhatThai2109/gaptrace/pull/30) |
 | Plan before implementation | Get owner agreement on the scope, architecture and trade-offs. | Approved · [stage record](STAGES.md) |
 | Repository skills | Reuse detector and evidence procedures after proving them manually. | Planned |
-| Worktrees | Isolate the import guard, decimal implementation, seeded table generator and clean installs. The [model comparison](MODEL_COMPARISON.md) remains separate. | Used · [B01](B01.md), [B02](B02.md), [B03](B03.md) and [B04](B04.md) |
+| Worktrees | Isolate the import guard, decimal implementation, seeded table generator and clean installs. The [model comparison](MODEL_COMPARISON.md) remains separate. | Used · [B01](B01.md), [B02](B02.md), [B03](B03.md), [B04](B04.md) and [B05](B05.md) |
 | Hooks | Guard against committing private exports. | Planned |
-| Browser checks | Check small screens, keyboard access and local processing. | Planned |
+| Browser checks | Exercise the built worksheet, inspect synthetic results and verify local processing. | Used · [Playwright cases](../../scripts/browser.test.mjs) and [B05 evidence](B05.md) |
+| Frontend design skill | Plan the two-source layout and inspect desktop and mobile screenshots. | Used for B05 · [sample result](images/b05-claims.png) |
 | `@codex review` | Obtain separate findings on behavior changes. | Planned |
 | Scheduled task | Review CI and dependency maintenance each week. | Planned |
 | GitHub Actions | Run checks on pull requests and main. Deployment and benchmark automation remain planned. | Used for PR checks · [CI run](https://github.com/NhatThai2109/gaptrace/actions/runs/52078213556). Main trigger pending. |

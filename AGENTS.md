@@ -15,7 +15,7 @@ Run `git status --short --branch` and `git diff --check` before handoff. For pla
 
 - Use the Node version in `.nvmrc`. Install at the root with `npm ci --ignore-scripts --no-audit --no-fund`.
 - Target one file with `npm test -- tests/workspace.test.ts` or replace its path. Use `npm run test:boundary` after import or compiler changes.
-- Before a PR, run `npm run check` once. It includes lint, strict type checks, boundary tests, Vitest, both builds and smoke tests. Add a browser suite when the worksheet exists.
+- Before a PR, run `npm run check` once. It includes lint, strict type checks, boundary tests, Vitest, both builds, smoke tests and Playwright in headless Chrome. Repeat browser cases with `npm run test:browser` after a build. Use `npm run preview` for the local static worksheet.
 - Keep engine sources under `packages/engine/src`. Use relative module specifiers with a .js suffix for local TypeScript files. Both hosts import the engine through its workspace name.
 - Update status, model log, evidence links, failures, and decisions. Report actual results and limitations. Do not invent duration, savings or benchmark data.
 
