@@ -217,3 +217,80 @@ describe("exact-key ledger", () => {
     ]);
   });
 });
+
+describe("B04 boundaries", () => {
+  test("keeps 0017, 017 and 17 separate until a normalization is confirmed", () => {
+    const file = (name: string) =>
+      source(readFileSync(`fixtures/understand/collision/${name}.csv`));
+    const result = ledger(prepareTables(file("a"), file("b"), both));
+    expect(result.entries).toEqual([
+      { a: [1], b: [], cause: "only_a", delta: -6000n },
+      { a: [2], b: [], cause: "only_a", delta: -4000n },
+      { a: [], b: [1, 2], cause: "unexplained", delta: 10500n },
+    ]);
+    expect(result).toMatchObject({ gap: 500n, gross: 20500n, unresolvedCount: 1 });
+  });
+
+  test("leaves time-window hypotheses out of the raw ledger", () => {
+    const file = (name: string) => source(readFileSync(`fixtures/understand/cutoff/${name}.csv`));
+    const mapping = { keys: [1], date: 2, measure: 3 };
+    const result = ledger(prepareTables(file("a"), file("b"), { a: mapping, b: mapping }));
+    expect(result).toMatchObject({ gap: -3000n, gross: 13000n, located: 13000n, explained: 0n });
+    expect(result.entries.map((e) => e.cause)).toEqual(["only_a", "matched", "matched", "only_b"]);
+  });
+
+  test("a large repeated key keeps one reference per input without pair expansion", () => {
+    const count = 25000;
+    const lines = "01,-1\n".repeat(count);
+    const result = ledger(prepare(lines, lines));
+    expect(result.entries.length).toBe(1);
+    expect(result.unresolvedCount).toBe(1);
+    expect(result.gross).toBe(0n);
+    for (const side of ["a", "b"] as const) {
+      const refs = result.entries[0]?.[side];
+      assert.ok(refs);
+      assert.equal(refs.length, count);
+      assert.ok(refs.every((row, i) => row === i + 1));
+      assert.equal(result[side].assignment.length, count);
+      assert.ok(result[side].assignment.every((entry) => entry === 1));
+    }
+  });
+});
+
+describe("prepared input review", () => {
+  test("a remapped measure cannot overlap a key and metadata must exist", () => {
+    const input = prepare("x,1", "x,1");
+    for (const mapping of [
+      { ...basic, measure: 1 },
+      { ...basic, category: 3 },
+      { ...basic, date: 1 },
+    ]) {
+      expect(
+        buildLedger({ ...input, a: { ...input.a, mapping }, b: { ...input.b, mapping } }),
+      ).toEqual({
+        status: "INCONCLUSIVE",
+        issues: [{ code: "invalid_prepared_input" }],
+      });
+    }
+  });
+
+  test("rejects a stale measure position even if the replacement column has the same sum", () => {
+    const table = source("id,m,alternate\nx,1,2\ny,2,1");
+    const input = prepareTables(table, table, both);
+    assert.equal(input.status, "READY");
+    const a = { ...input.a, mapping: { ...basic, measure: 3 } };
+    expect(buildLedger({ ...input, a })).toEqual({
+      status: "INCONCLUSIVE",
+      issues: [{ code: "invalid_prepared_input" }],
+    });
+  });
+
+  test("a balanced change in prepared units cannot detach an entry from its source cells", () => {
+    const input = prepare("x,1.00\ny,2.00", "x,1\ny,2");
+    const rows = input.b.rows.map((r) => ({ ...r, units: r.units + (r.row === 1 ? 1n : -1n) }));
+    expect(buildLedger({ ...input, b: { ...input.b, rows } })).toEqual({
+      status: "INCONCLUSIVE",
+      issues: [{ code: "invalid_prepared_input" }],
+    });
+  });
+});
