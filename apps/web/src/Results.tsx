@@ -28,8 +28,16 @@ function amount(value: bigint | null, scale: number, signed = false) {
     sign + digits.format(BigInt(text.slice(0, point))) + (scale ? `.${text.slice(point)}` : "")
   );
 }
+// Make hidden formatting and padding inspectable without changing matching.
 function visibleKey(key: string) {
-  return key.trim() !== key || /["\\\r\n\t]/.test(key) ? JSON.stringify(key) : key;
+  const hidden = /[\p{Default_Ignorable_Code_Point}\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
+  if (key.trim() === key && !/["\\]/.test(key) && !hidden.test(key)) return key;
+  return JSON.stringify(key).replaceAll(new RegExp(hidden, "gu"), (ch) =>
+    ch
+      .split("")
+      .map((unit) => `\\u${unit.charCodeAt(0).toString(16).padStart(4, "0")}`)
+      .join(""),
+  );
 }
 function Pager({
   page,
@@ -111,7 +119,7 @@ export function RowEvidence({
 }
 
 function finding(s: Summary) {
-  if (s.zeroGross) return "The amounts balance, but the rows differ.";
+  if (s.zeroGross) return "The amounts balance. Some keys still need review.";
   if (s.offsetting)
     return s.gap === 0n
       ? "Equal totals hide offsetting differences."
@@ -182,8 +190,8 @@ export function Results({
       </dl>
       <div className="explanation">
         <p>
-          Net is B minus A. Grouped gross adds the absolute differences by key. Located differences
-          have known rows. Explained differences also have a confirmed cause.
+          Net is B minus A. Grouped gross adds the absolute differences by key. Located excludes
+          unresolved groups. Explained counts only differences with a confirmed cause.
         </p>
         {s.unresolvedCount > 0 && (
           <p>Repeated keys stay unresolved. Review their source rows before drawing conclusions.</p>
@@ -204,7 +212,7 @@ export function Results({
             disabled={!s.differences}
             onChange={(e) => load(0, e.target.checked)}
           />
-          Differences only ({s.differences})
+          Needs review only ({s.differences})
         </label>
         <span>Select a key to inspect rows</span>
       </div>

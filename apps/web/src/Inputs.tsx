@@ -303,7 +303,7 @@ export function Inputs({
       <section className="sample">
         <SampleChart />
         <div>
-          <h2>Try it with promotion claims</h2>
+          <h2>TradePulse promotion claims</h2>
           <p>Two reports, identical totals. Can you spot the missing claim?</p>
         </div>
         <button type="button" className="secondary" onClick={sample}>

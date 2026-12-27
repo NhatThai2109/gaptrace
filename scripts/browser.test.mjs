@@ -220,3 +220,28 @@ test("paged raw rows stay inert and a change past the first page survives filter
   await see(page, markup);
   assert.equal(await page.locator("dialog img").count(), 0);
 });
+
+test("manual mapping preserves large exact amounts, both signs, and a clean rerun", async (t) => {
+  const page = await worksheet(t);
+  const first = fixture("first.csv", "ref,old,value2\nx,9,9007199254740992.01");
+  const second = fixture("second.csv", "id,amount\nx,9007199254740992.02");
+  await select(page, first, second);
+  assert.ok(await button(page, "Compare files").isDisabled());
+  await page.getByLabel("Amount column A").selectOption("3");
+  await button(page, "Compare files").click();
+  await see(page, "+0.01");
+  await see(page, "9,007,199,254,740,992.01");
+  await button(page, "Edit columns").click();
+  await button(page, "Back to files").click();
+  await button(page, "Swap files").click();
+  await button(page, "Review columns").click();
+  await page.getByLabel("Amount column B").selectOption("3");
+  await button(page, "Compare files").click();
+  await see(page, "−0.01");
+  await button(page, "Start over").click();
+  await select(page, second, second);
+  await button(page, "Compare files").click();
+  await see(page, "All selected keys and amounts match.");
+  await see(page, "Matched");
+  assert.equal(await page.getByText("−0.01", { exact: true }).count(), 0);
+});
