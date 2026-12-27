@@ -42,3 +42,15 @@ A repair is a preview of edits to a copy. Each accepted operation supplies exact
 Assert conservation, coverage, mirror symmetry, permutation invariance, explicit rejection and exact repair prediction. The mirror test also swaps maps and windows, exchanges only-in labels, inverts ratios and reverses offsets. Compare multisets of semantic entries after a shuffle. Row numbers and file hashes necessarily follow the current bytes. Byte equality is required only for identical files, version and settings.
 
 **Consequence.** Conservative rules will leave more entries unexplained. Publish abstention and false explanations. Review thresholds on development seeds only.
+
+## B04 · Exact raw keys
+
+The [first ledger](../../packages/engine/src/ledger.ts) implements a conservative subset of the v1 rules above. It uses prepared rows and the confirmed maps from B03. Recheck both maps, logical record numbers, raw key cells, each amount under its resolved format and scale, the two sums and the net. This extra pass catches stale selections even when both column totals agree. These checks assume a B03 result in memory. They cannot authenticate source bytes or establish that a user chose comparable measures.
+
+- Restore ascending logical record order without mutating the sources. Index the ordered string components as a JSON array in a Map. Quotes, pipes, spaces, leading zeros and Unicode sequences stay distinct. The index is transient. The output retains row references and no key text.
+- Visit A first, then B. Each row adds one signed contribution, one membership and one reverse entry number. The first visit creates the group. This gives first-A order followed by B-only groups in first-B order, independent of the runtime locale. Expected work is linear in the row count and total input size with ordinary Map access. No Cartesian join is materialized.
+- With exactly one row on each side, compare amounts and the mapped date and category text. A differing amount is changed. A metadata mismatch, including a field mapped on just one side, adds a warning. With equal amounts that mismatch remains unexplained. Unmapped notes do not affect pairing. A single row on only one side stays one-sided, including a zero.
+- Any key repeated on either side keeps all members together in one unexplained group with a warning. This deliberately defers common-copy matching, surplus classification, normalization and aggregation to [B06](https://github.com/NhatThai2109/gaptrace/issues/8). The grouping can conceal within-key offsets.
+- Gross sums absolute entry deltas. Warn about offsetting entries if gross exceeds the absolute net. When gross is zero, any non-matched entry still produces a warning. Located amount includes changed and one-sided entries. Explained amount stays zero until evidence rules are implemented.
+
+See the [B04 checks](../evidence/B04.md) for the current raw-ID and claim outcomes.

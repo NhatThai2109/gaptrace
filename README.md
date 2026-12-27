@@ -2,9 +2,23 @@
 
 A distributor submits three promotion claim lines totaling 230. The import also has three lines totaling 230. Would you pass the batch on for review?
 
-In the [synthetic TradePulse case](docs/promotion-claims.md), one line appears twice and another is absent. The two differences cancel. GapTrace aims to trace all 250 in offsetting differences to the source rows and let a second reviewer check the arithmetic.
+In the [synthetic TradePulse case](docs/promotion-claims.md), the two differences cancel. The exact-key ledger shows where the 250 in offsetting differences came from.
 
-**Build status · B03** — The shared input adapter and engine accept UTF-8 CSV and TSV bytes or pasted text, preserve source rows and compute exact amounts from confirmed columns. These are library APIs. The CLI still exposes only `--version`. The interactive worksheet, row matching, independent verification and deployment are pending.
+| Event | Distributor rows | Staging rows | Staging minus submission | Current finding |
+|---|---|---|---:|---|
+| E01 | 1 | 1, 2 | +125 | Repeated key. Review the group. |
+| E02 | 2 | — | −125 | Only in the submission |
+| R03 | 3 | 3 | 0 | Matched credit |
+
+**Net 0 · grouped gross 250.** The ledger locates 125 on E02. The other 125 stays in an unresolved group. A repeated ID alone cannot establish a duplicate import. No cause has been confirmed.
+
+**Build status · B04** — The input adapter and exact-key ledger are library APIs. The CLI still exposes only `--version`. The interactive worksheet, duplicate detection, independent verification and deployment are pending.
+
+## Reproduce the ledger
+
+After [installation](#check-the-workspace), run `npm test -- tests/ledger.test.ts tests/ledger.property.test.ts`. The [examples](tests/ledger.test.ts) include the two claim files. The [test record](docs/evidence/B04.md) explains the expected findings and limitations.
+
+Call [`buildLedger`](packages/engine/src/ledger.ts) with the result of `prepareTables`. On `READY`, each entry has a single cause, a signed BigInt delta and two lists of one-based source record numbers. To look up data row 2 of source B, use `ledger.b.assignment[1]` to get its one-based entry number. The scale applies to all amounts. An `INCONCLUSIVE` result carries issues without a partial ledger.
 
 ## Try the input checks
 

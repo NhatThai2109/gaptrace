@@ -42,7 +42,9 @@ The [Plan PR](https://github.com/NhatThai2109/gaptrace/pull/29) is open and has 
 
 **B03.** The owner requested the reader on issue #5. [PR #34](https://github.com/NhatThai2109/gaptrace/pull/34) preserves source bytes, raw keys and logical record numbers through column preparation. The [evidence](B03.md) includes independent seeded inputs, a read-only review, six regression cases and a clean workspace run.
 
-**Gate pending.** The next task is the minimal exact-key ledger. The live worksheet, CLI reconciliation and independent certificate verification are still outstanding.
+**B04.** [PR #35](https://github.com/NhatThai2109/gaptrace/pull/35) adds a complete raw-key partition and warnings for repeated keys and hidden offsets. The [test record](B04.md) separates the current grouped findings from future individual copy detection, and documents the review failure and fix.
+
+**Gate pending.** The next task is the first browser comparison. Deployment requires owner approval. The live worksheet, CLI reconciliation and independent certificate verification are still outstanding.
 
 ## Remaining stages
 

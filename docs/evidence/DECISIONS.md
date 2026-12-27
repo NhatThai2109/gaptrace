@@ -56,3 +56,9 @@ The [shared host adapter](../../apps/shared/input.ts) accepts bytes or a string 
 The scanner counts unescaped field bytes and logical records using the [table grammar](../certificate-spec.md#4-tables-and-amounts). Header diagnostics use row 0. Data records and columns start at 1. A structural error stops that source before any partial table escapes. Quoted control characters and formula-like text stay inert data. Export escaping remains a separate task.
 
 [Suggestions](../../packages/engine/src/suggestions.ts) are advisory. They use per-cell syntax and cannot settle a column's decimal convention. Leave equally ranked choices open. If a named ID or amount column is unusable, avoid substituting unrelated notes or quantities. Use [confirmed positions](../../packages/engine/src/mapping.ts) for every run. Keep a row with an invalid key in its original position when passing measures to B02. Return issues without totals and require correction. Key text is never trimmed for matching.
+
+## 27 December 2026 · B04 raw-key ledger
+
+The owner requested GPT-6.3-Astra xHigh for B04. This applies to this issue. Keep the test runner at GPT-6.1-Sol High. The [run log](MODEL_LOG.md) records which settings could be observed.
+
+Use the [B04 assignment rules](../adr/001-assignment.md#b04--exact-raw-keys) until B06 adds evidence for individual copies. A repeated key is one unresolved group even when every amount offsets. Count every row, including credits and zeros. Expose the warning and keep the grouped gross separate from any item-level claim. Reusing the B03 mapping guard and exact parser prevents stale measure selections from silently producing a complete ledger.

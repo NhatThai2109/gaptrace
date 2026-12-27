@@ -66,3 +66,14 @@ The owner requested GPT-6.3-Astra High. The scoped Codex roles below have explic
 | Generate independent expected rows | Fixture maker | gpt-6.3-astra · high | Built valid synthetic inputs from raw cells in an isolated worktree. Seed 51103 reproduced 300 tables. | The lead checked determinism and used the original strings as the oracle. No expected output came from the parser. | [Generator](../../fixtures/input/tables.ts) and [round trips](../../tests/table.property.test.ts) |
 | Challenge strict parsing and record alignment | Ledger auditor | gpt-6.3-astra · high | Read-only review found a transferred buffer crash and unsafe handling of invalid host arguments. | The lead reproduced the failures and retained the bounded grammar, byte and side-swap checks. | [Review tests](../../tests/input.controls.test.ts) and [regressions](B03.md#review-regressions) |
 | Run the clean workspace check | QA runner | gpt-6.1-sol · high | Isolated clean checkout with the pinned Node version. | Locked install and full check passed all 74 tests on the first run. | [Results and limits](B03.md#reproduction-and-limits) |
+
+## Build B04 · 27 December 2026
+
+The owner requested GPT-6.3-Astra xHigh for B04. The two scoped helpers below were launched explicitly at that setting with isolated instructions. The lead's effective execution settings and usage remain unknown.
+
+| Task | Role | Model · effort | Reason and outcome | Corrections and value | Evidence |
+|---|---|---|---|---|---|
+| Define tests, implement and integrate the ledger | Lead | unknown · unknown | The lead owns the matching boundary, raw-key grouping and source checks. | Corrected an early test harness that failed to await property checks. Reproduced false matches after caller edits and added balanced-change controls. | [Test history](B04.md#test-first-record) and [fix](B04.md#review-regressions) |
+| Generate independent expected memberships | Fixture maker scope | gpt-6.3-astra · xhigh | An isolated worktree generated 200 cases from predetermined entries using seed 61004. | The lead checked determinism and replaced an infinite sort sentinel with a finite value. No engine-derived expected answers. | [Cases](../../fixtures/ledger/cases.ts) |
+| Challenge assignment and input integrity | Ledger auditor scope | gpt-6.3-astra · xhigh | Independent read-only probes included key tuples, metadata, side swaps and repeated groups. | Found an unchecked remapping after B03. The lead reproduced it and reran the probes after correction. | [Regressions](B04.md#review-regressions) |
+| Run the clean checkout suite | QA runner | gpt-6.1-sol · high | The owner's designated test role isolated the install, builds and full test output. | All 95 tests passed without retry. The lead repeated the 21 ledger cases. | [Workspace check](B04.md#workspace-check) |
