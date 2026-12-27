@@ -36,3 +36,12 @@ export {
   type PreparedTable,
   type PreparedTables,
 } from "./mapping.js";
+export {
+  buildLedger,
+  type Ledger,
+  type LedgerCause,
+  type LedgerEntry,
+  type LedgerResult,
+  type LedgerSide,
+  type LedgerWarning,
+} from "./ledger.js";
