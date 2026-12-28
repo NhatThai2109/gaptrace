@@ -1,11 +1,12 @@
 import type { KeyGroup } from "./identity.js";
 import type { ColumnMapping, PreparedRow } from "./mapping.js";
+import { isSignPair } from "./sign.js";
 
 type Side = "a" | "b";
 type Group = KeyGroup<PreparedRow>;
 type Maps = Record<Side, ColumnMapping>;
 export type Cause =
-  "matched" | "duplicate" | "key_format" | "changed" | "only_a" | "only_b" | "unexplained";
+  "matched" | "duplicate" | "key_format" | "sign" | "changed" | "only_a" | "only_b" | "unexplained";
 export type Note =
   | "repeated_key"
   | "key_collision"
@@ -134,14 +135,9 @@ export function assignGroup(group: Group, maps: Maps, aggregate: boolean, output
         ]),
       );
     if (mismatch) notes.push("metadata_mismatch");
-    const cause = changed
-      ? "changed"
-      : offsets || mismatch
-        ? "unexplained"
-        : formatted
-          ? "key_format"
-          : "matched";
-    return emit(a, b, cause, notes);
+    if (changed) return emit(a, b, isSignPair(group, aggregate) ? "sign" : "changed", notes);
+    if (offsets || mismatch) return emit(a, b, "unexplained", notes);
+    return emit(a, b, formatted ? "key_format" : "matched", notes);
   }
 
   // Match raw signatures first. Amounts never resolve collisions or pair

@@ -105,7 +105,7 @@ test("coverage, reverse membership and exact conservation hold for every generat
         assert.equal(entry.delta, delta);
         net += delta;
         gross += abs(delta);
-        if (entry.cause === "duplicate") explained += abs(delta);
+        if (entry.cause === "duplicate" || entry.cause === "sign") explained += abs(delta);
         if (entry.cause === "unexplained") unresolved++;
         else located += abs(delta);
       }

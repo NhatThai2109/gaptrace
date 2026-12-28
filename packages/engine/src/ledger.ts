@@ -145,7 +145,7 @@ export function buildLedger(input: PreparedTables, options: LedgerOptions = {}):
     gross += magnitude;
     if (cause === "unexplained") unresolvedCount++;
     else if (cause !== "matched") located += magnitude;
-    if (cause === "duplicate" || cause === "key_format") explained += magnitude;
+    if (cause === "duplicate" || cause === "key_format" || cause === "sign") explained += magnitude;
     hasDifferences ||= cause !== "matched";
   }
   if (assignment.a.includes(0) || assignment.b.includes(0)) return invalidInput();

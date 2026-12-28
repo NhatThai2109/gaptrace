@@ -7,6 +7,7 @@ const labels = {
   duplicate: "Duplicate copy",
   key_format: "Key formatting",
   matched: "Matched",
+  sign: "Opposite signs",
   changed: "Value changed",
   only_a: "Only in A",
   only_b: "Only in B",
@@ -17,6 +18,8 @@ const reasons = {
     "A surplus row exactly matches a paired row in this file. The copies are interchangeable. Confirm the posting rule before removing anything.",
   key_format: "The selected transformations align different raw keys with equal amounts.",
   matched: "The key and amount agree. Other columns were not compared.",
+  sign:
+    "These postings have the same absolute amount and opposite signs. Check the sign convention in each source before changing either record.",
   changed: "The same key has different amounts. Check the source records for the reason.",
   only_a: "This key appears only in A. Check whether B should include it.",
   only_b: "This key appears only in B. Check whether A should include it.",
