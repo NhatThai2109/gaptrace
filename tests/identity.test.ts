@@ -227,3 +227,22 @@ test("preview counts side-local collisions once without consuming raw tuples", a
   });
   expect(previewKeys(["01", "1"], ["1"], {})).toMatchObject({ collisionCount: 0, changedCount: 0 });
 });
+
+test("a one-sided aggregate cannot certify equal sums when credits cancel the entire group", () => {
+  const left = "x,1\nx,-1\ny,1";
+  const right = "y,1";
+  for (const [a, b] of [
+    [left, right],
+    [right, left],
+  ] as const) {
+    const result = run(a, b, aggregate);
+    expect(result).toMatchObject({ gap: 0n, gross: 0n, unresolvedCount: 1 });
+    expect(result.warnings).toContainEqual({
+      code: "within_key_offset",
+      entry: result.entries.findIndex((e) => e.cause === "unexplained") + 1,
+    });
+    expect(result.warnings).toContainEqual({ code: "zero_gross_differences" });
+  }
+  expect(run("x,1\nx,-1\ny,1", "y,1", aggregate).entries[0]?.a).toEqual([1, 2]);
+  expect(run("x,1\nx,-1\ny,1", "y,1", aggregate).entries[0]?.b).toEqual([]);
+});
