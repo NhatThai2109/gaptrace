@@ -76,3 +76,9 @@ The owner requested GPT-6.3-Astra xHigh and a retry with the same model choices.
 Use [posting mode](../adr/001-assignment.md#b06--posting-and-aggregate-assignment) for the claim example. Aggregation is a deliberate choice for legitimate multiple lines under one key. A zero gross can still have repeated-key warnings, unresolved groups or one-sided zero records. Keep the original key text as the default. Show selected transformations, affected rows and collisions before comparison. A raw-key warning about a potential NFC merge cannot change membership.
 
 The owner authorized publication of B05 separately. B06 is being reviewed on a feature branch. No publication, automatic update, sign rule or measured model trial was requested in this step.
+
+## 28 December 2026 · B07 sign rule and model trial
+
+The owner gave GO for B07 following the proposed GPT-6.3-Astra Medium and GPT-6.2-Sol High comparison. The instruction to continue with the same models arrived after both first edits were recorded. Preserve those observations. The designated QA runner remains GPT-6.1-Sol High. See the [trial results](MODEL_COMPARISON.md) and [model log](MODEL_LOG.md).
+
+Retain the Astra edit for its compact eligibility guard. This small comparison gives no basis for changing the ordinary model choices. Use the [sign rule](../adr/001-assignment.md#b07--opposite-signs) for individual postings only. Selecting totals explicitly withholds the posting-level explanation, even for a key with one row per source. A sign pattern says nothing about which side to change. Keep the published B05 snapshot and leave merges to the owner.

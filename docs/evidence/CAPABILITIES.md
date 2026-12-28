@@ -26,9 +26,10 @@
 | Plan before implementation | Get owner agreement on the scope, architecture and trade-offs. | Approved · [stage record](STAGES.md) |
 | Independent fixture generation | Construct expected entries before inspecting actual output. | Used · [B06 cases](../../fixtures/identity/cases.ts) and [property tests](../../tests/identity.property.test.ts) |
 | Repository skills | Reuse detector and evidence procedures after proving them manually. | Planned |
-| Worktrees | Isolate the import guard, decimal implementation, seeded table generator and clean installs. The [model comparison](MODEL_COMPARISON.md) remains separate. | Used · [B01](B01.md), [B02](B02.md), [B03](B03.md), [B04](B04.md), [B05](B05.md) and [B06](B06.md) |
+| Worktrees | Isolate the import guard, decimal implementation, seeded table generator and clean installs. Run two detector builders from one frozen commit in separate checkouts. | Used · [B01](B01.md), [B02](B02.md), [B03](B03.md), [B04](B04.md), [B05](B05.md), [B06](B06.md) and the [B07 trials](MODEL_COMPARISON.md) |
+| Explicit model and effort selection | Isolate one rule using fresh contexts with the same detector-builder scope, prompt and failing tests. | Used · [first outputs and patches](MODEL_COMPARISON.md) and [retained detector](../../packages/engine/src/sign.ts) |
 | Hooks | Guard against committing private exports. | Planned |
-| Browser checks | Exercise the built worksheet, inspect synthetic results and verify local processing. | Used · [Playwright cases](../../scripts/browser.test.mjs) with [B05 publication](B05.md) and [B06 local coverage](B06.md) |
+| Browser checks | Exercise the built worksheet, inspect synthetic results and verify local processing. | Used · [Playwright cases](../../scripts/browser.test.mjs) with [B05 publication](B05.md), [B06 local coverage](B06.md) and [B07 sign evidence](B07.md) |
 | Frontend design skill | Plan the two-source layout and inspect desktop and mobile screenshots. | Used for B05 · [sample result](images/b05-claims.png) |
 | `@codex review` | Obtain separate findings on behavior changes. | Planned |
 | Scheduled task | Review CI and dependency maintenance each week. | Planned |

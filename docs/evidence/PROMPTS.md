@@ -18,6 +18,7 @@ These are edited English summaries of the original requests. Personal fields, ac
 | 27 Dec 2026 | Continue Stage 3 with B04, issue #6, using GPT-6.3-Astra xHigh. | [Ledger checks and review](B04.md) and [PR #35](https://github.com/NhatThai2109/gaptrace/pull/35). |
 | 27 Dec 2026 | Continue Stage 3 with B05, issue #7, using GPT-6.3-Astra xHigh. Approve publishing B05 on GitHub Pages after tests and checking it signed out. | [Browser evidence](B05.md) and [PR #36](https://github.com/NhatThai2109/gaptrace/pull/36). |
 | 28 Dec 2026 | Continue Stage 3 with B06, issue #8, using GPT-6.3-Astra xHigh. Resume with the same model settings for helpers. | [Identity evidence](B06.md) and [PR #37](https://github.com/NhatThai2109/gaptrace/pull/37). |
+| 28 Dec 2026 | Go B07. Resume with the same models, including the helpers. | [Frozen detector prompt](b07/prompt.md), [measured outcomes](MODEL_COMPARISON.md), [ledger checks](B07.md) and [PR #38](https://github.com/NhatThai2109/gaptrace/pull/38). |
 
 ## Scoped instructions in brief
 

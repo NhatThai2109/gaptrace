@@ -48,7 +48,9 @@ The [Plan PR](https://github.com/NhatThai2109/gaptrace/pull/29) is open and has 
 
 **B06.** [PR #37](https://github.com/NhatThai2109/gaptrace/pull/37) adds individual copy evidence and explicit grouping and normalization options. [The local worksheet](B06.md) distinguishes supported surplus from ambiguous keys, including changes in grouped gross when switching back to raw keys. Pages remains at B05.
 
-**Gate pending.** Next is B07 on owner GO and agreement on the comparison pair. Other cause rules, later worksheet features, CLI reconciliation and independent certificate verification are still outstanding.
+**B07.** [PR #38](https://github.com/NhatThai2109/gaptrace/pull/38) adds [exact sign observations](B07.md) and records the [controlled comparison](MODEL_COMPARISON.md). Both settings passed all 23 detector tests on the first edit. A clean checkout passed 149 tests.
+
+**Gate pending.** Next is B08 on owner GO. Other cause rules, later worksheet features, CLI reconciliation and independent certificate verification are still outstanding.
 
 ## Remaining stages
 

@@ -1,6 +1,6 @@
 # Project status
 
-**Build · Stage 3 of 8 · B06 ready for review. B05 remains live. The owner controls PR merges.**
+**Build · Stage 3 of 8 · B07 ready for review. B05 remains live. The owner controls PR merges.**
 
 | Milestone | Local date or status |
 |---|---|
@@ -21,17 +21,18 @@
 - [B04](https://github.com/NhatThai2109/gaptrace/issues/6) adds the [exact-key ledger](B04.md). For the claim sample it reports net 0, grouped gross 250, located 125, explained 0 and one unresolved group. Duplicate detection and optional normalization are reserved for B06.
 - [B05](https://github.com/NhatThai2109/gaptrace/issues/7) publishes the [first comparison](https://nhatthai2109.github.io/gaptrace/) from the gh-pages branch. [Browser evidence](B05.md) covers synthetic and local files, a signed-out live test, recovery, cancellation and the no-network check. One exact key and one amount per side are supported. The CLI still accepts only `--version`.
 - [B06](https://github.com/NhatThai2109/gaptrace/issues/8) adds posting and aggregate modes, copy evidence, reversible transformations and collision previews. The [test record](B06.md) covers net 0, gross 250, located 250 and explained 125 for the claim sample. Normalizing the item codes puts all four references into one unresolved group. This revision has not been published to Pages.
-- The owner controls the merges. Review the [research PR](https://github.com/NhatThai2109/gaptrace/pull/28), [planning PR](https://github.com/NhatThai2109/gaptrace/pull/29), [workspace PR](https://github.com/NhatThai2109/gaptrace/pull/30), [amount PR](https://github.com/NhatThai2109/gaptrace/pull/31), [plan amendment](https://github.com/NhatThai2109/gaptrace/pull/33), [input PR](https://github.com/NhatThai2109/gaptrace/pull/34), [ledger PR](https://github.com/NhatThai2109/gaptrace/pull/35), [browser PR](https://github.com/NhatThai2109/gaptrace/pull/36) and [identity PR](https://github.com/NhatThai2109/gaptrace/pull/37) in that order. All target main. The branches share history, so preserve commits if possible.
+- [B07](https://github.com/NhatThai2109/gaptrace/issues/9) adds [sign evidence](B07.md) for unambiguous opposite postings. Both [Codex trials](MODEL_COMPARISON.md) passed 23/23 tests on their first edits. The retained detector went through 149 tests in a clean worktree. The local worksheet preserves two opposite differences at zero net.
+- The owner controls the merges. Review the [research PR](https://github.com/NhatThai2109/gaptrace/pull/28), [planning PR](https://github.com/NhatThai2109/gaptrace/pull/29), [workspace PR](https://github.com/NhatThai2109/gaptrace/pull/30), [amount PR](https://github.com/NhatThai2109/gaptrace/pull/31), [plan amendment](https://github.com/NhatThai2109/gaptrace/pull/33), [input PR](https://github.com/NhatThai2109/gaptrace/pull/34), [ledger PR](https://github.com/NhatThai2109/gaptrace/pull/35), [browser PR](https://github.com/NhatThai2109/gaptrace/pull/36), [identity PR](https://github.com/NhatThai2109/gaptrace/pull/37) and [sign PR](https://github.com/NhatThai2109/gaptrace/pull/38) in that order. All target main. The branches share history, so preserve commits if possible.
 - The [12-file disconnected verifier handoff](PLAN_CHECKS.md#clean-room-handoff) is for B14 only. Resolve the command name collision before distribution. Follow the [decision log](DECISIONS.md) when the original brief differs.
 
 ## Next task
 
-On owner GO, continue with [B07 · Sign detector comparison](https://github.com/NhatThai2109/gaptrace/issues/9). Confirm the model pair and effort before the [measured comparison](MODEL_COMPARISON.md). Check ancestry and include the B06 tip if it is still pending. Freeze a common failing test suite and prompt before starting either isolated run. Preserve first-run evidence.
+On owner GO, continue with [B08 · Exact factors and tolerance-bound rounding](https://github.com/NhatThai2109/gaptrace/issues/10). Check ancestry and include the B07 tip if still pending. Follow the [assignment rules](../adr/001-assignment.md#evidence-rules-and-precedence) and keep the sign observation first on eligible changed pairs.
 
 The Build gate still needs the remaining Tier 1 features, independent certificate verification, negative controls and documented Tier 2 cuts. Website approval covers the B05 static build. No automatic website updates or releases are configured in the repository workflow.
 
 ## Next session
 
-Recommended lead setting in Orca is GPT-6.3-Astra xHigh. The proposed trial settings below follow section 5 of the brief and await owner confirmation.
+Recommended lead setting in Orca is GPT-6.3-Astra xHigh for the cross-entry arithmetic. Retain GPT-6.1-Sol High for QA.
 
-> Continue Stage 3 Build with B07, GitHub issue #9 only. Read AGENTS.md, docs/evidence/STATUS.md and the model comparison plan. After confirming the comparison pair, run GPT-6.3-Astra Medium and GPT-6.2-Sol High on the same sign detector prompt from the same failing commit in isolated worktrees. Preserve first results, corrections, elapsed time, visible usage and diff size. Retain one implementation and explain the limits. Update evidence and open a scoped PR. Stop before B08. Speak Vietnamese and write repository files in English.
+> GO B08. Continue Stage 3 Build with GitHub issue #10 only. Use GPT-6.3-Astra xHigh for the algorithm and integration and GPT-6.1-Sol High for QA. Read AGENTS.md, docs/evidence/STATUS.md and the relevant assignment rules. Start with failing tests for exact factors, independent support, side swaps, zero exclusion and tolerance boundaries. Keep one monetary primary per entry. Add seeded controls, document precedence and false positives, run the checks and open a scoped PR. Stop before B09, merge or deployment. Speak Vietnamese and write repository files in English.
