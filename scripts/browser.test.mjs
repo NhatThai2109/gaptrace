@@ -354,3 +354,36 @@ test("an existing trim collision cannot hide an additional NFC merge", async (t)
   await button(page, "Inspect é, entry 1").click();
   await see(page, '"e\\u0301"');
 });
+
+test("opposite postings stay visible at zero net and totals mode withdraws the sign finding", async (t) => {
+  const page = await worksheet(t, 375);
+  await page.context().setOffline(true);
+  await select(
+    page,
+    fixture("a.csv", "id,amount\n x,-40.00\ny,40\nz,-0.00"),
+    fixture("b.csv", "id,amount\nx,40\ny,-40.00\nz,0"),
+  );
+  await page.getByLabel("Trim spaces and tabs").check();
+  await button(page, "Compare files").click();
+  await see(page, "Equal totals hide offsetting differences.");
+  const findings = page.getByText("Opposite signs", { exact: true });
+  assert.equal(await findings.count(), 2);
+  await see(page, "Matched");
+  await see(page, "Keys reformatted");
+  await see(page, "+80.00");
+  await see(page, "−80.00");
+  const metrics = page.locator("dl.metrics dd");
+  assert.deepEqual(await metrics.allTextContents(), ["0.00", "160.00", "160.00", "160.00", "0"]);
+  await accessible(page);
+  await button(page, "Inspect x").press("Enter");
+  await page.getByText(/Check the sign convention in each source/).waitFor();
+  await page.getByText(/Raw keys differ/).waitFor();
+  for (const ref of ["A1", "B1"]) await see(page, ref);
+  await page.keyboard.press("Escape");
+  await button(page, "Edit columns").click();
+  await page.getByLabel("Totals by key").check();
+  await button(page, "Compare files").click();
+  await see(page, "Value changed");
+  assert.equal(await findings.count(), 0);
+  assert.deepEqual(await metrics.allTextContents(), ["0.00", "160.00", "160.00", "0.00", "0"]);
+});
