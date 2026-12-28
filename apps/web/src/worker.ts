@@ -1,5 +1,7 @@
 import {
   buildLedger,
+  previewKeys,
+  normalizeKey,
   ENGINE_VERSION,
   MAX_SOURCE_BYTES,
   prepareTables,
@@ -14,6 +16,8 @@ import { readInput } from "../../shared/input.js";
 import { diagnostic } from "./diagnostics.js";
 import type {
   Command,
+  Choices,
+  EntryNote,
   Evidence,
   Fields,
   Item,
@@ -27,7 +31,13 @@ import type {
 
 const send = (message: Reply) => postMessage(message);
 type Prepared = Extract<PreparedTables, { status: "READY" }>;
-type Result = { input: Prepared; ledger: Ledger; differences: number[] };
+type Result = {
+  input: Prepared;
+  ledger: Ledger;
+  differences: number[];
+  choices: Choices;
+  notes: Map<number, EntryNote[]>;
+};
 let tables: Pair<Table> | undefined;
 let result: Result | undefined;
 
@@ -59,7 +69,18 @@ function format(decimal: "dot" | "comma"): AmountFormat {
   return { decimal, group: decimal === "dot" ? "comma" : "dot" };
 }
 
-function compare(files: Pair<Table>, { a, b }: Pair<Fields>) {
+function preview(files: Pair<Table>, cmd: Extract<Command, { type: "preview" }>) {
+  const column = (table: Table, key: number) => table.rows.map((row) => row.cells[key - 1] ?? "");
+  const a = column(files.a, cmd.a);
+  const b = column(files.b, cmd.b);
+  const current = previewKeys(a, b, cmd.rules);
+  const nfcRisk =
+    !cmd.rules.nfc &&
+    previewKeys(a, b, { ...cmd.rules, nfc: true }).collisionCount > current.collisionCount;
+  send({ type: "preview", preview: { ...current, token: cmd.token, nfcRisk } });
+}
+
+function compare(files: Pair<Table>, { a, b }: Pair<Fields>, choices: Choices) {
   const input = prepareTables(
     files.a,
     files.b,
@@ -77,22 +98,34 @@ function compare(files: Pair<Table>, { a, b }: Pair<Fields>) {
       message: issue ? diagnostic(issue) : "Review the selected columns.",
     });
   }
-  const ledger = buildLedger(input);
+  const ledger = buildLedger(input, choices);
   if (ledger.status !== "READY")
     return send({
       type: "error",
       stage: "compare",
       message: "Could not verify the row assignments. Select the files again.",
     });
+  const notes = new Map<number, EntryNote[]>();
+  for (const warning of ledger.warnings) {
+    if ("entry" in warning) {
+      const list = notes.get(warning.entry) ?? [];
+      list.push(warning.code);
+      notes.set(warning.entry, list);
+    }
+  }
   const differences: number[] = [];
   ledger.entries.forEach((entry, i) => {
-    if (entry.cause !== "matched") differences.push(i);
+    if (entry.cause !== "matched" || notes.has(i + 1)) differences.push(i);
   });
-  result = { input, ledger, differences };
+  result = { input, ledger, differences, choices, notes };
   const { gap, gross, located, explained, unresolvedCount, scale } = ledger;
   send({
     type: "result",
     summary: {
+      choices,
+      repeatedCount: ledger.repeatedCount,
+      collisionCount: ledger.collisionCount,
+      unknownGross: ledger.itemGross === null,
       totals: { a: ledger.a.sum, b: ledger.b.sum },
       scale,
       gap,
@@ -121,7 +154,7 @@ function amount(input: Prepared, entry: LedgerEntry, side: Side) {
 }
 
 function entries(
-  { input, ledger, differences }: Result,
+  { input, ledger, differences, choices, notes }: Result,
   start: number,
   onlyDifferences: boolean,
 ): Page<Item> {
@@ -137,7 +170,9 @@ function entries(
     if (key === undefined) throw Error("Missing key");
     items.push({
       id: index + 1,
-      key,
+      key: normalizeKey(key, choices.normalize),
+      notes: notes.get(index + 1) ?? [],
+      copyOf: entry.copyOf,
       cause: entry.cause,
       delta: entry.delta,
       amounts: { a: amount(input, entry, "a"), b: amount(input, entry, "b") },
@@ -172,9 +207,12 @@ async function handle(command: Command) {
       tables = { a, b };
       return send({ type: "profiles", profiles: { a: profile(a), b: profile(b) } });
     }
+    case "preview":
+      if (tables) return preview(tables, command);
+      break;
     case "compare":
       result = undefined;
-      if (tables) return compare(tables, command.fields);
+      if (tables) return compare(tables, command.fields, command.choices);
       break;
     case "entries":
       if (result)

@@ -10,6 +10,8 @@ import { Inputs, nameOf, type Selection } from "./Inputs.js";
 import mark from "./mark.svg";
 import type {
   Command,
+  Choices,
+  Preview,
   Evidence,
   Fields,
   Item,
@@ -33,6 +35,7 @@ const titles = {
 };
 type Stage = keyof typeof titles;
 const sampleFields: Fields = { key: 1, measure: 2, format: "dot" };
+const defaults: Choices = { grain: "posting", normalize: {} };
 const empty: Selection = { a: null, b: null };
 
 function Worksheet() {
@@ -43,6 +46,8 @@ function Worksheet() {
   const [ready, setReady] = useState(false);
   const [profiles, setProfiles] = useState<Pair<Profile>>();
   const [fields, setFields] = useState<Pair<Fields>>();
+  const [choices, setChoices] = useState<Choices>(defaults);
+  const [preview, setPreview] = useState<Preview>();
   const [summary, setSummary] = useState<Summary>();
   const [entries, setEntries] = useState<Page<Item>>();
   const [filtered, setFiltered] = useState(false);
@@ -73,6 +78,8 @@ function Worksheet() {
     setSession((n) => n + 1);
     setSources(next);
     sample.current = false;
+    setChoices(defaults);
+    setPreview(undefined);
     setProfiles(undefined);
     setFields(undefined);
     setError("");
@@ -88,6 +95,8 @@ function Worksheet() {
     setFields(undefined);
     setProfiles(undefined);
     sample.current = false;
+    setChoices(defaults);
+    setPreview(undefined);
     clearResult();
     setError("The local worker stopped. Start over to retry in a current browser.");
   }, [clearResult]);
@@ -119,6 +128,9 @@ function Worksheet() {
       // Cancel and reset retire the entire run, including already queued messages.
       if (worker.current !== active) return;
       switch (data.type) {
+        case "preview":
+          setPreview(data.preview);
+          break;
         case "ready":
           setReady(true);
           break;
@@ -127,7 +139,7 @@ function Worksheet() {
           if (sample.current) {
             const selected = { a: sampleFields, b: sampleFields };
             setFields(selected);
-            send({ type: "compare", fields: selected });
+            send({ type: "compare", fields: selected, choices: defaults });
           } else {
             setFields({ a: data.profiles.a.suggestion, b: data.profiles.b.suggestion });
             setStage("review");
@@ -156,6 +168,20 @@ function Worksheet() {
     return () => active.terminate();
   }, [session, fail, send, clearResult]);
 
+  const keyA = fields?.a.key;
+  const keyB = fields?.b.key;
+  const rules = choices.normalize;
+  const previewToken = JSON.stringify([keyA, keyB, rules]);
+  useEffect(() => {
+    if (stage !== "review" || !keyA || !keyB) return;
+    // Ignore older previews while changing columns or toggling transformations.
+    const timer = setTimeout(
+      () => send({ type: "preview", a: keyA, b: keyB, rules, token: previewToken }),
+      80,
+    );
+    return () => clearTimeout(timer);
+  }, [stage, keyA, keyB, rules, previewToken, send]);
+
   function read(files: Pair<Source>, isSample = false) {
     setSources(files);
     sample.current = isSample;
@@ -171,10 +197,10 @@ function Worksheet() {
     stage === "files"
       ? "Find missing rows and changed amounts, even when totals match."
       : stage === "review"
-        ? "Check the suggested columns. Keys match exactly, including spaces and leading zeros."
+        ? "Confirm the columns and how to compare repeated keys. Raw keys are the default."
         : sample.current
           ? "TradePulse sample · Synthetic promotion claims in thousands of VND."
-          : "Only the selected keys and amounts are compared.";
+          : "The selected key and amount drive matching. Copy checks include every column.";
   return (
     <>
       <header>
@@ -247,6 +273,9 @@ function Worksheet() {
         )}
         {stage === "review" && profiles && fields && (
           <Review
+            choices={choices}
+            setChoices={setChoices}
+            preview={preview?.token === previewToken ? preview : undefined}
             profiles={profiles}
             fields={fields}
             names={names}
@@ -258,7 +287,7 @@ function Worksheet() {
             compare={() => {
               setStage("comparing");
               setError("");
-              send({ type: "compare", fields });
+              send({ type: "compare", fields, choices });
             }}
           />
         )}

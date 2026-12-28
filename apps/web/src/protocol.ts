@@ -1,4 +1,12 @@
-import type { Delimiter, LedgerCause, TableRow } from "@gaptrace/engine";
+import type {
+  Delimiter,
+  LedgerCause,
+  TableRow,
+  KeyPreview,
+  LedgerOptions,
+  LedgerWarning,
+  LedgerEntry,
+} from "@gaptrace/engine";
 
 export type Side = "a" | "b";
 export type Pair<T> = Record<Side, T>;
@@ -16,7 +24,14 @@ export interface Profile {
   count: number;
   suggestion: Fields;
 }
+export type Choices = Required<LedgerOptions>;
+export type Preview = KeyPreview & { nfcRisk: boolean; token: string };
+export type EntryNote = Extract<LedgerWarning, { entry: number }>["code"];
 export interface Summary {
+  choices: Choices;
+  repeatedCount: number;
+  collisionCount: number;
+  unknownGross: boolean;
   totals: Pair<bigint>;
   scale: number;
   gap: bigint;
@@ -33,6 +48,8 @@ export interface Item {
   key: string;
   amounts: Pair<bigint | null>;
   cause: LedgerCause;
+  notes: EntryNote[];
+  copyOf: LedgerEntry["copyOf"];
   delta: bigint;
 }
 export interface Page<T> {
@@ -43,11 +60,13 @@ export interface Page<T> {
 export type Evidence = TableRow & { side: Side };
 export type Command =
   | { type: "read"; sources: Pair<Source> }
-  | { type: "compare"; fields: Pair<Fields> }
+  | { type: "preview"; a: number; b: number; rules: Choices["normalize"]; token: string }
+  | { type: "compare"; fields: Pair<Fields>; choices: Choices }
   | { type: "entries"; start: number; differences: boolean }
   | { type: "rows"; id: number; start: number };
 export type Reply =
   | { type: "ready"; version: string }
+  | { type: "preview"; preview: Preview }
   | { type: "profiles"; profiles: Pair<Profile> }
   | { type: "result"; summary: Summary; entries: Page<Item> }
   | { type: "entries"; entries: Page<Item> }

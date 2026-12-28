@@ -1,8 +1,12 @@
+import { Identity } from "./Identity.js";
 import { Icon } from "./icons.js";
 import { Badge, sides } from "./common.js";
-import type { Fields, Pair, Profile } from "./protocol.js";
+import type { Choices, Preview, Fields, Pair, Profile } from "./protocol.js";
 
 export function Review({
+  choices,
+  setChoices,
+  preview,
   profiles,
   fields,
   names,
@@ -10,6 +14,9 @@ export function Review({
   back,
   compare,
 }: {
+  choices: Choices;
+  setChoices: (value: Choices) => void;
+  preview: Preview | undefined;
   profiles: Pair<Profile>;
   fields: Pair<Fields>;
   names: Pair<string>;
@@ -78,12 +85,18 @@ export function Review({
           );
         })}
       </div>
+      <Identity
+        choices={choices}
+        setChoices={setChoices}
+        preview={preview}
+        hasKeys={Boolean(fields.a.key && fields.b.key)}
+      />
       <div className="footer">
         <button type="button" className="plain" onClick={back}>
           <Icon name="ArrowLeft" />
           Back to files
         </button>
-        <button type="button" className="primary" disabled={!valid} onClick={compare}>
+        <button type="button" className="primary" disabled={!valid || !preview} onClick={compare}>
           Compare files <Icon name="ArrowRight" />
         </button>
       </div>

@@ -47,14 +47,15 @@ export function Guide({ close }: { close: () => void }) {
         </p>
         <h3>2. Check your columns</h3>
         <p>
-          Choose one key and one amount per side. Check that the periods and units agree. Keys match
-          exactly, including spaces, case and leading zeros. Only the selected columns are compared.
+          Choose one key and one amount per side. Check that the periods and units agree. Keys start
+          in raw mode. Preview any changes before comparing. A key collision keeps all affected rows
+          together.
         </p>
         <h3>3. Inspect differences</h3>
         <p>
-          We subtract A from B for each key. Net adds these changes. Grouped gross adds their
-          absolute values. Offsets can hide behind equal totals. Select a key to see the original
-          rows.
+          Individual postings pair common rows first. A surplus needs an identical paired row in the
+          same file, including every column, to qualify as a copy. Use totals by key for multiple
+          legitimate lines. Select a key to see the original rows.
         </p>
         <h3>Your files stay here</h3>
         <p>

@@ -1,8 +1,11 @@
+import { visibleKey, describeChoices } from "./Identity.js";
 import { Icon } from "./icons.js";
 import { Badge, Dialog, sides } from "./common.js";
 import type { Evidence, Fields, Item, Page, Pair, Profile, Summary } from "./protocol.js";
 
 const labels = {
+  duplicate: "Duplicate copy",
+  key_format: "Key formatting",
   matched: "Matched",
   changed: "Value changed",
   only_a: "Only in A",
@@ -10,12 +13,15 @@ const labels = {
   unexplained: "Unresolved",
 };
 const reasons = {
+  duplicate:
+    "A surplus row exactly matches a paired row in this file. The copies are interchangeable. Confirm the posting rule before removing anything.",
+  key_format: "The selected transformations align different raw keys with equal amounts.",
   matched: "The key and amount agree. Other columns were not compared.",
   changed: "The same key has different amounts. Check the source records for the reason.",
   only_a: "This key appears only in A. Check whether B should include it.",
   only_b: "This key appears only in B. Check whether A should include it.",
   unexplained:
-    "This key appears more than once on at least one side. We kept the rows together. A repeated key alone cannot prove a duplicate.",
+    "These rows have no unambiguous posting assignment. Keep them together until you can confirm their identity.",
 };
 
 const digits = new Intl.NumberFormat("en-US");
@@ -26,17 +32,6 @@ function amount(value: bigint | null, scale: number, signed = false) {
   const point = text.length - scale;
   return (
     sign + digits.format(BigInt(text.slice(0, point))) + (scale ? `.${text.slice(point)}` : "")
-  );
-}
-// Make hidden formatting and padding inspectable without changing matching.
-function visibleKey(key: string) {
-  const hidden = /[\p{Default_Ignorable_Code_Point}\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
-  if (key.trim() === key && !/["\\]/.test(key) && !hidden.test(key)) return key;
-  return JSON.stringify(key).replaceAll(new RegExp(hidden, "gu"), (ch) =>
-    ch
-      .split("")
-      .map((unit) => `\\u${unit.charCodeAt(0).toString(16).padStart(4, "0")}`)
-      .join(""),
   );
 }
 function Pager({
@@ -94,7 +89,27 @@ export function RowEvidence({
       <h3 className="key">
         <bdi>{visibleKey(item.key)}</bdi>
       </h3>
-      <p>{reasons[item.cause]}</p>
+      <p>
+        {item.notes.includes("key_collision")
+          ? "Distinct raw keys in the same source collapsed into this key. No rows were paired."
+          : item.notes.includes("within_key_offset")
+            ? "The group totals agree but the underlying amounts differ. No item-level result can be inferred."
+            : reasons[item.cause]}
+      </p>
+      {item.copyOf && (
+        <p>
+          Paired copy in {item.copyOf.side.toUpperCase()}
+          {item.copyOf.row}. Its amount is counted only in the matched entry.
+        </p>
+      )}
+      {item.notes.includes("ambiguous_copy") && (
+        <p>
+          Other columns differ among the possible copies. The surplus cannot be identified reliably.
+        </p>
+      )}
+      {item.notes.includes("key_format") && (
+        <p>Raw keys differ across files. Formatting alone cannot explain an amount change.</p>
+      )}
       <p>Rows start at 1 after the header.</p>
       {rows.items.map(({ side, row, cells }) => (
         <div className={`record ${side}`} key={side + row}>
@@ -124,10 +139,12 @@ function finding(s: Summary) {
     return s.gap === 0n
       ? "Equal totals hide offsetting differences."
       : "Some differences offset each other.";
+  if (s.repeatedCount && !s.unresolvedCount && s.gross === 0n && !s.zeroGross)
+    return "Amounts match. Review repeated keys.";
   if (!s.differences) return "All selected keys and amounts match.";
   return s.differences === 1
-    ? "One key needs review."
-    : `${s.differences.toLocaleString("en-US")} keys need review.`;
+    ? "One entry needs review."
+    : `${s.differences.toLocaleString("en-US")} entries need review.`;
 }
 
 export function Results({
@@ -190,12 +207,23 @@ export function Results({
       </dl>
       <div className="explanation">
         <p>
-          Net is B minus A. Grouped gross adds the absolute differences by key. Located excludes
-          unresolved groups. Explained counts only differences with a confirmed cause.
+          Net is B minus A. Grouped gross adds the absolute differences per entry. Located excludes
+          unresolved groups. Explained counts only supported patterns.
         </p>
-        {s.unresolvedCount > 0 && (
-          <p>Repeated keys stay unresolved. Review their source rows before drawing conclusions.</p>
-        )}
+        <div className="run-rules">
+          <span>{describeChoices(s.choices)}</span>
+          {s.repeatedCount > 0 && (
+            <strong>
+              {s.repeatedCount} non-unique {s.repeatedCount === 1 ? "key" : "keys"}
+            </strong>
+          )}
+          {s.collisionCount > 0 && (
+            <strong>
+              {s.collisionCount} {s.collisionCount === 1 ? "collision" : "collisions"}
+            </strong>
+          )}
+        </div>
+        {s.unknownGross && <p>Item-level gross is unknown.</p>}
       </div>
       <div className="toolbar">
         <h2>Key breakdown</h2>
@@ -216,7 +244,7 @@ export function Results({
         </label>
         <span>Select a key to inspect rows</span>
       </div>
-      <table aria-label="Amounts by exact key">
+      <table aria-label="Amounts by comparison entry">
         <thead>
           <tr>
             <th scope="col">Key</th>
@@ -235,7 +263,7 @@ export function Results({
                   <button
                     type="button"
                     className="plain key"
-                    aria-label={`Inspect ${key}`}
+                    aria-label={`Inspect ${key}${item.notes.includes("repeated_key") ? `, entry ${item.id}` : ""}`}
                     onClick={() => inspect(item)}
                   >
                     <bdi>{key}</bdi>
@@ -244,6 +272,16 @@ export function Results({
                 </th>
                 <td>
                   <span className={`tag ${item.cause}`}>{labels[item.cause]}</span>
+                  {item.notes.includes("key_collision") ? (
+                    <small>Key collision</small>
+                  ) : item.notes.includes("within_key_offset") ? (
+                    <small>Offset within key</small>
+                  ) : item.notes.includes("repeated_key") ? (
+                    <small>Repeated key</small>
+                  ) : null}
+                  {item.notes.includes("key_format") && item.cause !== "key_format" && (
+                    <small>Keys reformatted</small>
+                  )}
                 </td>
                 <td data-label="Amount A">{amount(item.amounts.a, s.scale)}</td>
                 <td data-label="Amount B">{amount(item.amounts.b, s.scale)}</td>
