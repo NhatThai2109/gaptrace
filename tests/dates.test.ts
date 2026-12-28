@@ -58,27 +58,27 @@ test("A17 raw November edges are notes, declarations explain exactly 80 and 50",
 });
 
 test("a late arrival inside both windows vetoes cutoff for the entire candidate set", () => {
-  const a = header + `x,${early},8\ny,${middle},2`;
-  const b = header + `z,${late},10`;
+  const a = `${header}x,${early},8\ny,${middle},2`;
+  const b = `${header}z,${late},10`;
   const ledger = run(a, b, { windows });
   expect(ledger).toMatchObject({ gap: 0n, gross: 20n, located: 20n, explained: 0n });
   expect(ledger.entries.map((e) => e.cause)).toEqual(["only_a", "only_a", "only_b"]);
   expect(ledger.warnings).toContainEqual({ code: "window_mismatch", entry: 2 });
   expect(ledger.warnings).toContainEqual({ code: "cutoff_hint", entry: 1 });
   expect(
-    run(header + `x,${middle},2\ny,${late},10`, b, { windows: { a: utc, b: utc } }).explained,
+    run(`${header}x,${middle},2\ny,${late},10`, b, { windows: { a: utc, b: utc } }).explained,
   ).toBe(0n);
 });
 
 test("inclusive start, exclusive end, explicit offsets and fractions keep exact zero-net edges", () => {
-  const b = header + `y,${late},9`;
+  const b = `${header}y,${late},9`;
   for (const at of [early, "2026-11-01T06:59:59.999999999+07:00"]) {
-    const ledger = run(header + `x,${at},9`, b, { windows });
+    const ledger = run(`${header}x,${at},9`, b, { windows });
     expect(ledger).toMatchObject({ gap: 0n, gross: 18n, located: 18n, explained: 18n });
     expect(ledger.warnings).toContainEqual({ code: "offsetting_entries" });
   }
   for (const at of [late, utc.start, "2026-10-31T16:59:59.999999999Z", utc.end]) {
-    expect(run(header + `x,${at},9`, b, { windows }).explained).toBe(0n);
+    expect(run(`${header}x,${at},9`, b, { windows }).explained).toBe(0n);
   }
 });
 
@@ -94,7 +94,7 @@ test("incomplete event times or contradictory records cannot support a reporting
     utc.end,
   ]) {
     const common = `\nc,${at},3`;
-    const ledger = run(header + `x,${early},8` + common, header + `y,${late},9` + common, {
+    const ledger = run(`${header}x,${early},8${common}`, `${header}y,${late},9${common}`, {
       windows,
     });
     expect(ledger.explained, at).toBe(0n);
@@ -136,10 +136,8 @@ test("malformed or partial declarations fail explicitly, including missing event
   });
 });
 
-const left =
-  header + "x,2024-02-29T20:00:00Z,10\ny,2024-02-29T21:00:00Z,11\nz,2024-02-29T22:00:00Z,12";
-const right =
-  header + "x,2024-03-01T03:00:00Z,10\ny,2024-03-01T04:00:00Z,11\nz,2024-03-01T05:00:00Z,12";
+const left = `${header}x,2024-02-29T20:00:00Z,10\ny,2024-02-29T21:00:00Z,11\nz,2024-02-29T22:00:00Z,12`;
+const right = `${header}x,2024-03-01T03:00:00Z,10\ny,2024-03-01T04:00:00Z,11\nz,2024-03-01T05:00:00Z,12`;
 test("A18 shifts retain even zero amounts, sign reverses on swap across a leap day", () => {
   for (const [a, b, offsetNs] of [
     [left, right, 25200000000000n],
@@ -190,7 +188,7 @@ test("supported shifts preserve monetary and key precedence without masking othe
     table(
       csv
         .split("\n")
-        .map((s, i) => s + "," + (i === 1 ? cat : "same"))
+        .map((s, i) => `${s},${i === 1 ? cat : "same"}`)
         .join("\n"),
     );
   const m = { ...map, category: 4 };

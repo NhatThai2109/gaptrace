@@ -8,6 +8,8 @@ import {
 } from "./mapping.js";
 import { trimPadding } from "./table.js";
 
+import { applyDates } from "./dates.js";
+import { readPeriods } from "./instant.js";
 import { applyTolerance, parseTolerance } from "./rounding.js";
 import { applyFactors } from "./factor.js";
 import { groupKeys, validOptions, type LedgerOptions } from "./identity.js";
@@ -49,7 +51,10 @@ export type LedgerResult =
   | Ledger
   | {
       status: "INCONCLUSIVE";
-      issues: readonly (MappingIssue | { code: "invalid_prepared_input" | "invalid_tolerance" })[];
+      issues: readonly (
+        | MappingIssue
+        | { code: "invalid_prepared_input" | "invalid_tolerance" | "invalid_windows" }
+      )[];
     };
 
 function invalidInput(): LedgerResult {
@@ -113,6 +118,9 @@ export function buildLedger(input: PreparedTables, options: LedgerOptions = {}):
   const findings: Finding[] = [];
   const aggregate = options.grain === "aggregate";
   const maps = { a: input.a.mapping, b: input.b.mapping };
+  const periods = readPeriods(options.windows);
+  if (options.windows !== undefined && (!periods || !maps.a.date || !maps.b.date))
+    return { status: "INCONCLUSIVE", issues: [{ code: "invalid_windows" }] };
   let repeatedCount = 0;
   let collisionCount = 0;
   for (const group of groupKeys(a, b, options.normalize ?? {})) {
@@ -125,6 +133,7 @@ export function buildLedger(input: PreparedTables, options: LedgerOptions = {}):
   if (!aggregate) {
     applyFactors(findings, a, b);
     applyTolerance(findings, toleranceUnits);
+    applyDates(findings, { a, b }, maps, periods);
   }
 
   // Canonical assignment numbers follow the first A row, then B-only entries.
@@ -163,6 +172,7 @@ export function buildLedger(input: PreparedTables, options: LedgerOptions = {}):
       cause === "key_format" ||
       cause === "sign" ||
       cause === "factor" ||
+      cause === "date_cutoff" ||
       cause === "rounding"
     )
       explained += magnitude;

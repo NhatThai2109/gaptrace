@@ -1,3 +1,4 @@
+import type { ReportingWindows } from "./instant.js";
 import { trimPadding } from "./table.js";
 
 export interface Normalization {
@@ -12,6 +13,7 @@ export interface LedgerOptions {
   readonly normalize?: Normalization;
   /** Nonnegative decimal string in display units. Omit or use "0" to disable. */
   readonly tolerance?: string;
+  readonly windows?: ReportingWindows;
 }
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -25,7 +27,9 @@ function record(value: unknown): value is Record<string, unknown> {
 export function validOptions(options: LedgerOptions): boolean {
   if (
     !record(options) ||
-    Object.keys(options).some((k) => k !== "grain" && k !== "normalize" && k !== "tolerance")
+    Object.keys(options).some(
+      (k) => k !== "grain" && k !== "normalize" && k !== "tolerance" && k !== "windows",
+    )
   )
     return false;
   if (options.grain !== undefined && options.grain !== "posting" && options.grain !== "aggregate")

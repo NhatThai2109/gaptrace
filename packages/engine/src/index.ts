@@ -36,6 +36,7 @@ export {
   type PreparedTable,
   type PreparedTables,
 } from "./mapping.js";
+export type { ReportingWindow, ReportingWindows } from "./instant.js";
 export type { FactorEvidence } from "./postings.js";
 export {
   buildLedger,

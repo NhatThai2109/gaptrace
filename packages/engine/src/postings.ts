@@ -12,6 +12,7 @@ export type Cause =
   | "sign"
   | "factor"
   | "rounding"
+  | "date_cutoff"
   | "changed"
   | "only_a"
   | "only_b"
@@ -24,6 +25,10 @@ export type Note =
   | "within_key_offset"
   | "factor_hint"
   | "within_tolerance"
+  | "cutoff_hint"
+  | "window_mismatch"
+  | "date_unverified"
+  | "shift_hint"
   | "ambiguous_copy";
 
 export interface FactorEvidence {
@@ -40,6 +45,8 @@ export interface Entry {
   readonly cause: Cause;
   readonly delta: bigint;
   readonly factor?: FactorEvidence;
+  /** Signed event time B minus A and number of compared nonzero shifts. */
+  readonly shift?: { readonly offsetNs: bigint; readonly support: number };
   /** Supporting evidence only. The paired row belongs exclusively to its own entry. */
   readonly copyOf?: { side: Side; row: number };
 }
