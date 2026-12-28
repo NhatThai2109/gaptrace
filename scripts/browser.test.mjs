@@ -387,3 +387,104 @@ test("opposite postings stay visible at zero net and totals mode withdraws the s
   assert.equal(await findings.count(), 0);
   assert.deepEqual(await metrics.allTextContents(), ["0.00", "160.00", "160.00", "0.00", "0"]);
 });
+
+test("factor evidence shows the exact ratio, precedence and overlapping tolerance at 375px", async (t) => {
+  const page = await worksheet(t, 375);
+  await page.context().setOffline(true);
+  await select(
+    page,
+    fixture("submitted.csv", "id,amount\n C01,2.00\nC02,4.00\nC03,-6.00\nC04,1.00"),
+    fixture("imported.csv", "id,amount\nC01,3.00\nC02,6.00\nC03,-9.00\nC04,-1.00"),
+  );
+  const tolerance = page.getByRole("textbox", { name: "Rounding tolerance" });
+  assert.equal(await tolerance.inputValue(), "0");
+  await page.getByLabel("Trim spaces and tabs").check();
+  await tolerance.fill("2.00");
+  await accessible(page);
+  await button(page, "Compare files").click();
+  await see(page, "Constant factor");
+  await see(page, "Opposite signs");
+  await see(page, "Tolerance 2.00");
+  await page
+    .getByText(/Opposite signs → Constant factor → Possible rounding → Value changed/)
+    .waitFor();
+  assert.equal(await page.getByText("B/A = 3/2", { exact: true }).count(), 3);
+  assert.deepEqual(await page.locator("dl.metrics dd").allTextContents(), [
+    "−2.00",
+    "8.00",
+    "8.00",
+    "8.00",
+    "0",
+  ]);
+  await button(page, "Inspect C01").press("Enter");
+  const dialog = page.getByRole("dialog");
+  assert.match(await dialog.innerText(), /3 comparable keys/);
+  assert.match(await dialog.innerText(), /1\.00 ≤ 2\.00/);
+  assert.match(await dialog.innerText(), /Raw keys differ/);
+  await page.keyboard.press("Escape");
+  await button(page, "Inspect C04").press("Enter");
+  assert.match(await dialog.innerText(), /2\.00 ≤ 2\.00/);
+  await page.keyboard.press("Escape");
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await accessible(page);
+  await button(page, "Edit columns").click();
+  await page.getByLabel("Totals by key").check();
+  assert.ok(await tolerance.isDisabled());
+  await button(page, "Compare files").click();
+  await see(page, "Value changed");
+  assert.equal(await page.getByText("Constant factor").count(), 0);
+  assert.equal(await page.locator("dl.metrics dd").nth(3).innerText(), "0.00");
+});
+
+test("rounding tolerance rejects excess precision, survives edits and resets without hiding gaps", async (t) => {
+  const page = await worksheet(t);
+  await select(
+    page,
+    fixture("a.csv", "id,amount\nx,10.00\ny,10.00"),
+    fixture("b.csv", "id,amount\nx,10.01\ny,10.02"),
+  );
+  const tolerance = page.getByRole("textbox", { name: "Rounding tolerance" });
+  await tolerance.fill("0.001");
+  await button(page, "Compare files").click();
+  await page.getByRole("alert").waitFor();
+  assert.match(await page.getByRole("alert").innerText(), /tolerance.*2 decimal places/i);
+  assert.equal(await page.getByText("Grouped gross").count(), 0);
+  await tolerance.fill("0.01");
+  await button(page, "Compare files").click();
+  await see(page, "Possible rounding");
+  await see(page, "Value changed");
+  const metrics = page.locator("dl.metrics dd");
+  assert.deepEqual(await metrics.allTextContents(), ["+0.03", "0.03", "0.03", "0.01", "0"]);
+  await button(page, "Inspect x").click();
+  assert.match(await page.getByRole("dialog").innerText(), /0\.01 ≤ 0\.01/);
+  await page.keyboard.press("Escape");
+  await button(page, "Edit columns").click();
+  assert.equal(await tolerance.inputValue(), "0.01");
+  await tolerance.fill("0");
+  await button(page, "Compare files").click();
+  await see(page, "Tolerance off");
+  assert.deepEqual(await metrics.allTextContents(), ["+0.03", "0.03", "0.03", "0.00", "0"]);
+  await button(page, "Edit columns").click();
+  await tolerance.fill("1e2");
+  await page.getByLabel("Totals by key").check();
+  await button(page, "Compare files").click();
+  await see(page, "Value changed");
+  await button(page, "Start over").click();
+  await button(page, "Try a sample").click();
+  await see(page, "Tolerance off");
+});
+
+test("only two matching ratios show a hint on the table and in the evidence", async (t) => {
+  const page = await worksheet(t);
+  await select(
+    page,
+    fixture("a.csv", "id,amount\nx,3\ny,6"),
+    fixture("b.csv", "id,amount\nx,1\ny,2"),
+  );
+  await button(page, "Compare files").click();
+  await see(page, "Value changed");
+  assert.equal(await page.getByText("Ratio hint · 1/3", { exact: true }).count(), 2);
+  assert.equal(await page.locator("dl.metrics dd").nth(3).innerText(), "0");
+  await button(page, "Inspect y").click();
+  assert.match(await page.getByRole("dialog").innerText(), /at least 3 keys/);
+});
