@@ -112,12 +112,20 @@ function compare(files: Pair<Table>, { a, b }: Pair<Fields>, choices: Choices) {
     });
   }
   const ledger = buildLedger(input, choices);
-  if (ledger.status !== "READY")
+  if (ledger.status !== "READY") {
+    const precision =
+      input.scale === 0
+        ? "Use a whole number."
+        : `Use a decimal point and at most ${input.scale} decimal ${input.scale === 1 ? "place" : "places"}.`;
     return send({
       type: "error",
       stage: "compare",
-      message: "Could not verify the row assignments. Select the files again.",
+      message:
+        ledger.issues[0]?.code === "invalid_tolerance"
+          ? `Enter a nonnegative rounding tolerance without grouping or extra leading zeros. ${precision}`
+          : "Could not verify the row assignments. Select the files again.",
     });
+  }
   const notes = new Map<number, EntryNote[]>();
   for (const warning of ledger.warnings) {
     if ("entry" in warning) {
@@ -136,6 +144,7 @@ function compare(files: Pair<Table>, { a, b }: Pair<Fields>, choices: Choices) {
     type: "result",
     summary: {
       choices,
+      toleranceUnits: ledger.toleranceUnits,
       repeatedCount: ledger.repeatedCount,
       collisionCount: ledger.collisionCount,
       unknownGross: ledger.itemGross === null,
@@ -186,6 +195,7 @@ function entries(
       key: normalizeKey(key, choices.normalize),
       notes: notes.get(index + 1) ?? [],
       copyOf: entry.copyOf,
+      factor: entry.factor,
       cause: entry.cause,
       delta: entry.delta,
       amounts: { a: amount(input, entry, "a"), b: amount(input, entry, "b") },

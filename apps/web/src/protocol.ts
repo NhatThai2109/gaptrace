@@ -38,6 +38,7 @@ export interface Summary {
   gross: bigint;
   located: bigint;
   explained: bigint;
+  toleranceUnits: bigint;
   unresolvedCount: number;
   differences: number;
   offsetting: boolean;
@@ -50,6 +51,7 @@ export interface Item {
   cause: LedgerCause;
   notes: EntryNote[];
   copyOf: LedgerEntry["copyOf"];
+  factor: LedgerEntry["factor"];
   delta: bigint;
 }
 export interface Page<T> {

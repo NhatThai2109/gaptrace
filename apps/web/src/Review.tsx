@@ -91,6 +91,27 @@ export function Review({
         preview={preview}
         hasKeys={Boolean(fields.a.key && fields.b.key)}
       />
+      <div className="tolerance">
+        <div>
+          <label htmlFor="tolerance">Rounding tolerance</label>
+          <p id="tolerance-help">
+            {choices.grain === "posting"
+              ? "Use a decimal point, for example 0.01. Zero turns this rule off. Every difference stays visible."
+              : "Only individual postings are checked for rounding."}
+          </p>
+        </div>
+        <input
+          id="tolerance"
+          type="text"
+          inputMode="decimal"
+          aria-describedby="tolerance-help"
+          autoComplete="off"
+          disabled={choices.grain !== "posting"}
+          value={choices.grain === "posting" ? choices.tolerance : "0"}
+          onFocus={(e) => e.currentTarget.select()}
+          onChange={(e) => setChoices({ ...choices, tolerance: e.target.value })}
+        />
+      </div>
       <div className="footer">
         <button type="button" className="plain" onClick={back}>
           <Icon name="ArrowLeft" />

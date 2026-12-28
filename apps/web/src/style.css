@@ -55,6 +55,7 @@ img {
 }
 button,
 select,
+input[type="text"],
 textarea {
   color: inherit;
   font: inherit;
@@ -77,6 +78,7 @@ select {
   min-height: 40px;
 }
 select,
+input[type="text"],
 textarea {
   display: block;
   width: 100%;
@@ -428,6 +430,31 @@ dialog p {
   margin-top: -10px;
   font-size: 0.89rem;
 }
+.tolerance {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 170px;
+  gap: 8px 24px;
+  align-items: center;
+  padding: 18px 32px;
+  border-top: 1px solid var(--line);
+}
+.tolerance label {
+  font-size: 1rem;
+  font-weight: 700;
+}
+.tolerance p {
+  margin-top: 3px;
+  font-size: 0.9rem;
+}
+.tolerance input[type="text"] {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.tolerance input:disabled {
+  background: var(--quiet);
+  color: var(--muted);
+}
 dialog label,
 .mapping label,
 .selected label {
@@ -531,6 +558,17 @@ dialog label,
 }
 .explanation {
   padding: 16px 0 23px;
+  overflow-wrap: anywhere;
+}
+.rule-order {
+  margin-top: 5px;
+}
+.rule-detail {
+  background: var(--quiet);
+  border-left: 3px solid #6186ea;
+  padding: 10px 13px;
+  margin-block: 10px;
+  font-size: 0.92rem;
 }
 .explanation p + p {
   margin-top: 6px;
@@ -569,6 +607,7 @@ table {
 }
 th,
 td {
+  overflow-wrap: anywhere;
   padding: 10px 13px;
   text-align: right;
 }
@@ -1064,6 +1103,10 @@ body:has(dialog[open]) {
   color: #4e398c;
 }
 @media (max-width: 720px) {
+  .tolerance {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 17px;
+  }
   .identity {
     padding: 17px;
   }

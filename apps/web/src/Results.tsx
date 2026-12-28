@@ -8,6 +8,8 @@ const labels = {
   key_format: "Key formatting",
   matched: "Matched",
   sign: "Opposite signs",
+  factor: "Constant factor",
+  rounding: "Possible rounding",
   changed: "Value changed",
   only_a: "Only in A",
   only_b: "Only in B",
@@ -18,8 +20,11 @@ const reasons = {
     "A surplus row exactly matches a paired row in this file. The copies are interchangeable. Confirm the posting rule before removing anything.",
   key_format: "The selected transformations align different raw keys with equal amounts.",
   matched: "The key and amount agree. Other columns were not compared.",
-  sign:
-    "These postings have the same absolute amount and opposite signs. Check the sign convention in each source before changing either record.",
+  sign: "These postings have the same absolute amount and opposite signs. Check the sign convention in each source before changing either record.",
+  factor:
+    "The same ratio holds across all changed postings with nonzero amounts of the same sign. Check the source units and calculation rules before drawing a conclusion.",
+  rounding:
+    "The difference falls within the selected tolerance. Check the source precision to confirm whether rounding caused it.",
   changed: "The same key has different amounts. Check the source records for the reason.",
   only_a: "This key appears only in A. Check whether B should include it.",
   only_b: "This key appears only in B. Check whether A should include it.",
@@ -28,6 +33,10 @@ const reasons = {
 };
 
 const digits = new Intl.NumberFormat("en-US");
+function ratio({ numerator, denominator }: NonNullable<Item["factor"]>) {
+  return denominator === 1n ? String(numerator) : `${numerator}/${denominator}`;
+}
+
 function amount(value: bigint | null, scale: number, signed = false) {
   if (value === null) return "—";
   const sign = value < 0n ? "−" : signed && value > 0n ? "+" : "";
@@ -76,6 +85,7 @@ function Pager({
 
 export function RowEvidence({
   fields,
+  summary,
   item,
   profiles,
   rows,
@@ -83,12 +93,15 @@ export function RowEvidence({
   close,
 }: {
   fields: Pair<Fields>;
+  summary: Summary;
   item: Item;
   profiles: Pair<Profile>;
   rows: Page<Evidence>;
   load: (start: number) => void;
   close: () => void;
 }) {
+  const { factor, delta } = item;
+  const within = item.notes.includes("within_tolerance");
   return (
     <Dialog title="Row evidence" close={close}>
       <h3 className="key">
@@ -101,6 +114,32 @@ export function RowEvidence({
             ? "The group totals agree but the underlying amounts differ. No item-level result can be inferred."
             : reasons[item.cause]}
       </p>
+      {factor && (
+        <div className="rule-detail">
+          <strong>
+            B/A = {ratio(factor)} · {digits.format(factor.support)} comparable keys
+          </strong>
+          {item.notes.includes("factor_hint") && (
+            <p>
+              This ratio is a hint only. A factor needs at least 3 keys and at least 2 distinct
+              absolute amounts on each side.
+            </p>
+          )}
+        </div>
+      )}
+      {(item.cause === "rounding" || within) && (
+        <div className="rule-detail">
+          <strong>
+            |B − A| = {amount(delta < 0n ? -delta : delta, summary.scale)} ≤{" "}
+            {amount(summary.toleranceUnits, summary.scale)}
+          </strong>
+          <p>
+            {within
+              ? "Also within tolerance. Only the primary finding contributes to explained gross."
+              : "The full difference still counts toward gross."}
+          </p>
+        </div>
+      )}
       {item.copyOf && (
         <p>
           Paired copy in {item.copyOf.side.toUpperCase()}
@@ -222,6 +261,11 @@ export function Results({
         </p>
         <div className="run-rules">
           <span>{describeChoices(s.choices)}</span>
+          <span>
+            {s.toleranceUnits === 0n
+              ? "Tolerance off"
+              : `Tolerance ${amount(s.toleranceUnits, s.scale)}`}
+          </span>
           {s.repeatedCount > 0 && (
             <strong>
               {s.repeatedCount} non-unique {s.repeatedCount === 1 ? "key" : "keys"}
@@ -233,6 +277,12 @@ export function Results({
             </strong>
           )}
         </div>
+        {s.choices.grain === "posting" && (
+          <p className="rule-order">
+            Priority for changed pairs · Opposite signs → Constant factor → Possible rounding →
+            Value changed
+          </p>
+        )}
         {s.unknownGross && <p>Item-level gross is unknown.</p>}
       </div>
       <div className="toolbar">
@@ -282,6 +332,13 @@ export function Results({
                 </th>
                 <td>
                   <span className={`tag ${item.cause}`}>{labels[item.cause]}</span>
+                  {item.factor && (
+                    <small>
+                      {item.notes.includes("factor_hint") ? "Ratio hint · " : "B/A = "}
+                      {ratio(item.factor)}
+                    </small>
+                  )}
+                  {item.notes.includes("within_tolerance") && <small>Also within tolerance</small>}
                   {item.notes.includes("key_collision") ? (
                     <small>Key collision</small>
                   ) : item.notes.includes("within_key_offset") ? (

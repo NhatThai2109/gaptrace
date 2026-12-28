@@ -89,7 +89,7 @@ test("A14 exclude zero, opposite signs, equal pairs and missing keys from suppor
     expect(result.entries.map((e) => e.cause)).toEqual(["changed", "changed", "changed"]);
     expect(result.entries.every((e) => !e.factor)).toBe(true);
   }
-  const result = run(a + "|u,0|v,7|w,1|s,-1|m,9|a,1", b + "|u,8|v,0|w,-2|s,1|m,9|b,3");
+  const result = run(`${a}|u,0|v,7|w,1|s,-1|m,9|a,1`, `${b}|u,8|v,0|w,-2|s,1|m,9|b,3`);
   expect(result.entries.map((e) => e.cause)).toEqual([
     "factor",
     "factor",
@@ -112,7 +112,7 @@ test("a repeated residual or a collapsed key cannot supply a third pair, even wi
     ["z,7|z,4", "z,7|z,12"],
     ["z,2| z,2", "z,12"],
   ] as const) {
-    const result = run("x,1|y,2|" + left, "x,3|y,6|" + right, { normalize: { trim: true } });
+    const result = run(`x,1|y,2|${left}`, `x,3|y,6|${right}`, { normalize: { trim: true } });
     expect(result.entries.filter((e) => e.factor).map((e) => e.factor?.support)).toEqual([2, 2]);
     expect(result.explained).toBe(0n);
     expect(result.unresolvedCount).toBe(1);
@@ -127,8 +127,8 @@ test("one inconsistent unit vetoes the whole pattern in either order, even above
   const large = `u,${n}`;
   const off = `u,${3n * n + 1n}`;
   for (const [left, right] of [
-    [a + "|" + large, off + "|" + b],
-    [large + "|" + a, b + "|" + off],
+    [`${a}|${large}`, `${off}|${b}`],
+    [`${large}|${a}`, `${b}|${off}`],
   ] as const) {
     const result = run(left, right);
     expect(result.entries.every((e) => e.cause === "changed" && !e.factor)).toBe(true);

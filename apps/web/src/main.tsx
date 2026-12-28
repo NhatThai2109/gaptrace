@@ -35,7 +35,7 @@ const titles = {
 };
 type Stage = keyof typeof titles;
 const sampleFields: Fields = { key: 1, measure: 2, format: "dot" };
-const defaults: Choices = { grain: "posting", normalize: {} };
+const defaults: Choices = { grain: "posting", normalize: {}, tolerance: "0" };
 const empty: Selection = { a: null, b: null };
 
 function Worksheet() {
@@ -274,7 +274,10 @@ function Worksheet() {
         {stage === "review" && profiles && fields && (
           <Review
             choices={choices}
-            setChoices={setChoices}
+            setChoices={(next) => {
+              setChoices(next);
+              setError("");
+            }}
             preview={preview?.token === previewToken ? preview : undefined}
             profiles={profiles}
             fields={fields}
@@ -287,7 +290,9 @@ function Worksheet() {
             compare={() => {
               setStage("comparing");
               setError("");
-              send({ type: "compare", fields, choices });
+              // Keep the editable posting draft out of a comparison of totals.
+              const active = choices.grain === "posting" ? choices : { ...choices, tolerance: "0" };
+              send({ type: "compare", fields, choices: active });
             }}
           />
         )}
@@ -313,9 +318,10 @@ function Worksheet() {
             }}
           />
         )}
-        {detail && profiles && fields && (
+        {detail && profiles && fields && summary && (
           <RowEvidence
             fields={fields}
+            summary={summary}
             {...detail}
             profiles={profiles}
             load={(start) => send({ type: "rows", id: detail.item.id, start })}

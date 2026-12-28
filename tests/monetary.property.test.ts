@@ -47,7 +47,7 @@ test("seed 61010 checks 120 planned ledgers, permutations and inverse factors", 
         assert.deepEqual(entry.b, [j + 1]);
         assert.equal(ledger.a.assignment[i], i + 1);
         assert.equal(ledger.b.assignment[j], i + 1);
-        assert.equal(entry.cause, plan.cause, name + " / " + key);
+        assert.equal(entry.cause, plan.cause, `${name} / ${key}`);
         assert.equal(entry.delta, flip ? -plan.delta : plan.delta);
         if (plan.cause === "factor") {
           assert.ok(ratio);
