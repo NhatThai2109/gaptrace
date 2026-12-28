@@ -91,14 +91,23 @@ test("offline sample and real file imports give the same grouped evidence at 375
     await see(page, "Comparison results");
     assert.equal(await page.getByText("230.00", { exact: true }).count(), 2);
     await see(page, "250.00");
-    await see(page, "Unresolved");
+    await see(page, "Duplicate copy");
+    assert.deepEqual(await page.locator("dl.metrics dd").allTextContents(), [
+      "0.00",
+      "250.00",
+      "250.00",
+      "125.00",
+      "0",
+    ]);
+    await see(page, "1 non-unique key");
     await see(page, "Only in A");
     await see(page, "Matched");
     await see(page, "+125.00");
     await see(page, "−125.00");
     await fits();
     for (const [key, refs] of [
-      ["E01", ["A1", "B1", "B2"]],
+      ["E01, entry 1", ["A1", "B1"]],
+      ["E01, entry 4", ["B2"]],
       ["E02", ["A2"]],
       ["R03", ["A3", "B3"]],
     ]) {
@@ -153,7 +162,7 @@ test("cancel drops the active worker and permits an immediate new run", async (t
   await see(page, "Compare two files");
   await button(page, "Try a sample").click();
   await see(page, "250.00");
-  await button(page, "Inspect E01").click();
+  await button(page, "Inspect E01, entry 4").click();
   await see(page, "B2");
   assert.equal(await page.getByText("old", { exact: true }).count(), 0);
   await accessible(page);
@@ -165,18 +174,19 @@ async function paste(page, side, content) {
   await button(page, "Use data").click();
 }
 
-test("identical repeated inputs are unresolved without asserting that rows differ", async (t) => {
+test("identical repeated inputs pair once per copy and still warn about non-unique keys", async (t) => {
   const page = await worksheet(t);
   for (const side of ["A", "B"]) await paste(page, side, "id,amount\nx,1\nx,1");
   await button(page, "Review columns").click();
   await button(page, "Compare files").click();
-  await see(page, "Unresolved");
-  assert.equal(
-    await page.locator(".finding").innerText(),
-    "The amounts balance. Some keys still need review.",
-  );
-  await button(page, "Inspect x").click();
-  for (const ref of ["A1", "A2", "B1", "B2"]) await see(page, ref);
+  await see(page, "1 non-unique key");
+  await see(page, "Amounts match. Review repeated keys.");
+  assert.equal(await page.getByText("Matched", { exact: true }).count(), 2);
+  for (const n of [1, 2]) {
+    await button(page, `Inspect x, entry ${n}`).click();
+    for (const ref of ["A", "B"]) await see(page, `${ref}${n}`);
+    await page.keyboard.press("Escape");
+  }
 });
 
 test("zero-valued records, padding and invisible key characters remain distinguishable", async (t) => {
@@ -212,7 +222,7 @@ test("paged raw rows stay inert and a change past the first page survives filter
   await see(page, "21–21 of 21");
   await page.getByRole("checkbox").check();
   await see(page, "Unresolved");
-  await button(page, "Inspect Đỏ").click();
+  await button(page, "Inspect Đỏ, entry 21").click();
   await see(page, "A28");
   await see(page, "=2+2");
   await page.getByRole("dialog").getByRole("button", { name: "Next page" }).click();
@@ -244,4 +254,86 @@ test("manual mapping preserves large exact amounts, both signs, and a clean reru
   await see(page, "All selected keys and amounts match.");
   await see(page, "Matched");
   assert.equal(await page.getByText("−0.01", { exact: true }).count(), 0);
+});
+
+test("normalization previews a collision offline, preserves four references and restores raw keys", async (t) => {
+  const page = await worksheet(t, 375);
+  await page.context().setOffline(true);
+  const source = (side) =>
+    fixture(`${side}.csv`, readFileSync(`fixtures/understand/collision/${side}.csv`));
+  await select(page, source("a"), source("b"));
+  await page.getByLabel("Remove leading zeros").check();
+  await see(page, "1 key collision");
+  await see(page, "0017");
+  await see(page, "017");
+  await accessible(page);
+  await button(page, "Compare files").click();
+  await see(page, "Key collision");
+  await see(page, "Item-level gross is unknown.");
+  assert.deepEqual(await page.locator("dl.metrics dd").allTextContents(), [
+    "+5.00",
+    "5.00",
+    "0.00",
+    "0.00",
+    "1",
+  ]);
+  await button(page, "Inspect 17, entry 1").press("Enter");
+  for (const ref of ["A1", "A2", "B1", "B2"]) await see(page, ref);
+  await page.keyboard.press("Escape");
+  await button(page, "Edit columns").click();
+  await button(page, "Use raw keys").click();
+  await button(page, "Compare files").click();
+  await see(page, "205.00");
+  await button(page, "Inspect 0017").waitFor();
+  assert.equal(await page.getByText("Key collision", { exact: true }).count(), 0);
+  await button(page, "Start over").click();
+  await button(page, "Try a sample").click();
+  await see(page, "Duplicate copy");
+});
+
+test("grouping is explicit, equal totals cannot hide offsets, and NFC stays opt-in", async (t) => {
+  const page = await worksheet(t);
+  await select(
+    page,
+    fixture("a.csv", "id,amount\nx,2\nx,5\né,4\ne\u0301,4"),
+    fixture("b.csv", "id,amount\nx,1\nx,6\né,4"),
+  );
+  await page.getByText(/NFC would merge/).waitFor();
+  assert.equal(await page.getByLabel("Unicode NFC").isChecked(), false);
+  await page.getByLabel("Totals by key").check();
+  await button(page, "Compare files").click();
+  await see(page, "−4");
+  await see(page, "Offset within key");
+  await button(page, "Inspect x, entry 1").click();
+  for (const ref of ["A1", "A2", "B1", "B2"]) await see(page, ref);
+  await page.keyboard.press("Escape");
+  await button(page, "Edit columns").click();
+  await page.getByLabel("Unicode NFC").check();
+  await see(page, "1 key collision");
+  await button(page, "Compare files").click();
+  await see(page, "Key collision");
+  await see(page, "Offset within key");
+});
+
+test("formatting cannot explain a monetary change", async (t) => {
+  const page = await worksheet(t);
+  await select(
+    page,
+    fixture("a.csv", "id,amount\n ABC ,9\n xyz,10"),
+    fixture("b.csv", "id,amount\nabc,9\nxyz,12"),
+  );
+  await page.getByLabel("Trim spaces and tabs").check();
+  await page.getByLabel("Ignore ASCII case").check();
+  await button(page, "Compare files").click();
+  await see(page, "Key formatting");
+  await see(page, "Value changed");
+  assert.deepEqual(await page.locator("dl.metrics dd").allTextContents(), [
+    "+2",
+    "2",
+    "2",
+    "0",
+    "0",
+  ]);
+  await button(page, "Inspect xyz").click();
+  await page.getByText(/Raw keys differ/).waitFor();
 });
