@@ -916,7 +916,7 @@ test("B10 three pages of the same finding stay reachable with full-run totals", 
   const page = await worksheet(t);
   const a = fixture(
     "a.csv",
-    "id,amount\ns,1\n" + Array.from({ length: 41 }, (_, i) => `k${i},-1`).join("\n"),
+    `id,amount\ns,1\n${Array.from({ length: 41 }, (_, i) => `k${i},-1`).join("\n")}`,
   );
   await select(page, a, fixture("b.csv", "id,amount\ns,1"));
   await button(page, "Compare files").click();
@@ -925,7 +925,9 @@ test("B10 three pages of the same finding stay reachable with full-run totals", 
   const link = button(page, "Show Only in A entries");
   const row = chart.getByRole("row").filter({ has: link });
   assert.deepEqual(await row.locator("td[data-number]").allTextContents(), ["+41", "41", "1"]);
-  await row.locator(".track").click({ force: true });
+  const track = await row.locator(".track").boundingBox();
+  assert.ok(track);
+  await page.mouse.click(track.x + track.width / 2, track.y + track.height / 2);
   await see(page, "1–20 of 41");
   for (const range of ["21–40 of 41", "41–41 of 41"]) {
     await tabTo(page, button(page, "Next page"), 24);
@@ -937,4 +939,47 @@ test("B10 three pages of the same finding stay reachable with full-run totals", 
   await tabTo(page, button(page, "Inspect k40"), 4);
   await page.keyboard.press("Enter");
   await see(page, "A42");
+});
+
+test("B10 visible control edges and waterfall marks stay distinct from their backgrounds", async (t) => {
+  const page = await worksheet(t);
+  const luminance = (rgb) => {
+    const channels = rgb
+      .match(/\d+/g)
+      .slice(0, 3)
+      .map((n) => Number(n) / 255);
+    return channels.reduce(
+      (s, x, i) =>
+        s + [0.2126, 0.7152, 0.0722][i] * (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4),
+      0,
+    );
+  };
+  const check = async (selector, property, background, minimum) => {
+    const pairs = await page
+      .locator(selector)
+      .evaluateAll(
+        (els, [prop, bg]) =>
+          els.map((el) => [
+            getComputedStyle(el)[prop],
+            getComputedStyle(el.closest(bg)).backgroundColor,
+          ]),
+        [property, background],
+      );
+    assert.ok(pairs.length);
+    for (const [ink, paper] of pairs) {
+      assert.ok(paper.startsWith("rgb("), paper);
+      const ratio = (luminance(paper) + 0.05) / (luminance(ink) + 0.05);
+      assert.ok(ratio >= minimum, `${selector} · ${ink} on ${paper} · ${ratio.toFixed(2)}`);
+    }
+  };
+  await check(".drop", "borderTopColor", ".drop", 3);
+  await check(".badge", "color", ".badge", 4.5);
+  await button(page, "Try a sample").click();
+  await see(page, "Comparison results");
+  await check(".axis,.connector", "stroke", ".sheet", 3);
+  await check(".track rect", "fill", ".sheet", 3);
+  await check(".coverage", "color", ".sheet", 4.5);
+  await button(page, "Edit columns").click();
+  await see(page, "Review columns");
+  await check(".mapping select", "borderTopColor", "select", 3);
 });
