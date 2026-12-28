@@ -1,3 +1,4 @@
+import { indexFindings, type Filter } from "./waterfall.js";
 import {
   buildLedger,
   previewKeys,
@@ -35,6 +36,7 @@ type Result = {
   input: Prepared;
   ledger: Ledger;
   differences: number[];
+  indices: ReturnType<typeof indexFindings>["indices"];
   choices: Choices;
   notes: Map<number, EntryNote[]>;
 };
@@ -145,11 +147,13 @@ function compare(files: Pair<Table>, { a, b }: Pair<Fields>, choices: Choices) {
   ledger.entries.forEach((entry, i) => {
     if (entry.cause !== "matched" || notes.has(i + 1)) differences.push(i);
   });
-  result = { input, ledger, differences, choices, notes };
+  const { groups, indices } = indexFindings(ledger.entries);
+  result = { input, ledger, differences, choices, notes, indices };
   const { gap, gross, located, explained, unresolvedCount, scale } = ledger;
   send({
     type: "result",
     summary: {
+      groups,
       choices,
       toleranceUnits: ledger.toleranceUnits,
       repeatedCount: ledger.repeatedCount,
@@ -166,7 +170,7 @@ function compare(files: Pair<Table>, { a, b }: Pair<Fields>, choices: Choices) {
       offsetting: ledger.warnings.some((w) => w.code === "offsetting_entries"),
       zeroGross: ledger.warnings.some((w) => w.code === "zero_gross_differences"),
     },
-    entries: entries(result, 0, false),
+    entries: entries(result, 0, "all"),
   });
 }
 
@@ -183,14 +187,16 @@ function amount(input: Prepared, entry: LedgerEntry, side: Side) {
 }
 
 function entries(
-  { input, ledger, differences, choices, notes }: Result,
+  { input, ledger, differences, indices, choices, notes }: Result,
   start: number,
-  onlyDifferences: boolean,
+  filter: Filter,
 ): Page<Item> {
-  const total = onlyDifferences ? differences.length : ledger.entries.length;
+  const selection =
+    filter === "all" ? undefined : filter === "review" ? differences : (indices.get(filter) ?? []);
+  const total = selection?.length ?? ledger.entries.length;
   const items: Item[] = [];
   for (let i = start; i < Math.min(total, start + 20); i++) {
-    const index = onlyDifferences ? differences[i] : i;
+    const index = selection ? selection[i] : i;
     const entry = index === undefined ? undefined : ledger.entries[index];
     if (!entry || index === undefined) throw Error("Invalid entry");
     const first = entry.a[0] ?? entry.b[0];
@@ -250,7 +256,8 @@ async function handle(command: Command) {
       if (result)
         return send({
           type: "entries",
-          entries: entries(result, command.start, command.differences),
+          request: command.request,
+          entries: entries(result, command.start, command.filter),
         });
       break;
     case "rows":
@@ -258,6 +265,7 @@ async function handle(command: Command) {
         return send({
           type: "rows",
           id: command.id,
+          request: command.request,
           rows: evidence(result, command.id, command.start),
         });
       break;

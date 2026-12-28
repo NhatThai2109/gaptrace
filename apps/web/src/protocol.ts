@@ -1,3 +1,4 @@
+import type { Filter, Group } from "./waterfall.js";
 import type {
   Delimiter,
   LedgerCause,
@@ -30,6 +31,7 @@ export type Choices = Required<Omit<LedgerOptions, "windows">> & Pick<LedgerOpti
 export type Preview = KeyPreview & { nfcRisk: boolean; token: string };
 export type EntryNote = Extract<LedgerWarning, { entry: number }>["code"];
 export interface Summary {
+  groups: Group[];
   choices: Choices;
   repeatedCount: number;
   collisionCount: number;
@@ -68,13 +70,13 @@ export type Command =
   | { type: "read"; sources: Pair<Source> }
   | { type: "preview"; a: number; b: number; rules: Choices["normalize"]; token: string }
   | { type: "compare"; fields: Pair<Fields>; choices: Choices }
-  | { type: "entries"; start: number; differences: boolean }
-  | { type: "rows"; id: number; start: number };
+  | { type: "entries"; start: number; filter: Filter; request: number }
+  | { type: "rows"; id: number; start: number; request: number };
 export type Reply =
   | { type: "ready"; version: string }
   | { type: "preview"; preview: Preview }
   | { type: "profiles"; profiles: Pair<Profile> }
   | { type: "result"; summary: Summary; entries: Page<Item> }
-  | { type: "entries"; entries: Page<Item> }
-  | { type: "rows"; id: number; rows: Page<Evidence> }
+  | { type: "entries"; request: number; entries: Page<Item> }
+  | { type: "rows"; id: number; request: number; rows: Page<Evidence> }
   | { type: "error"; message: string; stage: "read" | "compare" };
