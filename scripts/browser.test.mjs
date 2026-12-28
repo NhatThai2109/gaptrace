@@ -1172,3 +1172,45 @@ test("B11 all downloads match CLI files across pages, mixed delimiters and renam
 test("B12 signed-out replay covers sample, uploads, paste, downloads and CLI parity", async () => {
   await verifyTier1(browser, url);
 });
+
+async function openCertificate(page) {
+  await button(page, "Export results").click();
+  const section = page.getByText("Reconciliation certificate", { exact: true });
+  assert.equal(await section.count(), 1, "certificate option in the export dialog");
+  await section.press("Enter");
+  await button(page, "Download certificate").waitFor();
+}
+
+test("B13 offline sample issues the file-bound vector, plus exact source downloads", async (t) => {
+  const page = await worksheet(t, 375);
+  await page.context().setOffline(true);
+  await button(page, "Try a sample").click();
+  await button(page, "Show Only in A entries").click();
+  await openCertificate(page);
+  const dir = "fixtures/certificate/v1/offset";
+  await page.getByLabel("Contract file", { exact: true }).setInputFiles(`${dir}/gaptrace.yml`);
+  await fitsPage(page);
+  await accessible(page);
+  for (const side of ["a", "b"]) {
+    assert.equal(
+      await downloadReport(page, `Save source ${side.toUpperCase()}`, `gaptrace-${side}.txt`),
+      readFileSync(`${dir}/${side}.csv`, "utf8"),
+    );
+  }
+  const download = () => downloadReport(page, "Download certificate", "certificate.json");
+  assert.equal(await download(), readFileSync(`${dir}/certificate.json`, "utf8"));
+  await button(page, "Remove contract").click();
+  const adhoc = JSON.parse(await download());
+  assert.equal(adhoc.mode, "adhoc");
+  assert.equal(adhoc.entries.length, 4);
+  await page.keyboard.press("Escape");
+  await button(page, "Start over").click();
+  await select(page, "fixtures/certificate/v1/equal/a.csv", "fixtures/certificate/v1/equal/b.csv");
+  await button(page, "Compare files").click();
+  await openCertificate(page);
+  assert.equal(await button(page, "Save source A").count(), 0);
+  assert.equal(
+    await download(),
+    readFileSync("fixtures/certificate/v1/equal/certificate.json", "utf8"),
+  );
+});

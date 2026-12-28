@@ -186,3 +186,69 @@ test("B11 explicit output is exclusive and TSV amounts stay exact beyond safe in
   assert.equal(runCli(...args, "--out", a).status, 3);
   assert.equal(readFileSync(a, "utf8"), original);
 });
+
+const vectors = "fixtures/certificate/v1";
+function certificateArgs(name, out) {
+  const dir = `${vectors}/${name}`;
+  return [
+    "run",
+    `${dir}/a.csv`,
+    `${dir}/b.csv`,
+    "--key",
+    "event_id",
+    "--measure",
+    "amount",
+    "--format",
+    "certificate",
+    "--out",
+    out,
+    ...(name === "offset" ? ["--contract", `${dir}/gaptrace.yml`] : []),
+  ];
+}
+
+test("B13 CLI reproduces both frozen v1 specimens byte for byte", (t) => {
+  const file = scratch(t);
+  for (const name of ["offset", "equal"]) {
+    const args = certificateArgs(name, file(name));
+    const result = runCli(...args);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stderr, "");
+    assert.equal(result.stdout, "");
+    assert.deepEqual(readFileSync(file(name)), readFileSync(`${vectors}/${name}/certificate.json`));
+    assert.equal(runCli(...args).status, 3);
+    assert.deepEqual(readFileSync(file(name)), readFileSync(`${vectors}/${name}/certificate.json`));
+  }
+});
+
+test("B13 CLI refuses incomplete sources, invalid contract files and implicit output", (t) => {
+  const file = scratch(t);
+  const empty = file("PRIVATE-empty");
+  const large = file("PRIVATE-large");
+  const link = file("PRIVATE-link");
+  const bad = file("PRIVATE-bad.csv");
+  const out = file("certificate.json");
+  writeFileSync(empty, "");
+  writeFileSync(large, Buffer.alloc(1048577));
+  writeFileSync(bad, "event_id,amount\nPRIVATE,1\nPRIVATE,");
+  symlinkSync(large, link);
+  const format = ["--format", "certificate"];
+  const save = [...format, "--out", out];
+  for (const args of [
+    [...offset, ...format],
+    [...offset, "--contract", empty, "--out", out],
+    ["run", bad, ...offset.slice(2), ...save],
+    ...[empty, large, link, file("."), file("PRIVATE-missing")].map((path) => [
+      ...offset,
+      ...save,
+      "--contract",
+      path,
+    ]),
+  ]) {
+    const result = runCli(...args);
+    assert.equal(result.status, 3);
+    assert.equal(result.stdout, "");
+    assert.match(result.stderr, /INCONCLUSIVE/);
+    assert.doesNotMatch(result.stderr, /PRIVATE|PASS|VERIFIED/);
+    assert.equal(existsSync(out), false);
+  }
+});
