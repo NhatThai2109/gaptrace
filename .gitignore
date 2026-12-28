@@ -1,0 +1,26 @@
+# Local installations and generated artifacts
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+.vite/
+playwright-report/
+test-results/
+.DS_Store
+*.log
+
+# Local inputs, results and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.csv
+*.tsv
+*.xlsx
+!fixtures/**/*.csv
+!fixtures/**/*.tsv
+local-data/
+output/
+certificate.json
+!fixtures/**/certificate.json
