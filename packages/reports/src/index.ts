@@ -123,7 +123,7 @@ function csv(run: Run) {
             side.toUpperCase(),
             String(ref),
             entry.cause,
-            `'${literal(key)}`,
+            `'${literal(key).replace(/[;|]/g, escaped)}`,
             decimal(units, ledger.scale),
             decimal(side === "a" ? -units : units, ledger.scale),
             support ? support.side.toUpperCase() + support.row : "",
@@ -138,14 +138,21 @@ function csv(run: Run) {
 }
 
 function describe(entry: LedgerEntry, notes: string[]) {
-  const parts: string[] = [entry.shift ? "time_shift" : entry.cause];
+  const parts: string[] = [
+    entry.cause === "date_cutoff" && entry.shift ? "time_shift" : entry.cause,
+  ];
   if (entry.copyOf) parts.push(`copy of ${entry.copyOf.side.toUpperCase()}${entry.copyOf.row}`);
   if (entry.cause === "only_a" || entry.cause === "only_b") parts.push("reason unknown");
   if (entry.factor)
     parts.push(
       `B/A ${entry.factor.numerator}/${entry.factor.denominator} across ${entry.factor.support} keys`,
     );
-  if (entry.shift) parts.push(`${entry.shift.offsetNs} ns across ${entry.shift.support} keys`);
+  if (entry.shift) {
+    parts.push(`time difference ${entry.shift.offsetNs} ns`);
+    parts.push(
+      `${entry.shift.support} changed timestamp pair${entry.shift.support === 1 ? "" : "s"} in the run`,
+    );
+  }
   if (entry.categorySupport) parts.push(`category support ${entry.categorySupport}`);
   if (notes.length) parts.push(`notes · ${notes.join(", ")}`);
   return parts.join(" · ");
