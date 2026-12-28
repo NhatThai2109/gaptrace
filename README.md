@@ -15,7 +15,7 @@ In the [synthetic TradePulse case](docs/promotion-claims.md), the two difference
 
 ## Try the worksheet
 
-The [public worksheet](https://nhatthai2109.github.io/gaptrace/) still runs [B05](docs/evidence/B05.md), where E01 stays unresolved. To try **B08** on this branch, follow the [installation instructions](#check-the-workspace), then run `npm run preview`. Choose **Try a sample**. Inspect the two E01 entries and the missing E02. The data is synthetic. One display unit represents 1,000 VND.
+The [public worksheet](https://nhatthai2109.github.io/gaptrace/) still runs [B05](docs/evidence/B05.md), where E01 stays unresolved. To try **B09** on this branch, follow the [installation instructions](#check-the-workspace), then run `npm run preview`. Choose **Try a sample**. Inspect the two E01 entries and the missing E02. The data is synthetic. One display unit represents 1,000 VND.
 
 ![B06 locally shows both totals of 230, net zero, located 250 and explained 125](docs/evidence/images/b06-claims.png)
 
@@ -25,18 +25,21 @@ Select **Start over** to compare two UTF-8 CSV or TSV files or pasted tables. Ch
 - **Opposite signs** flags two unambiguous individual postings of equal absolute value and opposite sign. In the [worked example](docs/evidence/B07.md), +80 and −80 cancel. Check the source conventions before correcting anything.
 - **Constant factor** shows an exact B/A ratio when all comparable changes agree across at least three keys and two absolute amounts on each side. A weaker pattern stays a hint.
 - **Rounding tolerance** starts at zero. Enter an absolute amount such as `0.01` using a decimal point. A difference within that threshold remains visible. Sign and factor observations take priority. See [six adjustments with equal totals](docs/evidence/B08.md) and the [two input files](fixtures/monetary/overlap/).
+- **Event time and category** adds two optional fields to [the local worksheet](docs/evidence/B09.md). Map the same event in both files. For a cutoff, confirm the exact reporting windows with UTC offsets. Start times are included and end times excluded. A shared time shift needs three distinct keys. A category absent from one export needs three independent keys and a shared match. Conflicting signals remain notes.
 - **Totals by key** groups legitimate repeated lines. Equal totals with different underlying amounts still need review.
 - **Key matching** preserves raw text by default. Preview trimming, Unicode NFC, ASCII case folding and removal of leading zeros. If two IDs from one file collapse into one key, every affected row stays unresolved. Choose **Use raw keys** and compare again to undo the change.
 
-The worksheet runs locally in a worker after startup. Source cells are visible in evidence. Cancel or start over to clear the comparison. See the [B07 comparison](docs/evidence/MODEL_COMPARISON.md), [B06 checks](docs/evidence/B06.md) and [local processing boundary](docs/adr/003-local-processing.md). The browser accepts one key and one amount per file. The CLI still exposes only `--version`. Exports, repairs and independent verification remain pending.
+The worksheet runs locally in a worker after startup. Source cells are visible in evidence. Cancel or start over to clear the comparison. See the [B07 comparison](docs/evidence/MODEL_COMPARISON.md), [B06 checks](docs/evidence/B06.md) and [local processing boundary](docs/adr/003-local-processing.md). The browser accepts one key, one amount and optional event time and category per file. The CLI still exposes only `--version`. Exports, repairs and independent verification remain pending.
 
 ## Reproduce the ledger
 
-After [installation](#check-the-workspace), run `npm test -- tests/factor.test.ts tests/rounding.test.ts tests/monetary.property.test.ts tests/sign.test.ts tests/sign-ledger.test.ts tests/identity.test.ts tests/identity.property.test.ts tests/ledger.test.ts tests/ledger.property.test.ts`. The [examples](tests/identity.test.ts) include the two claim files and the [ID collision](fixtures/understand/collision/).
+After [installation](#check-the-workspace), run `npm test -- tests/dates.test.ts tests/category.test.ts tests/context.property.test.ts tests/factor.test.ts tests/rounding.test.ts tests/monetary.property.test.ts tests/sign.test.ts tests/sign-ledger.test.ts tests/identity.test.ts tests/identity.property.test.ts tests/ledger.test.ts tests/ledger.property.test.ts`. The [examples](tests/identity.test.ts) include the two claim files and the [ID collision](fixtures/understand/collision/).
 
 Call [`buildLedger`](packages/engine/src/ledger.ts) with the result of `prepareTables`. Pass an optional second argument such as `{ grain: "aggregate", normalize: { leadingZeros: true } }` only after confirming the grouping. On `READY`, each entry has a single cause, a signed BigInt delta and two lists of one-based source record numbers. To look up data row 2 of source B, use `ledger.b.assignment[1]` to get its one-based entry number. The scale applies to all amounts. An `INCONCLUSIVE` result carries issues without a partial ledger.
 
 For individual postings, pass `{ tolerance: "0.01" }` to check a one-cent difference at scale two. The returned `toleranceUnits` is a BigInt at the shared scale. When present, `entry.factor` records the reduced numerator and denominator, support count and whether magnitudes vary. Check `entry.cause` and the attached warnings to distinguish a hint from an explanation. See the [rule order and limitations](docs/adr/001-assignment.md#b08--factor-support-and-rounding-tolerance).
+
+With `date` mapped on both sides, pass `{ windows: { a: { start, end }, b: { start, end } } }` only for known export periods. Use timestamps such as `2026-11-01T00:00:00+07:00`. A paired `date_cutoff` with `entry.shift` records a measured change in time. A one-sided `date_cutoff` records a window difference. A category support count can also appear on tentative entries. See [eligibility and controls](docs/adr/001-assignment.md#b09--event-time-and-absent-categories).
 
 ## Try the input checks
 

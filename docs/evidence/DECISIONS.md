@@ -90,3 +90,9 @@ The owner gave GO for [B08](B08.md). Match a single ratio across every comparabl
 Use the contract money grammar for tolerance, independent of source format. It defaults to zero. Keep posting rules off in totals mode to avoid drawing conclusions about individual records from sums. The worksheet retains the draft threshold when switching back to postings. No policy exception or repair follows.
 
 After the B07 detector and several manual evidence updates, the lead consulted the [official index](https://learn.chatgpt.com/llms.txt) and [skill documentation](https://learn.chatgpt.com/docs/build-skills.md). Created two [repository skills](../../.agents/skills/) with the skill creator and used them manually for B08. Both passed the bundled validator using the existing planning environment after system Python lacked PyYAML. No new dependencies, installed integrations or automatic discovery claims.
+
+## 28 December 2026 · B09 time and category signals
+
+The owner gave GO for [issue #11](https://github.com/NhatThai2109/gaptrace/issues/11). Keep both extra mappings off on first use. Supplying two windows declares the same event basis. A start belongs to its period and an end does not. One late unmatched arrival inside the overlap blocks a global cutoff. Use exact signed nanoseconds for shifts and keep amounts on their existing primaries.
+
+Require a unique matched control for category support. Compare all records before deciding. When a full absence pattern and a supported cutoff cover the same entry, show both notes and leave the entry located only. The [Retail example](B09.md#two-plausible-explanations) shows why changing the available evidence changes the reported explanation. The [decision details](../adr/001-assignment.md#b09--event-time-and-absent-categories) include the supported timestamp subset and remaining ambiguity. No automatic deployment or change to the B05 publication.

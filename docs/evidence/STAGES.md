@@ -52,7 +52,9 @@ The [Plan PR](https://github.com/NhatThai2109/gaptrace/pull/29) is open and has 
 
 **B08.** [PR #39](https://github.com/NhatThai2109/gaptrace/pull/39) adds [constant factors and possible rounding](B08.md). A controlled tolerance change preserves all posting deltas. The independent cases and the finite three-pair sweep supplement the 169 passing tests. [Repository skills](CAPABILITIES.md) capture the recurring detector and evidence workflows.
 
-**Gate pending.** Next is B09 on owner GO. Other cause rules, later worksheet features, CLI reconciliation and independent certificate verification are still outstanding.
+**B09.** [PR #40](https://github.com/NhatThai2109/gaptrace/pull/40) covers [confirmed windows, exact shifts and absent categories](B09.md). The second claim import keeps 22 located and zero explained when two explanations compete. A clean checkout passed 187 tests.
+
+**Gate pending.** Next is [B10](https://github.com/NhatThai2109/gaptrace/issues/12) on owner GO. The accessible worksheet, exports, CLI reconciliation, independent certificate verification and remaining delivery decisions are still outstanding.
 
 ## Remaining stages
 
