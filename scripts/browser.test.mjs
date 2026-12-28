@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { chromium } from "playwright";
 import { preview } from "vite";
+import { verifyTier1 } from "./tier1.mjs";
 import {
   button,
   see,
@@ -1166,4 +1167,8 @@ test("B11 all downloads match CLI files across pages, mixed delimiters and renam
       assert.match(output, /"' {2}=1\+1"/);
     }
   }
+});
+
+test("B12 signed-out replay covers sample, uploads, paste, downloads and CLI parity", async () => {
+  await verifyTier1(browser, url);
 });

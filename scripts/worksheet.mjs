@@ -19,6 +19,10 @@ export async function accessible(page) {
     result.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
     [],
   );
+  return {
+    violations: result.violations.length,
+    incomplete: result.incomplete.map((rule) => rule.id).sort(),
+  };
 }
 
 export async function paste(page, side, content) {
@@ -69,14 +73,18 @@ export function cliReport(files, key, extra) {
   return result.stdout;
 }
 
-export async function downloadReport(page, label, name) {
+export async function downloadBytes(page, label, name) {
   const control = button(page, label);
   const [download] = await Promise.all([page.waitForEvent("download"), control.press("Enter")]);
   assert.equal(download.suggestedFilename(), name);
   assert.equal(await download.failure(), null);
-  const bytes = readFileSync(await download.path(), "utf8");
+  const bytes = readFileSync(await download.path());
   await download.delete();
   return bytes;
+}
+
+export async function downloadReport(page, label, name) {
+  return (await downloadBytes(page, label, name)).toString("utf8");
 }
 
 export const confirmed = [
