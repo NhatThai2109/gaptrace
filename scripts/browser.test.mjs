@@ -41,7 +41,7 @@ async function accessible(page) {
     [],
   );
 }
-async function worksheet(t, width = 1280) {
+async function worksheet(t, width = 1280, setup) {
   const context = await browser.newContext({
     serviceWorkers: "block",
     viewport: { width, height: 870 },
@@ -64,6 +64,7 @@ async function worksheet(t, width = 1280) {
     }
     return route.continue();
   });
+  if (setup) await page.addInitScript(setup);
   await page.goto(url);
   await button(page, "Try a sample").waitFor();
   await page.evaluate(() => document.fonts.ready);
@@ -648,4 +649,227 @@ test("B09 shifts retain zero-gross alerts and changing the date mapping clears c
   assert.equal(await page.getByText("Time shift", { exact: true }).count(), 3);
   await button(page, "Inspect z").click();
   await see(page, "B − A = +7 h · 3 comparable keys");
+});
+
+// Use real Tab navigation. Locator.press() alone can hide an unreachable opener.
+async function tabTo(page, target, limit = 24) {
+  for (let i = 0; i <= limit; i++) {
+    if (await target.evaluate((el) => el === document.activeElement)) {
+      const box = await target.boundingBox();
+      assert.ok(
+        box && box.y >= 0 && box.y + box.height <= page.viewportSize().height,
+        "focused control in view",
+      );
+      return;
+    }
+    await page.keyboard.press("Tab");
+  }
+  assert.fail(`Tab did not reach ${target}`);
+}
+const bridge = (page) => page.getByRole("table", { name: "Reconciliation waterfall" });
+const breakdown = (page) => page.getByRole("table", { name: "Amounts by comparison entry" });
+const fitsPage = async (page) =>
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+
+for (const width of [1280, 375]) {
+  test(`B10 TradePulse keyboard walkthrough and equivalent waterfall values at ${width}px`, async (t) => {
+    const page = await worksheet(t, width);
+    await page.context().setOffline(true);
+    await tabTo(page, button(page, "Try a sample"));
+    await page.keyboard.press("Enter");
+    await see(page, "Comparison results");
+    const chart = bridge(page);
+    assert.equal(await chart.count(), 1);
+    const amounts = await chart
+      .locator("tbody tr")
+      .evaluateAll((rows) =>
+        rows.map((row) =>
+          Array.from(row.querySelectorAll("td[data-number]"), (el) => el.textContent),
+        ),
+      );
+    assert.deepEqual(amounts, [
+      ["—", "—", "230.00"],
+      ["+125.00", "125.00", "355.00"],
+      ["−125.00", "125.00", "230.00"],
+      ["—", "—", "230.00"],
+    ]);
+    assert.equal(await chart.locator("svg[data-bar]").count(), 4);
+    assert.deepEqual(await page.locator(".coverage").allTextContents(), ["100%", "50%"]);
+    await see(page, "Equal totals hide offsetting differences.");
+    await fitsPage(page);
+    await accessible(page);
+    const refs = [];
+    for (const key of ["E01, entry 1", "E02", "R03", "E01, entry 4"]) {
+      const opener = button(page, `Inspect ${key}`);
+      await tabTo(page, opener);
+      await page.keyboard.press("Enter");
+      const dialog = page.getByRole("dialog");
+      await dialog.waitFor();
+      assert.ok(await button(page, "Close").evaluate((el) => el === document.activeElement));
+      if (key === "E02") assert.match(await dialog.innerText(), /reason .*unknown/i);
+      refs.push(...(await dialog.locator(".record h3").allTextContents()));
+      await page.keyboard.press(key === "E02" ? "Enter" : "Escape");
+      await dialog.waitFor({ state: "hidden" });
+      assert.ok(
+        await opener.evaluate((el) => el === document.activeElement),
+        "return to inspected key",
+      );
+    }
+    assert.deepEqual(refs.sort(), ["A1", "A2", "A3", "B1", "B2", "B3"]);
+    await button(page, "Show Duplicate copy entries").press("Enter");
+    await see(page, "Show all entries");
+    assert.equal(await breakdown(page).locator("tbody tr").count(), 1);
+    await tabTo(page, button(page, "Inspect E01, entry 4"), 5);
+    await page.keyboard.press("Enter");
+    await see(page, "B2");
+    await page.keyboard.press("Escape");
+    await button(page, "Show all entries").press("Enter");
+    await button(page, "Inspect R03").waitFor();
+    await button(page, "Edit columns").press("Enter");
+    await page.getByLabel("Totals by key").check();
+    await button(page, "Compare files").press("Enter");
+    await see(page, "Item-level gross is unknown.");
+    assert.equal(await button(page, "Show Duplicate copy entries").count(), 0);
+    await button(page, "Show Value changed entries").waitFor();
+    assert.equal(await page.locator("dl.metrics dd").nth(3).innerText(), "0.00");
+    await fitsPage(page);
+  });
+}
+
+test("B10 net zero within a cause remains visible, including large exact values past page 1", async (t) => {
+  const page = await worksheet(t, 375);
+  const common = Array.from({ length: 24 }, (_, i) => `m${i},2.00`).join("\n");
+  const file = (name, x, y) => fixture(name, `id,amount\n${common}\nx,${x}\ny,${y}`);
+  const credit = "-9007199254740992.01";
+  const debit = "9007199254740992.01";
+  await select(page, file("A.csv", credit, debit), file("B.csv", debit, credit));
+  await button(page, "Compare files").click();
+  await see(page, "Comparison results");
+  const chart = bridge(page);
+  assert.equal(await chart.count(), 1);
+  const step = chart.getByRole("row").filter({ hasText: "Opposite signs" });
+  assert.deepEqual(await step.locator("td[data-number]").allTextContents(), [
+    "0.00",
+    "36,028,797,018,963,968.04",
+    "48.00",
+  ]);
+  assert.equal(await step.locator('svg[data-bar="zero"]').count(), 1);
+  await button(page, "Show Opposite signs entries").click();
+  await button(page, "Inspect y").waitFor();
+  await see(page, "−18,014,398,509,481,984.02");
+  assert.equal(await breakdown(page).locator("tbody tr").count(), 2);
+  await fitsPage(page);
+  await button(page, "Show all entries").click();
+  await see(page, "1–20 of 26");
+});
+
+// Delay selected real replies in the test page so both phases can be cancelled
+// deterministically without relying on processor speed or a sleep.
+function delayReplies() {
+  window.hold = "";
+  window.delayed = [];
+  window.Worker = class extends Worker {
+    constructor(...args) {
+      super(...args);
+      this.addEventListener("message", (event) => {
+        if (event.data.type !== window.hold) return;
+        event.stopImmediatePropagation();
+        const deliver = this.onmessage;
+        window.delayed.push(() => deliver.call(this, event));
+      });
+    }
+  };
+}
+
+for (const width of [1280, 375]) {
+  test(`B10 empty, reading, comparing, cancelled, invalid, unresolved and clean at ${width}px`, async (t) => {
+    const page = await worksheet(t, width, delayReplies);
+    await fitsPage(page);
+    await accessible(page);
+    for (const [reply, title] of [
+      ["profiles", "Reading files"],
+      ["result", "Comparing rows"],
+    ]) {
+      await page.evaluate((type) => {
+        window.hold = type;
+      }, reply);
+      await button(page, "Try a sample").press("Enter");
+      await page.waitForFunction(() => window.delayed.length > 0);
+      assert.equal(await page.locator("h1").innerText(), title);
+      await accessible(page);
+      await tabTo(page, button(page, "Cancel"), 1);
+      await page.keyboard.press("Enter");
+      await see(page, "Compare two files");
+      assert.match(await page.getByRole("status").innerText(), /cancelled/i);
+      await button(page, "Try a sample").waitFor();
+      await page.evaluate(() => {
+        window.hold = "";
+        window.delayed.shift()();
+      });
+      await fitsPage(page);
+      assert.equal(await bridge(page).count(), 0);
+    }
+    const b = fixture("b.csv", "id,amount\nx,8");
+    await select(page, fixture("bad.csv", "id,amount\nx,1,PRIVATE"), b);
+    const alert = page.getByRole("alert");
+    await alert.waitFor();
+    assert.ok(await alert.evaluate((el) => el === document.activeElement));
+    assert.doesNotMatch(await page.locator("body").innerText(), /PRIVATE/);
+    await accessible(page);
+    await fitsPage(page);
+    await button(page, "Remove file A").press("Enter");
+    const browse = button(page, "Browse for file A");
+    await browse.waitFor();
+    assert.ok(await browse.evaluate((el) => el === document.activeElement));
+    await page
+      .getByLabel("Choose file A")
+      .setInputFiles(fixture("a.csv", "id,amount,corrected\nx,1,4\nx,3,4"));
+    await button(page, "Review columns").press("Enter");
+    await button(page, "Compare files").press("Enter");
+    await see(page, "Unresolved");
+    await see(page, "All differences remain unresolved.");
+    await accessible(page);
+    await fitsPage(page);
+    await button(page, "Edit columns").press("Enter");
+    await page.getByLabel("Amount column A").selectOption("3");
+    await page.getByLabel("Totals by key").check();
+    await button(page, "Compare files").press("Enter");
+    await see(page, "Offset within key");
+    assert.deepEqual(await page.locator(".coverage").allTextContents(), ["N/A", "N/A"]);
+    await button(page, "Start over").click();
+    await select(page, b, b);
+    await button(page, "Compare files").press("Enter");
+    await see(page, "All selected keys and amounts match.");
+    await fitsPage(page);
+    await accessible(page);
+  });
+}
+
+test("B10 a delayed page and an old row cannot replace the current selection", async (t) => {
+  const page = await worksheet(t, 375, delayReplies);
+  await button(page, "Try a sample").click();
+  await see(page, "Comparison results");
+  await page.evaluate(() => {
+    window.hold = "entries";
+  });
+  await page.getByLabel(/Needs review only/).check();
+  await page.waitForFunction(() => window.delayed.length === 1);
+  await page.evaluate(() => {
+    window.hold = "rows";
+  });
+  await page.getByLabel(/Needs review only/).uncheck();
+  await button(page, "Inspect E02").press("Enter");
+  await page.waitForFunction(() => window.delayed.length === 2);
+  await button(page, "Edit columns").click();
+  await button(page, "Compare files").click();
+  await see(page, "Comparison results");
+  await page.evaluate(() => {
+    window.hold = "";
+    for (const send of window.delayed) send();
+  });
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+  );
+  assert.equal(await breakdown(page).locator("tbody tr").count(), 4);
+  assert.equal(await page.getByRole("dialog").count(), 0);
 });
