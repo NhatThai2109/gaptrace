@@ -66,22 +66,24 @@ describe("exact-key ledger", () => {
     });
   });
 
-  test("keeps the complete repeated claim group visible until copy detection", () => {
+  test("aggregate grain keeps the complete claim group without a duplicate diagnosis", () => {
     const file = (name: string) => source(readFileSync(`fixtures/understand/offset/${name}.csv`));
-    const result = ledger(prepareTables(file("a"), file("b"), both));
+    const result = buildLedger(prepareTables(file("a"), file("b"), both), { grain: "aggregate" });
+    assert.equal(result.status, "READY");
     expect(result).toMatchObject({
       scale: 2,
       a: { sum: 23000n, assignment: [1, 2, 3] },
       b: { sum: 23000n, assignment: [1, 1, 3] },
       gap: 0n,
       gross: 25000n,
-      located: 12500n,
+      located: 25000n,
       explained: 0n,
-      unresolvedCount: 1,
+      unresolvedCount: 0,
+      itemGross: null,
       warnings: [{ code: "repeated_key", entry: 1 }, { code: "offsetting_entries" }],
     });
     expect(result.entries).toEqual([
-      { a: [1], b: [1, 2], cause: "unexplained", delta: 12500n },
+      { a: [1], b: [1, 2], cause: "changed", delta: 12500n },
       { a: [2], b: [], cause: "only_a", delta: -12500n },
       { a: [3], b: [3], cause: "matched", delta: 0n },
     ]);
@@ -242,17 +244,27 @@ describe("B04 boundaries", () => {
   test("a large repeated key keeps one reference per input without pair expansion", () => {
     const count = 25000;
     const lines = "01,-1\n".repeat(count);
-    const result = ledger(prepare(lines, lines));
-    expect(result.entries.length).toBe(1);
-    expect(result.unresolvedCount).toBe(1);
+    const input = prepare(lines, lines);
+    const result = ledger(input);
+    expect(result.entries.length).toBe(count);
+    expect(result.unresolvedCount).toBe(0);
+    expect(result.repeatedCount).toBe(1);
     expect(result.gross).toBe(0n);
+    const grouped = buildLedger(input, { grain: "aggregate" });
+    assert.equal(grouped.status, "READY");
+    expect(grouped.entries.length).toBe(1);
     for (const side of ["a", "b"] as const) {
-      const refs = result.entries[0]?.[side];
+      expect(
+        result.entries.every(
+          (e, i) => e.cause === "matched" && e[side].length === 1 && e[side][0] === i + 1,
+        ),
+      ).toBe(true);
+      expect(result[side].assignment.every((entry, i) => entry === i + 1)).toBe(true);
+      const refs = grouped.entries[0]?.[side];
       assert.ok(refs);
-      assert.equal(refs.length, count);
-      assert.ok(refs.every((row, i) => row === i + 1));
-      assert.equal(result[side].assignment.length, count);
-      assert.ok(result[side].assignment.every((entry) => entry === 1));
+      expect(refs.length).toBe(count);
+      expect(refs.every((row, i) => row === i + 1)).toBe(true);
+      expect(grouped[side].assignment.every((entry) => entry === 1)).toBe(true);
     }
   });
 });

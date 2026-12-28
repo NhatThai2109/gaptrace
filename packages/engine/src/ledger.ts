@@ -8,19 +8,13 @@ import {
 } from "./mapping.js";
 import { trimPadding } from "./table.js";
 
-export type LedgerCause = "matched" | "changed" | "only_a" | "only_b" | "unexplained";
-
-export interface LedgerEntry {
-  /** Ascending logical record numbers on each side, starting at one. */
-  readonly a: readonly number[];
-  readonly b: readonly number[];
-  readonly cause: LedgerCause;
-  readonly delta: bigint;
-}
+import { groupKeys, validOptions, type LedgerOptions } from "./identity.js";
+import { assignGroup, type Entry, type Cause, type Finding, type Note } from "./postings.js";
+export type LedgerCause = Cause;
+export type LedgerEntry = Entry;
 
 export type LedgerWarning =
-  | { code: "repeated_key" | "metadata_mismatch"; entry: number }
-  | { code: "offsetting_entries" | "zero_gross_differences" };
+  { code: Note; entry: number } | { code: "offsetting_entries" | "zero_gross_differences" };
 
 export interface LedgerSide {
   readonly sum: bigint;
@@ -41,6 +35,10 @@ export interface Ledger {
   readonly located: bigint;
   readonly explained: bigint;
   readonly unresolvedCount: number;
+  readonly repeatedCount: number;
+  readonly collisionCount: number;
+  /** Item-level gross cannot be inferred from grouped totals. */
+  readonly itemGross: bigint | null;
 }
 
 export type LedgerResult =
@@ -74,6 +72,7 @@ function orderedRows(table: PreparedTable, scale: number): PreparedRow[] | undef
       cells.length !== table.headers.length
     )
       return undefined;
+    for (const cell of cells) if (typeof cell !== "string") return undefined;
     for (const [i, position] of keys.entries()) {
       const value = key[i];
       if (typeof value !== "string" || !trimPadding(value) || value !== cells[position - 1])
@@ -89,104 +88,67 @@ function orderedRows(table: PreparedTable, scale: number): PreparedRow[] | undef
   return sum === table.sum ? ordered : undefined;
 }
 
-interface Group {
-  id: number;
-  a: number[];
-  b: number[];
-  delta: bigint;
-}
-
-// Scanning A in record order, then B, creates exactly the certificate order:
-// first A reference, then first B reference for groups absent from A.
-function assign(
-  rows: readonly PreparedRow[],
-  side: "a" | "b",
-  groups: Map<string, Group>,
-): number[] {
-  const assignment: number[] = [];
-  for (const row of rows) {
-    // JSON arrays frame the string components without delimiter collisions.
-    const tuple = JSON.stringify(row.key);
-    let group = groups.get(tuple);
-    if (!group) {
-      group = { id: groups.size + 1, a: [], b: [], delta: 0n };
-      groups.set(tuple, group);
-    }
-    group[side].push(row.row);
-    group.delta += side === "a" ? -row.units : row.units;
-    assignment.push(group.id);
-  }
-  return assignment;
-}
-
-function metadataDiffers(
-  input: Extract<PreparedTables, { status: "READY" }>,
-  a: PreparedRow,
-  b: PreparedRow,
-): boolean {
-  for (const field of ["date", "category"] as const) {
-    const left = input.a.mapping[field];
-    const right = input.b.mapping[field];
-    if (left === undefined || right === undefined) {
-      if (left !== right) return true;
-    } else if (a.cells[left - 1] !== b.cells[right - 1]) return true;
-  }
-  return false;
-}
-
 function absolute(value: bigint): bigint {
   return value < 0n ? -value : value;
 }
 
-/** Partition confirmed B03 rows by exact raw key. No normalization or cause inference. */
-export function buildLedger(input: PreparedTables): LedgerResult {
+/** Use individual postings and unmodified keys until the caller opts into another comparison. */
+export function buildLedger(input: PreparedTables, options: LedgerOptions = {}): LedgerResult {
   if (input?.status === "INCONCLUSIVE") return input;
   if (input?.status !== "READY" || !validScale(input.scale)) return invalidInput();
+  if (!validOptions(options))
+    return { status: "INCONCLUSIVE", issues: [{ code: "invalid_options" }] };
   const a = orderedRows(input.a, input.scale);
   const b = orderedRows(input.b, input.scale);
   if (!a || !b || input.a.mapping.keys.length !== input.b.mapping.keys.length)
     return invalidInput();
 
-  const groups = new Map<string, Group>();
-  const assignmentA = assign(a, "a", groups);
-  const assignmentB = assign(b, "b", groups);
+  const findings: Finding[] = [];
+  const aggregate = options.grain === "aggregate";
+  const maps = { a: input.a.mapping, b: input.b.mapping };
+  let repeatedCount = 0;
+  let collisionCount = 0;
+  for (const group of groupKeys(a, b, options.normalize ?? {})) {
+    if (group.repeated) repeatedCount++;
+    if (group.collision) collisionCount++;
+    assignGroup(group, maps, aggregate, findings);
+  }
+
+  // Canonical assignment numbers follow the first A row, then B-only entries.
+  // A duplicate's copyOf is deliberately excluded from membership and totals.
+  const first = (ids: readonly number[]) => ids[0] ?? Number.MAX_SAFE_INTEGER;
+  findings.sort(({ entry: x }, { entry: y }) => first(x.a) - first(y.a) || first(x.b) - first(y.b));
+  const assignment = {
+    a: new Array<number>(a.length).fill(0),
+    b: new Array<number>(b.length).fill(0),
+  };
   const entries: LedgerEntry[] = [];
   const warnings: LedgerWarning[] = [];
   let gap = 0n;
   let gross = 0n;
   let located = 0n;
+  let explained = 0n;
   let unresolvedCount = 0;
   let hasDifferences = false;
-
-  for (const group of groups.values()) {
-    const { id, delta } = group;
-    const left = group.a[0];
-    const right = group.b[0];
-    let cause: LedgerCause;
-    if (group.a.length > 1 || group.b.length > 1) {
-      // Until copy evidence is available, keep every reference in one group.
-      cause = "unexplained";
-      warnings.push({ code: "repeated_key", entry: id });
-    } else if (left === undefined) cause = "only_b";
-    else if (right === undefined) cause = "only_a";
-    else {
-      const rowA = a[left - 1];
-      const rowB = b[right - 1];
-      if (!rowA || !rowB) return invalidInput();
-      const mismatch = metadataDiffers(input, rowA, rowB);
-      if (mismatch) warnings.push({ code: "metadata_mismatch", entry: id });
-      cause = delta !== 0n ? "changed" : mismatch ? "unexplained" : "matched";
+  for (const { entry, notes } of findings) {
+    const id = entries.push(entry);
+    for (const side of ["a", "b"] as const) {
+      for (const ref of entry[side]) {
+        if (assignment[side][ref - 1] !== 0) return invalidInput();
+        assignment[side][ref - 1] = id;
+      }
     }
-
-    entries.push({ a: group.a, b: group.b, cause, delta });
+    for (const code of notes) warnings.push({ code, entry: id });
+    const { delta, cause } = entry;
     gap += delta;
     const magnitude = absolute(delta);
     gross += magnitude;
     if (cause === "unexplained") unresolvedCount++;
     else if (cause !== "matched") located += magnitude;
+    if (cause === "duplicate" || cause === "key_format") explained += magnitude;
     hasDifferences ||= cause !== "matched";
   }
-
+  if (assignment.a.includes(0) || assignment.b.includes(0)) return invalidInput();
   if (gap !== input.gap || gap !== input.b.sum - input.a.sum) return invalidInput();
   if (gross > absolute(gap)) warnings.push({ code: "offsetting_entries" });
   if (gross === 0n && hasDifferences) warnings.push({ code: "zero_gross_differences" });
@@ -194,15 +156,17 @@ export function buildLedger(input: PreparedTables): LedgerResult {
   return {
     status: "READY",
     scale: input.scale,
-    a: { sum: input.a.sum, assignment: assignmentA },
-    b: { sum: input.b.sum, assignment: assignmentB },
+    a: { sum: input.a.sum, assignment: assignment.a },
+    b: { sum: input.b.sum, assignment: assignment.b },
     entries,
     warnings,
     gap,
     gross,
     located,
-    // Changed and one-sided rows locate differences without explaining them.
-    explained: 0n,
+    explained,
+    repeatedCount,
+    collisionCount,
+    itemGross: aggregate || unresolvedCount ? null : gross,
     unresolvedCount,
   };
 }

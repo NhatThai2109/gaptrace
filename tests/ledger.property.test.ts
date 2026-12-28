@@ -84,6 +84,7 @@ test("coverage, reverse membership and exact conservation hold for every generat
       let gross = 0n;
       let located = 0n;
       let unresolved = 0;
+      let explained = 0n;
       for (const [index, entry] of ledger.entries.entries()) {
         let delta = 0n;
         let key: readonly string[] | undefined;
@@ -104,6 +105,7 @@ test("coverage, reverse membership and exact conservation hold for every generat
         assert.equal(entry.delta, delta);
         net += delta;
         gross += abs(delta);
+        if (entry.cause === "duplicate") explained += abs(delta);
         if (entry.cause === "unexplained") unresolved++;
         else located += abs(delta);
       }
@@ -118,7 +120,7 @@ test("coverage, reverse membership and exact conservation hold for every generat
       assert.ok(gross >= abs(net));
       assert.equal(ledger.located, located);
       assert.equal(ledger.unresolvedCount, unresolved);
-      assert.equal(ledger.explained, 0n);
+      assert.equal(ledger.explained, explained);
     }),
     { seed: 61005, numRuns: 500 },
   );

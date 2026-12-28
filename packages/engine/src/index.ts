@@ -45,3 +45,10 @@ export {
   type LedgerSide,
   type LedgerWarning,
 } from "./ledger.js";
+export {
+  normalizeKey,
+  previewKeys,
+  type KeyPreview,
+  type LedgerOptions,
+  type Normalization,
+} from "./identity.js";

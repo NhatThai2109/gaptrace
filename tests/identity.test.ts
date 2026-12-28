@@ -208,3 +208,22 @@ test("invalid options cannot silently enable a transformation or change grain", 
     });
   }
 });
+
+test("preview counts side-local collisions once without consuming raw tuples", async () => {
+  const { previewKeys } = await import("@gaptrace/engine");
+  expect(previewKeys(["0017", "017"], ["17", "17"], strip.normalize)).toEqual({
+    repeatedCount: 1,
+    collisionCount: 1,
+    changedCount: 2,
+    examples: [
+      { side: "a", raw: "0017", effective: "17", collision: true },
+      { side: "a", raw: "017", effective: "17", collision: true },
+      { side: "b", raw: "17", effective: "17", collision: true },
+    ],
+  });
+  expect(previewKeys(["01"], ["1"], strip.normalize)).toMatchObject({
+    collisionCount: 0,
+    repeatedCount: 0,
+  });
+  expect(previewKeys(["01", "1"], ["1"], {})).toMatchObject({ collisionCount: 0, changedCount: 0 });
+});
