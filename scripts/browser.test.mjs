@@ -658,12 +658,12 @@ test("B09 shifts retain zero-gross alerts and changing the date mapping clears c
 });
 
 // Use real Tab navigation. Locator.press() alone can hide an unreachable opener.
-async function tabTo(page, target, limit = 24) {
+async function tabTo(page, target, limit = 24, margin = 0) {
   for (let i = 0; i <= limit; i++) {
     if (await target.evaluate((el) => el === document.activeElement)) {
       const box = await target.boundingBox();
       assert.ok(
-        box && box.y >= 0 && box.y + box.height <= page.viewportSize().height,
+        box && box.y >= margin && box.y + box.height + margin <= page.viewportSize().height,
         "focused control in view",
       );
       return;
@@ -707,7 +707,8 @@ for (const width of [1280, 375]) {
     const refs = [];
     for (const key of ["E01, entry 1", "E02", "R03", "E01, entry 4"]) {
       const opener = button(page, `Inspect ${key}`);
-      await tabTo(page, opener);
+      // Include the 3px outline and its 4px offset in the visibility check.
+      await tabTo(page, opener, 24, 7);
       await page.keyboard.press("Enter");
       const dialog = page.getByRole("dialog");
       await dialog.waitFor();

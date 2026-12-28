@@ -666,6 +666,7 @@ tbody tr + tr {
   border-top: 1px solid var(--line);
 }
 .key {
+  scroll-margin-block: 12px;
   max-width: 100%;
   white-space: pre-wrap;
   word-break: break-word;
