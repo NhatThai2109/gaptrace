@@ -153,7 +153,7 @@ test("B11 explicit output is exclusive and TSV amounts stay exact beyond safe in
     b = file("b.tsv");
   const original = "order_id\tamount\nĐà Nẵng\t9007199254740992,01";
   writeFileSync(a, original);
-  writeFileSync(b, original.slice(0, -1) + "2");
+  writeFileSync(b, `${original.slice(0, -1)}2`);
   const args = [
     "run",
     a,

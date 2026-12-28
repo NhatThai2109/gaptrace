@@ -8,6 +8,7 @@
   },
   "dependencies": {
     "@fontsource-variable/plus-jakarta-sans": "5.3.1",
+    "@gaptrace/reports": "0.0.0",
     "@gaptrace/engine": "0.0.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"

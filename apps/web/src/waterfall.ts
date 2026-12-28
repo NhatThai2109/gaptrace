@@ -60,13 +60,7 @@ export function indexFindings(entries: readonly LedgerEntry[]) {
   return { groups, indices };
 }
 
-export function coverage(part: bigint, gross: bigint) {
-  if (gross === 0n) return "N/A";
-  const tenths = (part * 1000n + gross / 2n) / gross;
-  if (part > 0n && tenths === 0n) return "<0.1%";
-  if (part < gross && tenths === 1000n) return ">99.9%";
-  return `${tenths / 10n}${tenths % 10n ? `.${tenths % 10n}` : ""}%`;
-}
+export { coverage } from "@gaptrace/reports";
 
 export function amount(value: bigint | null, scale: number, signed = false) {
   if (value === null) return "—";

@@ -2,10 +2,12 @@
   "name": "@gaptrace/cli",
   "private": true,
   "type": "module",
+  "bin": { "gaptrace": "bin/gaptrace.mjs" },
   "scripts": {
     "build": "vite build --ssr src/index.ts"
   },
   "dependencies": {
+    "@gaptrace/reports": "0.0.0",
     "@gaptrace/engine": "0.0.0"
   }
 }
