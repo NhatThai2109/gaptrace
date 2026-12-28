@@ -56,7 +56,9 @@ The [Plan PR](https://github.com/NhatThai2109/gaptrace/pull/29) is open and has 
 
 **B10.** [PR #41](https://github.com/NhatThai2109/gaptrace/pull/41) adds the [worksheet and text alternative](B10.md). All six synthetic references are reachable by keyboard. The clean run passed 200 tests, including 29 Chrome cases. Publication remains at B05.
 
-**Gate pending.** Next is [B11](https://github.com/NhatThai2109/gaptrace/issues/13) on owner GO. Exports, CLI reconciliation, independent certificate verification and remaining delivery decisions are still outstanding.
+**B11.** [PR #42](https://github.com/NhatThai2109/gaptrace/pull/42) adds [local reports and CLI parity](B11.md). The final clean run passed 220 tests. A mixed CSV and TSV comparison produced identical Markdown, CSV and JSON files in both hosts. Pages still serves B05.
+
+**Gate pending.** Next is [B12](https://github.com/NhatThai2109/gaptrace/issues/14) on owner GO. Tier 1 live verification needs an approved Pages update. Independent certificate verification and remaining delivery decisions are still outstanding.
 
 ## Remaining stages
 

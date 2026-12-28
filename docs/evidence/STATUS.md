@@ -1,12 +1,12 @@
 # Project status
 
-**Build · Stage 3 of 8 · B10 ready for review. B05 remains live. The owner controls PR merges.**
+**Build · Stage 3 of 8 · B11 ready for review. B05 remains live. The owner controls PR merges.**
 
 | Milestone | Local date or status |
 |---|---|
 | Workshop and project start | 27 December 2026 |
 | Calculated submission date | 27 January 2027, one calendar month after the workshop |
-| Time remaining | 30 calendar days as of 28 December 2026 in Asia/Ho_Chi_Minh. Form closing time unknown. |
+| Time remaining | 29 calendar days as of 29 December 2026 in Asia/Ho_Chi_Minh. Form closing time unknown. |
 | Delivery targets | First live comparison on Dec 27, Jan 10 Tier 1, Jan 17 Tier 2, Jan 21 approved release, Jan 22 automation |
 | Feature freeze | Jan 23–26 for review, evidence and submission. Target submission on Jan 26. |
 | Remaining Codex allowance | Unknown. No usage estimates. |
@@ -25,17 +25,18 @@
 - [B08](https://github.com/NhatThai2109/gaptrace/issues/10) adds [exact factors and visible rounding tolerance](B08.md). The six synthetic adjustments have net 0.00, gross 100.08, located 100.08 and explained 100.05 at a tolerance of 0.01 with trimming. A fresh retry passed 169 tests after a CSS lint stop. The website remains on B05.
 - [B09](https://github.com/NhatThai2109/gaptrace/issues/11) adds [time and category evidence](B09.md). Two confirmed November windows explain 130.00. Conflicting Retail and window signals leave 22 located with zero explained. The clean check passed 187 tests. The public worksheet remains on B05.
 - [B10](https://github.com/NhatThai2109/gaptrace/issues/12) links the [waterfall and text table](B10.md) to all six TradePulse references by keyboard. The sample locates 250 and explains 125 at net zero. The reason E02 is absent remains unknown. The clean check passed 200 tests. Pages still serves B05.
-- The owner controls the merges. Review the [research PR](https://github.com/NhatThai2109/gaptrace/pull/28), [planning PR](https://github.com/NhatThai2109/gaptrace/pull/29), [workspace PR](https://github.com/NhatThai2109/gaptrace/pull/30), [amount PR](https://github.com/NhatThai2109/gaptrace/pull/31), [plan amendment](https://github.com/NhatThai2109/gaptrace/pull/33), [input PR](https://github.com/NhatThai2109/gaptrace/pull/34), [ledger PR](https://github.com/NhatThai2109/gaptrace/pull/35), [browser PR](https://github.com/NhatThai2109/gaptrace/pull/36), [identity PR](https://github.com/NhatThai2109/gaptrace/pull/37), [sign PR](https://github.com/NhatThai2109/gaptrace/pull/38), [factor PR](https://github.com/NhatThai2109/gaptrace/pull/39), [context PR](https://github.com/NhatThai2109/gaptrace/pull/40) and [worksheet PR](https://github.com/NhatThai2109/gaptrace/pull/41) in that order. All target main. The branches share history, so preserve commits if possible.
+- [B11](https://github.com/NhatThai2109/gaptrace/issues/13) adds [local exports and CLI reconciliation](B11.md). The downloaded JSON matches the CLI across the three approved cases and additional controls. The corrected build passed 220 tests in a fresh checkout. Markdown and CSV expose mapped keys. No certificate, policy outcome or new publication is part of this task.
+- The owner controls the merges. Review the [research PR](https://github.com/NhatThai2109/gaptrace/pull/28), [planning PR](https://github.com/NhatThai2109/gaptrace/pull/29), [workspace PR](https://github.com/NhatThai2109/gaptrace/pull/30), [amount PR](https://github.com/NhatThai2109/gaptrace/pull/31), [plan amendment](https://github.com/NhatThai2109/gaptrace/pull/33), [input PR](https://github.com/NhatThai2109/gaptrace/pull/34), [ledger PR](https://github.com/NhatThai2109/gaptrace/pull/35), [browser PR](https://github.com/NhatThai2109/gaptrace/pull/36), [identity PR](https://github.com/NhatThai2109/gaptrace/pull/37), [sign PR](https://github.com/NhatThai2109/gaptrace/pull/38), [factor PR](https://github.com/NhatThai2109/gaptrace/pull/39), [context PR](https://github.com/NhatThai2109/gaptrace/pull/40), [worksheet PR](https://github.com/NhatThai2109/gaptrace/pull/41) and [exports and CLI PR](https://github.com/NhatThai2109/gaptrace/pull/42) in that order. All target main. The branches share history, so preserve commits if possible.
 - The [12-file disconnected verifier handoff](PLAN_CHECKS.md#clean-room-handoff) is for B14 only. Resolve the command name collision before distribution. Follow the [decision log](DECISIONS.md) when the original brief differs.
 
 ## Next task
 
-On owner GO, continue with [B11 · Safe evidence exports and CLI parity](https://github.com/NhatThai2109/gaptrace/issues/13). Check ancestry and include the B10 tip if still pending. Follow the [Tier 1 output requirements](../02-plan.md#tier-1--all-required), [local processing rules](../adr/003-local-processing.md) and [TradePulse example](../promotion-claims.md). Reuse [record-evidence](../../.agents/skills/record-evidence/SKILL.md).
+On owner GO, continue with [B12 · Verify Tier 1 on the live site](https://github.com/NhatThai2109/gaptrace/issues/14). Check ancestry and include the B11 tip if still pending. Follow the [Tier 1 criteria](../02-plan.md#tier-1--all-required), [TradePulse walkthrough](../promotion-claims.md#delivery-checks) and [B11 replay](B11.md). Reuse [record-evidence](../../.agents/skills/record-evidence/SKILL.md).
 
-The Build gate still needs the remaining Tier 1 features, independent certificate verification, negative controls and documented Tier 2 cuts. Website approval covers the B05 static build. No automatic website updates or releases are configured in the repository workflow.
+The approved deployment covers B05 only. Check for explicit owner approval before updating the static build on GitHub Pages. Keep local and live evidence separate and report any unmet checks. The Build gate still needs Tier 1 live verification, independent certificate verification, negative controls and documented Tier 2 cuts.
 
 ## Next session
 
-Recommended settings in Orca are GPT-6.3-Astra xHigh for the output design, implementation and review and GPT-6.1-Sol High for QA.
+Recommended settings in Orca are GPT-6.3-Astra xHigh for integration and review and GPT-6.1-Sol High for QA.
 
-> GO B11. Continue Stage 3 Build with GitHub issue #13 only. Use GPT-6.3-Astra xHigh for browser and CLI parity and safe reports, and GPT-6.1-Sol High for QA. Read AGENTS.md, docs/evidence/STATUS.md and the relevant Tier 1 and local processing rules. Support the documented key and measure flags. Compare normalized browser and CLI JSON on all approved cases. Test deterministic Markdown, escaped text, formula-safe evidence CSV and malformed inputs that must never pass or produce a certificate. Verify, document and open a scoped PR. Stop before B12, merge or deployment. Speak Vietnamese and write repository files in English.
+> GO B12. Continue Stage 3 Build with GitHub issue #14 only. Read AGENTS.md, docs/evidence/STATUS.md and the Tier 1 criteria. Use a clean build and check uploads, paste, the TradePulse sample, both exports, browser and CLI parity, keyboard navigation, mobile, axe and network silence. Check publication approval before deploying. Record the signed-out URL, screenshots, tested revision and any missing checks. Leave the PR for owner review. Stop before B13 or a release. Speak Vietnamese and write repository files in English.

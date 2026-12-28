@@ -15,7 +15,7 @@ In the [synthetic TradePulse case](docs/promotion-claims.md), the two difference
 
 ## Try the worksheet
 
-The [public worksheet](https://nhatthai2109.github.io/gaptrace/) still runs [B05](docs/evidence/B05.md), where E01 stays unresolved. To try [**B10**](docs/evidence/B10.md) on this branch, follow the [installation instructions](#check-the-workspace), then run `npm run preview`. Choose **Try a sample**. Follow the waterfall from 230 to 355 and back to 230. Select **Duplicate copy** or **Only in A** to filter the entries. Open a key with Enter and press Escape to return. **Show all entries** restores the full list, including the matched credit. The data is synthetic. One display unit represents 1,000 VND.
+The [public worksheet](https://nhatthai2109.github.io/gaptrace/) still runs [B05](docs/evidence/B05.md), where E01 stays unresolved. To try [**B11**](docs/evidence/B11.md) on this branch, follow the [installation instructions](#check-the-workspace), then run `npm run preview`. Choose **Try a sample**. Follow the waterfall from 230 to 355 and back to 230. Select **Duplicate copy** or **Only in A** to filter the entries. Open a key with Enter and press Escape to return. **Show all entries** restores the full list, including the matched credit. The data is synthetic. One display unit represents 1,000 VND.
 
 ![The TradePulse waterfall adds a duplicate of 125 and subtracts a missing 125, leaving 230 on each side](docs/evidence/images/b10-waterfall.png)
 
@@ -31,7 +31,54 @@ Select **Start over** to compare two UTF-8 CSV or TSV files or pasted tables. Ch
 - **Totals by key** groups legitimate repeated lines. Equal totals with different underlying amounts still need review.
 - **Key matching** preserves raw text by default. Preview trimming, Unicode NFC, ASCII case folding and removal of leading zeros. If two IDs from one file collapse into one key, every affected row stays unresolved. Choose **Use raw keys** and compare again to undo the change.
 
-The worksheet runs locally in a worker after startup. Source cells are visible in evidence. Cancel or start over to clear the comparison. See the [B07 comparison](docs/evidence/MODEL_COMPARISON.md), [B06 checks](docs/evidence/B06.md) and [local processing boundary](docs/adr/003-local-processing.md). The browser accepts one key, one amount and optional event time and category per file. The CLI still exposes only `--version`. Exports, repairs and independent verification remain pending.
+The worksheet runs locally in a worker after startup. Source cells are visible in evidence. Cancel or start over to clear the comparison. See the [B07 comparison](docs/evidence/MODEL_COMPARISON.md), [B06 checks](docs/evidence/B06.md) and [local processing boundary](docs/adr/003-local-processing.md). The browser accepts one key, one amount and optional event time and category per file. The CLI accepts the same comparison settings. Repairs and independent verification remain pending.
+
+## Export the comparison
+
+Select **Export results** after a successful comparison. The worker exports every entry and match, even when you filter the list or move to another page. Close the dialog to discard a pending download. Files already downloaded stay on your device.
+
+| Download | What the reviewer gets |
+|---|---|
+| [Markdown report](docs/evidence/b11/offset.md) | Exact totals, coverage, settings, warnings and one line per entry with source keys and row numbers |
+| Evidence CSV | One line per assigned source record with the original key, amount, signed contribution and any supporting copy reference |
+| [Ledger JSON](docs/evidence/b11/offset.json) | Versioned machine-readable settings, totals, entries and warnings without source keys, cell contents, paths or header names |
+
+Treat reports as sensitive. Markdown and CSV include the mapped keys. JSON still exposes amounts and row references. For the evidence CSV, import as UTF-8 with a comma delimiter and text columns to preserve long numbers. Keys carry a protective apostrophe. See the [encoding rules and limits](docs/adr/003-local-processing.md#b11--reports-and-local-files) and [cross-host checks](docs/evidence/B11.md).
+
+## Run the CLI
+
+After [building](#check-the-workspace), use the local executable from the repository root. No global installation is required. `node apps/cli/dist/index.js` is equivalent to `./node_modules/.bin/gaptrace`.
+
+```sh
+./node_modules/.bin/gaptrace run fixtures/understand/offset/a.csv fixtures/understand/offset/b.csv --key event_id --measure amount
+./node_modules/.bin/gaptrace --help
+```
+
+The default JSON uses integer strings. With `scale: 2`, `"25000"` represents 250.00. Net is B minus A. The sample returns a ready report with net zero and two differences. **Exit 0 means the report was produced.** Review the entries before accepting any batch. This command applies no policy and issues no certificate. Invalid inputs or arguments return exit 3 with an INCONCLUSIVE diagnostic on stderr and no report on stdout.
+
+Use `--format markdown` or `--format csv` with `--out` and a **new** destination. An existing file is never overwritten. This example creates a fresh directory on macOS or Linux.
+
+```sh
+out=$(mktemp -d)
+for format in markdown csv json; do
+  ./node_modules/.bin/gaptrace run fixtures/understand/offset/a.csv fixtures/understand/offset/b.csv \
+    --key event_id --measure amount --format "$format" --out "$out/offset.$format"
+done
+printf 'Reports saved in %s\n' "$out"
+```
+
+| Option | Meaning |
+|---|---|
+| `--key`, `--measure` | Required exact header names for both sides. Override B with `--key-b` or `--measure-b`. |
+| `--delimiter-a`, `--delimiter-b` | `comma` or `tab`. A `.tsv` suffix selects tabs by default. All other suffixes default to commas. |
+| `--decimal-a`, `--decimal-b` | `auto`, `dot` or `comma` per amount column. Ambiguity requires an explicit choice. |
+| `--grain` | `posting` by default or `aggregate` for totals by key. |
+| `--trim`, `--nfc`, `--ascii-case`, `--leading-zeros` | Independent opt-ins in this fixed order. Confirm the grouping before interpreting differences. |
+| `--date`, `--category` | Optional event time and category headers. Override B with `--date-b` or `--category-b`. |
+| `--window-a`, `--window-b` | Both required together with `--date` in posting mode. Use `START/END` with explicit offsets and an exclusive end. See the [November example](docs/evidence/B11.md#replay-the-comparisons). |
+| `--tolerance` | Nonnegative absolute decimal in display units, posting mode only. Defaults to zero. |
+| `--format`, `--out` | `json` by default to stdout or a new file. `markdown` and `csv` require an explicit destination. |
+
 
 ## Reproduce the ledger
 
@@ -75,7 +122,7 @@ npm run check
 node apps/cli/dist/index.js --version
 ```
 
-The last command prints `gaptrace 0.0.0`. The development CLI accepts only `--version`. To try the production build on your computer, run `npm run preview` and open the loopback URL printed in the terminal. The worksheet is in `apps/web/dist/`. Use `npm run build` first if you skipped the full check.
+The last command prints `gaptrace 0.0.0`. Run `./node_modules/.bin/gaptrace --help` for the comparison flags. To try the production build on your computer, run `npm run preview` and open the loopback URL printed in the terminal. The worksheet is in `apps/web/dist/`. Use `npm run build` first if you skipped the full check.
 
 | Command | Scope |
 |---|---|
@@ -83,6 +130,8 @@ The last command prints `gaptrace 0.0.0`. The development CLI accepts only `--ve
 | `npm run typecheck` | Strict engine, CLI, worker, browser and test profiles |
 | `npm run test:boundary` | Negative import and ambient-global examples |
 | `npm test -- tests/amount.test.ts` | Run the exact amount examples |
+| `npm test -- tests/reports.test.ts` | Check CSV and Markdown encoding and evidence labels |
+| `node --test --test-name-pattern=B11 scripts/smoke.test.mjs scripts/browser.test.mjs` | Compare built hosts, exports and error handling |
 | `npm test -- tests/waterfall.test.ts` | Check grouping, balances, coverage and chart positions |
 | `npm test` | All Vitest cases |
 | `npm run build` | Bundle the two hosts using the same engine source |
@@ -94,6 +143,7 @@ The last command prints `gaptrace 0.0.0`. The development CLI accepts only `--ve
 ## Architecture
 
 - [Engine](packages/engine/src/) exposes pure TypeScript with ECMAScript library types only. It has no runtime package dependencies. Internal modules must use explicit relative imports, such as `./amount.js` for `amount.ts`.
+- [Reports](packages/reports/src/) projects the ledger into three formats for both hosts. The [shared adapter](apps/shared/) handles input and confirmed mappings.
 - [CLI](apps/cli/src/) owns Node-specific code. [Worker](apps/web/src/) owns the browser worker boundary. Both use the private `@gaptrace/engine` workspace.
 - [CI](.github/workflows/ci.yml) runs on pull requests and pushes to main once merged. It uses read-only repository contents, a standard runner and a locked installation. The read-only check has no deployment step or application secrets. The owner approved a separate static [B05 publication](https://github.com/NhatThai2109/gaptrace/tree/gh-pages).
 
