@@ -995,7 +995,7 @@ test("B11 sample downloads use the full ledger despite filtering, offline at 375
   await see(page, "Show all entries");
   assert.equal(await open.count(), 1);
   await open.press("Enter");
-  await see(page, "Evidence CSV");
+  await button(page, "Evidence CSV").waitFor();
   await fitsPage(page);
   await accessible(page);
   const json = await downloadReport(page, "Ledger JSON", "gaptrace-ledger.json");
@@ -1106,3 +1106,55 @@ for (const [folder, key, flags, expected] of [
       assert.ok(report.warnings.some((w) => w.code === "context_conflict"));
   });
 }
+
+test("B11 closing a pending export discards its reply and invalid inputs offer no download", async (t) => {
+  const page = await worksheet(t, 375, delayReplies);
+  const downloads = [];
+  page.on("download", (file) => downloads.push(file.suggestedFilename()));
+  await button(page, "Try a sample").click();
+  await button(page, "Export results").click();
+  await page.evaluate(() => {
+    window.hold = "report";
+  });
+  await button(page, "Evidence CSV").press("Enter");
+  await page.waitForFunction(() => window.delayed.length === 1);
+  await see(page, "Preparing your file…");
+  await page.keyboard.press("Escape");
+  await button(page, "Export results").click();
+  await page.evaluate(() => {
+    window.hold = "";
+    window.delayed.shift()();
+  });
+  assert.doesNotMatch(await page.getByRole("dialog").innerText(), /requested|Preparing/);
+  await page.keyboard.press("Escape");
+  await button(page, "Start over").click();
+  await select(page, fixture("a.csv", "id,amount\nx,PRIVATE"), fixture("b.csv", "id,amount\nx,1"));
+  // No suggestion is expected for an entirely invalid amount column.
+  await page.getByLabel("Key column A").selectOption("1");
+  await page.getByLabel("Amount column A").selectOption("2");
+  await button(page, "Compare files").click();
+  await page.getByRole("alert").waitFor();
+  assert.equal(await button(page, "Export results").count(), 0);
+  assert.deepEqual(downloads, []);
+});
+
+test("B11 an unavailable download leaves the comparison intact for a retry", async (t) => {
+  const page = await worksheet(t, 1280);
+  await button(page, "Try a sample").click();
+  await button(page, "Export results").click();
+  await page.evaluate(() => {
+    const original = URL.createObjectURL;
+    URL.createObjectURL = () => {
+      URL.createObjectURL = original;
+      throw Error("PRIVATE");
+    };
+  });
+  await button(page, "Evidence CSV").press("Enter");
+  await page.getByRole("alert").waitFor();
+  assert.doesNotMatch(await page.getByRole("dialog").innerText(), /PRIVATE/);
+  const text = await downloadReport(page, "Evidence CSV", "gaptrace-evidence.csv");
+  assert.equal(text.trimEnd().split("\r\n").length, 7);
+  await page.keyboard.press("Escape");
+  await button(page, "Inspect E02").click();
+  await see(page, "A2");
+});

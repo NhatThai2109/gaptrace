@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import sampleA from "../../../fixtures/understand/offset/a.csv?raw";
 import sampleB from "../../../fixtures/understand/offset/b.csv?raw";
+import { Exports, saveReport, type ExportState } from "./Exports.js";
 import { Guide } from "./common.js";
 import { Inputs, nameOf, type Selection } from "./Inputs.js";
 import mark from "./mark.svg";
@@ -36,7 +37,7 @@ const titles = {
   comparing: "Comparing rows",
 };
 type Stage = keyof typeof titles;
-const sampleFields: Fields = { key: 1, measure: 2, date: 0, category: 0, format: "dot" };
+const sampleFields: Fields = { key: 1, measure: 2, date: 0, category: 0, format: "auto" };
 const defaults: Choices = { grain: "posting", normalize: {}, tolerance: "0" };
 const empty: Selection = { a: null, b: null };
 
@@ -54,6 +55,8 @@ function Worksheet() {
   const [entries, setEntries] = useState<Page<Item>>();
   const [filter, setFilter] = useState<Filter>("all");
   const [cancelled, setCancelled] = useState(false);
+  const [exports, setExports] = useState<ExportState>();
+  const exportRequest = useRef(0);
   const entryRequest = useRef(0);
   const [loadingEntries, setLoadingEntries] = useState(false);
   const rowRequest = useRef(0);
@@ -76,6 +79,8 @@ function Worksheet() {
     requested.current = null;
     setDetail(undefined);
     setSummary(undefined);
+    exportRequest.current++;
+    setExports(undefined);
     setEntries(undefined);
     setFilter("all");
     setLoadingEntries(false);
@@ -165,6 +170,12 @@ function Worksheet() {
           setSummary(data.summary);
           setStage("result");
           break;
+        case "report":
+          if (data.request === exportRequest.current) {
+            exportRequest.current++;
+            setExports(saveReport(data.file, data.format));
+          }
+          break;
         case "entries":
           if (data.request === entryRequest.current) {
             setEntries(data.entries);
@@ -247,10 +258,23 @@ function Worksheet() {
             {!busy && <p>{intro}</p>}
           </div>
           {!busy && (stage !== "files" || sources.a || sources.b || error) && (
-            <button type="button" className="plain" onClick={() => reset()}>
-              <Icon name="RotateCcw" />
-              Start over
-            </button>
+            <div className="result-actions">
+              <button type="button" className="plain" onClick={() => reset()}>
+                <Icon name="RotateCcw" />
+                Start over
+              </button>
+              {stage === "result" && summary && (
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
+                  className="primary"
+                  onClick={() => setExports({})}
+                >
+                  <Icon name="Download" />
+                  Export results
+                </button>
+              )}
+            </div>
           )}
         </div>
         {error && (
@@ -365,6 +389,20 @@ function Worksheet() {
           />
         )}
       </main>
+      {exports && summary && profiles && (
+        <Exports
+          state={exports}
+          rows={profiles.a.count + profiles.b.count}
+          close={() => {
+            exportRequest.current++;
+            setExports(undefined);
+          }}
+          request={(format) => {
+            setExports({ pending: format });
+            send({ type: "report", format, request: ++exportRequest.current });
+          }}
+        />
+      )}
       {guide && <Guide close={() => setGuide(false)} />}
     </>
   );

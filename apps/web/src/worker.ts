@@ -1,3 +1,5 @@
+import { renderReport } from "@gaptrace/reports";
+import { prepare } from "../../shared/compare.js";
 import { indexFindings, type Filter } from "./waterfall.js";
 import {
   buildLedger,
@@ -5,9 +7,7 @@ import {
   normalizeKey,
   ENGINE_VERSION,
   MAX_SOURCE_BYTES,
-  prepareTables,
   suggestColumns,
-  type AmountFormat,
   type Ledger,
   type LedgerEntry,
   type PreparedTables,
@@ -64,18 +64,6 @@ function profile(table: Table): Profile {
   };
 }
 
-function mapping(fields: Fields) {
-  return {
-    keys: [fields.key],
-    measure: fields.measure,
-    ...(fields.date && { date: fields.date }),
-    ...(fields.category && { category: fields.category }),
-  };
-}
-function format(decimal: "dot" | "comma"): AmountFormat {
-  return { decimal, group: decimal === "dot" ? "comma" : "dot" };
-}
-
 function preview(files: Pair<Table>, cmd: Extract<Command, { type: "preview" }>) {
   const column = (table: Table, key: number) => table.rows.map((row) => row.cells[key - 1] ?? "");
   const a = column(files.a, cmd.a);
@@ -101,15 +89,7 @@ function preview(files: Pair<Table>, cmd: Extract<Command, { type: "preview" }>)
 }
 
 function compare(files: Pair<Table>, { a, b }: Pair<Fields>, choices: Choices) {
-  const input = prepareTables(
-    files.a,
-    files.b,
-    { a: mapping(a), b: mapping(b) },
-    {
-      ...(a.format !== "auto" && { a: format(a.format) }),
-      ...(b.format !== "auto" && { b: format(b.format) }),
-    },
-  );
+  const input = prepare(files, { a, b });
   if (input.status === "INCONCLUSIVE") {
     const issue = input.issues[0];
     return send({
@@ -252,6 +232,20 @@ async function handle(command: Command) {
       result = undefined;
       if (tables) return compare(tables, command.fields, command.choices);
       break;
+    case "report": {
+      const { request, format } = command;
+      const mime = { json: "application/json", csv: "text/csv", markdown: "text/markdown" };
+      let file: Blob | null = null;
+      try {
+        if (result)
+          file = new Blob([renderReport(result, format)], {
+            type: `${mime[format]};charset=utf-8`,
+          });
+      } catch {
+        // A failed download must never replace the ledger or fall back to raw cells.
+      }
+      return send({ type: "report", request, format, file });
+    }
     case "entries":
       if (result)
         return send({

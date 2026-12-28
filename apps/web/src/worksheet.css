@@ -242,3 +242,91 @@
   outline: 2px solid var(--blue);
   outline-offset: 3px;
 }
+
+.result-actions {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex: none;
+}
+.downloads {
+  margin: 20px 0;
+  border-block: 1px solid var(--line);
+}
+.downloads button {
+  width: 100%;
+  text-align: left;
+  display: grid;
+  grid-template-columns: 47px 1fr 20px;
+  padding: 17px 6px;
+  gap: 14px;
+  font-size: 1rem;
+}
+.downloads button + button {
+  border-top: 1px solid var(--line);
+}
+.downloads button:hover {
+  background: var(--quiet);
+}
+.downloads small {
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 450;
+  margin-top: 3px;
+}
+.downloads svg {
+  color: var(--blue);
+}
+.extension {
+  color: #1a4ec1;
+  background: #eaf1ff;
+  font-size: 0.79rem;
+  font-weight: 760;
+  text-align: center;
+  padding-block: 7px;
+  border-radius: 6px;
+}
+.extension.csv {
+  color: #076556;
+  background: #def6f0;
+}
+.extension.json {
+  color: #574197;
+  background: #f0ebfc;
+}
+.export-privacy {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  color: var(--muted);
+}
+.export-privacy p {
+  margin: 0;
+}
+.export-privacy svg {
+  align-self: flex-start;
+  margin-top: 2px;
+}
+.export-panel [role="status"]:not(:empty) {
+  margin-top: 16px;
+  font-weight: 630;
+  color: #145f56;
+}
+.export-panel [role="alert"] {
+  color: #93261a;
+}
+@media (max-width: 720px) {
+  .result-actions {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .result-actions .primary {
+    margin: 12px 0 0;
+    padding-inline: 13px;
+  }
+  .downloads button {
+    padding-inline: 0;
+    gap: 9px;
+  }
+}

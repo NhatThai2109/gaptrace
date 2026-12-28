@@ -1,3 +1,6 @@
+import type { Format } from "@gaptrace/reports";
+export type { Fields } from "../../shared/compare.js";
+import type { Fields } from "../../shared/compare.js";
 import type { Filter, Group } from "./waterfall.js";
 import type {
   Delimiter,
@@ -14,13 +17,6 @@ export type Pair<T> = Record<Side, T>;
 export interface Source {
   data: File | string;
   delimiter: Delimiter;
-}
-export interface Fields {
-  key: number;
-  measure: number;
-  date: number;
-  category: number;
-  format: "auto" | "dot" | "comma";
 }
 export interface Profile {
   headers: readonly string[];
@@ -67,12 +63,14 @@ export interface Page<T> {
 }
 export type Evidence = TableRow & { side: Side };
 export type Command =
+  | { type: "report"; request: number; format: Format }
   | { type: "read"; sources: Pair<Source> }
   | { type: "preview"; a: number; b: number; rules: Choices["normalize"]; token: string }
   | { type: "compare"; fields: Pair<Fields>; choices: Choices }
   | { type: "entries"; start: number; filter: Filter; request: number }
   | { type: "rows"; id: number; start: number; request: number };
 export type Reply =
+  | { type: "report"; request: number; format: Format; file: Blob | null }
   | { type: "ready"; version: string }
   | { type: "preview"; preview: Preview }
   | { type: "profiles"; profiles: Pair<Profile> }

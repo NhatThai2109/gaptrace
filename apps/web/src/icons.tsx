@@ -5,6 +5,7 @@ const paths = {
   CircleAlert: `${circle}M12 7v6m0 4v.1`,
   CheckCircle2: `${circle}M7 12l3 3 7-7`,
   X: "M6 6l12 12M6 18 18 6",
+  Download: "M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
   ArrowRight: "M3 12h18m-7-7 7 7-7 7",
   ArrowLeft: "M21 12H3m7-7-7 7 7 7",
   ChevronRight: "M9 5l7 7-7 7",

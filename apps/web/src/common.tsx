@@ -67,10 +67,15 @@ export function Guide({ close }: { close: () => void }) {
           offset visible. Select a finding to narrow the key list, then a key to see the original
           rows.
         </p>
+        <h3>4. Export the full comparison</h3>
+        <p>
+          Select Export results to save the complete ledger, including matches. Markdown and CSV
+          include original keys. JSON omits keys and uses integer amounts with a shared scale.
+        </p>
         <h3>Your files stay here</h3>
         <p>
           This page runs in your browser. There are no uploads or saved comparisons. Start over or
-          close the tab to clear the worksheet.
+          close the tab to clear the worksheet. Files you downloaded remain on your device.
         </p>
       </div>
     </Dialog>
