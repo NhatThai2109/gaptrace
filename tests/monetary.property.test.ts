@@ -1,5 +1,5 @@
 import { strict as assert } from "node:assert";
-import { buildLedger, prepareTables, type Table } from "@gaptrace/engine";
+import { buildLedger, prepareTables, type LedgerWarning, type Table } from "@gaptrace/engine";
 import { test } from "vitest";
 import { monetaryCases } from "../fixtures/monetary/cases.js";
 
@@ -58,7 +58,7 @@ test("seed 61010 checks 120 planned ledgers, permutations and inverse factors", 
             varied: true,
           });
         }
-        const notes = ledger.warnings
+        const notes: LedgerWarning["code"][] = ledger.warnings
           .filter((w) => "entry" in w && w.entry === i + 1)
           .map((w) => w.code);
         assert.equal(

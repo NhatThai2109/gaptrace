@@ -11,6 +11,7 @@ export type Cause =
   | "key_format"
   | "sign"
   | "factor"
+  | "rounding"
   | "changed"
   | "only_a"
   | "only_b"
@@ -22,6 +23,7 @@ export type Note =
   | "key_format"
   | "within_key_offset"
   | "factor_hint"
+  | "within_tolerance"
   | "ambiguous_copy";
 
 export interface FactorEvidence {

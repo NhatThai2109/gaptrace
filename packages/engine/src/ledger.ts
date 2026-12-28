@@ -8,6 +8,7 @@ import {
 } from "./mapping.js";
 import { trimPadding } from "./table.js";
 
+import { applyTolerance, parseTolerance } from "./rounding.js";
 import { applyFactors } from "./factor.js";
 import { groupKeys, validOptions, type LedgerOptions } from "./identity.js";
 import { assignGroup, type Entry, type Cause, type Finding, type Note } from "./postings.js";
@@ -35,6 +36,8 @@ export interface Ledger {
   readonly gross: bigint;
   readonly located: bigint;
   readonly explained: bigint;
+  /** Effective inclusive tolerance, in the same scaled units as delta. */
+  readonly toleranceUnits: bigint;
   readonly unresolvedCount: number;
   readonly repeatedCount: number;
   readonly collisionCount: number;
@@ -46,7 +49,7 @@ export type LedgerResult =
   | Ledger
   | {
       status: "INCONCLUSIVE";
-      issues: readonly (MappingIssue | { code: "invalid_prepared_input" })[];
+      issues: readonly (MappingIssue | { code: "invalid_prepared_input" | "invalid_tolerance" })[];
     };
 
 function invalidInput(): LedgerResult {
@@ -99,6 +102,9 @@ export function buildLedger(input: PreparedTables, options: LedgerOptions = {}):
   if (input?.status !== "READY" || !validScale(input.scale)) return invalidInput();
   if (!validOptions(options))
     return { status: "INCONCLUSIVE", issues: [{ code: "invalid_options" }] };
+  const tolerance = parseTolerance(options.tolerance, input.scale);
+  if (tolerance === undefined)
+    return { status: "INCONCLUSIVE", issues: [{ code: "invalid_tolerance" }] };
   const a = orderedRows(input.a, input.scale);
   const b = orderedRows(input.b, input.scale);
   if (!a || !b || input.a.mapping.keys.length !== input.b.mapping.keys.length)
@@ -115,7 +121,11 @@ export function buildLedger(input: PreparedTables, options: LedgerOptions = {}):
     assignGroup(group, maps, aggregate, findings);
   }
 
-  if (!aggregate) applyFactors(findings, a, b);
+  const toleranceUnits = aggregate ? 0n : tolerance;
+  if (!aggregate) {
+    applyFactors(findings, a, b);
+    applyTolerance(findings, toleranceUnits);
+  }
 
   // Canonical assignment numbers follow the first A row, then B-only entries.
   // A duplicate's copyOf is deliberately excluded from membership and totals.
@@ -148,7 +158,13 @@ export function buildLedger(input: PreparedTables, options: LedgerOptions = {}):
     gross += magnitude;
     if (cause === "unexplained") unresolvedCount++;
     else if (cause !== "matched") located += magnitude;
-    if (cause === "duplicate" || cause === "key_format" || cause === "sign" || cause === "factor")
+    if (
+      cause === "duplicate" ||
+      cause === "key_format" ||
+      cause === "sign" ||
+      cause === "factor" ||
+      cause === "rounding"
+    )
       explained += magnitude;
     hasDifferences ||= cause !== "matched";
   }
@@ -168,6 +184,7 @@ export function buildLedger(input: PreparedTables, options: LedgerOptions = {}):
     gross,
     located,
     explained,
+    toleranceUnits,
     repeatedCount,
     collisionCount,
     itemGross: aggregate || unresolvedCount ? null : gross,
