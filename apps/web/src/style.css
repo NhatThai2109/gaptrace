@@ -430,6 +430,13 @@ dialog p {
   margin-top: -10px;
   font-size: 0.89rem;
 }
+dialog label,
+.mapping label,
+.selected label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 660;
+}
 .tolerance {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 170px;
@@ -445,22 +452,6 @@ dialog p {
 .tolerance p {
   margin-top: 3px;
   font-size: 0.9rem;
-}
-.tolerance input[type="text"] {
-  margin: 0;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.tolerance input:disabled {
-  background: var(--quiet);
-  color: var(--muted);
-}
-dialog label,
-.mapping label,
-.selected label {
-  display: block;
-  font-size: 0.9rem;
-  font-weight: 660;
 }
 .progress {
   padding: 60px 15px;
@@ -1030,6 +1021,15 @@ body:has(dialog[open]) {
   height: 17px;
   margin: 0;
   flex: none;
+}
+.tolerance input[type="text"] {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.tolerance input:disabled {
+  background: var(--quiet);
+  color: var(--muted);
 }
 .modes small,
 .results td small {
