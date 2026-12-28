@@ -82,3 +82,11 @@ The owner authorized publication of B05 separately. B06 is being reviewed on a f
 The owner gave GO for B07 following the proposed GPT-6.3-Astra Medium and GPT-6.2-Sol High comparison. The instruction to continue with the same models arrived after both first edits were recorded. Preserve those observations. The designated QA runner remains GPT-6.1-Sol High. See the [trial results](MODEL_COMPARISON.md) and [model log](MODEL_LOG.md).
 
 Retain the Astra edit for its compact eligibility guard. This small comparison gives no basis for changing the ordinary model choices. Use the [sign rule](../adr/001-assignment.md#b07--opposite-signs) for individual postings only. Selecting totals explicitly withholds the posting-level explanation, even for a key with one row per source. A sign pattern says nothing about which side to change. Keep the published B05 snapshot and leave merges to the owner.
+
+## 28 December 2026 · B08 evidence thresholds
+
+The owner gave GO for [B08](B08.md). Match a single ratio across every comparable posting before considering any tolerance. Keep weak uniform ratios as notes. A contradictory comparable pair vetoes the ratio for the run. Rounding can explain a nonzero change involving zero. A zero amount cannot support a factor. The [rule order and examples](../adr/001-assignment.md#b08--factor-support-and-rounding-tolerance) distinguish observed patterns from causes requiring outside confirmation.
+
+Use the contract money grammar for tolerance, independent of source format. It defaults to zero. Keep posting rules off in totals mode to avoid drawing conclusions about individual records from sums. The worksheet retains the draft threshold when switching back to postings. No policy exception or repair follows.
+
+After the B07 detector and several manual evidence updates, the lead consulted the [official index](https://learn.chatgpt.com/llms.txt) and [skill documentation](https://learn.chatgpt.com/docs/build-skills.md). Created two [repository skills](../../.agents/skills/) with the skill creator and used them manually for B08. Both passed the bundled validator using the existing planning environment after system Python lacked PyYAML. No new dependencies, installed integrations or automatic discovery claims.
