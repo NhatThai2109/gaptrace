@@ -1,0 +1,521 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { after, before, test } from "node:test";
+import AxeBuilder from "@axe-core/playwright";
+import { chromium } from "playwright";
+import { preview } from "vite";
+
+// Always test the production bundle, including its CSP, from a project subpath.
+let server;
+let browser;
+let url;
+before(async () => {
+  server = await preview({
+    root: "apps/web",
+    base: "/gaptrace/",
+    preview: { host: "127.0.0.1", port: 0 },
+  });
+  url = server.resolvedUrls.local[0];
+  browser = await chromium.launch({ channel: process.env.GAPTRACE_BROWSER || "chrome" });
+});
+after(async () => {
+  await browser?.close();
+  await server?.close();
+});
+
+const button = (page, name) => page.getByRole("button", { name, exact: true });
+const see = (page, text) => page.getByText(text, { exact: true }).first().waitFor();
+const fixture = (name, content) => ({ name, mimeType: "text/plain", buffer: Buffer.from(content) });
+const claims = (side) => readFileSync(`fixtures/understand/offset/${side}.csv`);
+async function select(page, a, b) {
+  await page.getByLabel("Choose file A").setInputFiles(a);
+  await page.getByLabel("Choose file B").setInputFiles(b);
+  await button(page, "Review columns").click();
+}
+async function accessible(page) {
+  const result = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  assert.deepEqual(
+    result.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+    [],
+  );
+}
+async function worksheet(t, width = 1280) {
+  const context = await browser.newContext({
+    serviceWorkers: "block",
+    viewport: { width, height: 870 },
+  });
+  t.after(() => context.close());
+  const page = await context.newPage();
+  page.setDefaultTimeout(5000);
+  const requests = [];
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (msg) => {
+    if (msg.type() === "error") errors.push(msg.text());
+  });
+  page.on("websocket", () => requests.push("socket"));
+  await context.route("**/*", (route) => {
+    const target = new URL(route.request().url());
+    if (target.origin !== new URL(url).origin) {
+      requests.push("external request");
+      return route.abort();
+    }
+    return route.continue();
+  });
+  await page.goto(url);
+  await button(page, "Try a sample").waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  // Context events cover requests initiated in dedicated workers as well as the page.
+  context.on("request", (req) => requests.push(req.resourceType()));
+  t.after(() => {
+    assert.deepEqual(requests, [], "no requests after startup");
+    assert.deepEqual(errors, []);
+  });
+  return page;
+}
+
+test("offline sample and real file imports give the same grouped evidence at 375px", async (t) => {
+  const page = await worksheet(t, 375);
+  const fits = async () =>
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      true,
+    );
+  await fits();
+  await accessible(page);
+  await page.context().setOffline(true);
+  await button(page, "Try a sample").click();
+  for (const mode of ["sample", "files"]) {
+    await see(page, "Comparison results");
+    assert.equal(await page.getByText("230.00", { exact: true }).count(), 2);
+    await see(page, "250.00");
+    await see(page, "Duplicate copy");
+    assert.deepEqual(await page.locator("dl.metrics dd").allTextContents(), [
+      "0.00",
+      "250.00",
+      "250.00",
+      "125.00",
+      "0",
+    ]);
+    await see(page, "1 non-unique key");
+    await see(page, "Only in A");
+    await see(page, "Matched");
+    await see(page, "+125.00");
+    await see(page, "−125.00");
+    await fits();
+    for (const [key, refs] of [
+      ["E01, entry 1", ["A1", "B1"]],
+      ["E01, entry 4", ["B2"]],
+      ["E02", ["A2"]],
+      ["R03", ["A3", "B3"]],
+    ]) {
+      await button(page, `Inspect ${key}`).press("Enter");
+      for (const ref of refs) await see(page, ref);
+      await fits();
+      await page.keyboard.press("Escape");
+    }
+    await button(page, "Start over").click();
+    if (mode === "sample") {
+      await select(page, fixture("a.csv", claims("a")), fixture("b.csv", claims("b")));
+      await fits();
+      await button(page, "Compare files").click();
+    }
+  }
+  await see(page, "Compare two files");
+  assert.equal(await page.getByText("E01").count(), 0);
+});
+
+test("structural errors omit cell text, ambiguous decimals require a choice, edits recompute", async (t) => {
+  const page = await worksheet(t);
+  const b = fixture("right.tsv", "id\tamount\nkey\t1.23");
+  await select(page, fixture("bad.csv", "id,amount\nkey,2,SECRET"), b);
+  const alert = page.getByRole("alert");
+  await alert.waitFor();
+  assert.match(await alert.innerText(), /A.+row 1/i);
+  assert.doesNotMatch(await page.locator("body").innerText(), /SECRET/);
+  await page.getByLabel("Choose file A").setInputFiles(fixture("a.csv", 'id,amount\nkey,"1,234"'));
+  await button(page, "Review columns").click();
+  await button(page, "Compare files").click();
+  await see(page, "Review columns");
+  await alert.waitFor();
+  assert.match(await alert.innerText(), /format/i);
+  assert.equal(await page.getByText("Net difference").count(), 0);
+  await page.getByLabel("Number format A").selectOption("comma");
+  await button(page, "Compare files").click();
+  await see(page, "−0.004");
+  await see(page, "Value changed");
+  await button(page, "Edit columns").click();
+  await page.getByLabel("Number format A").selectOption("dot");
+  await button(page, "Compare files").click();
+  await see(page, "−1,232.77");
+  assert.equal(await page.getByText("−0.004").count(), 0);
+  await accessible(page);
+});
+
+test("cancel drops the active worker and permits an immediate new run", async (t) => {
+  const page = await worksheet(t);
+  const big = fixture("many.csv", `id,amount\n${"old,30\n".repeat(190000)}`);
+  await select(page, big, big);
+  await button(page, "Cancel").click();
+  await see(page, "Compare two files");
+  await button(page, "Try a sample").click();
+  await see(page, "250.00");
+  await button(page, "Inspect E01, entry 4").click();
+  await see(page, "B2");
+  assert.equal(await page.getByText("old", { exact: true }).count(), 0);
+  await accessible(page);
+});
+
+async function paste(page, side, content) {
+  await button(page, `Paste data for ${side}`).click();
+  await page.getByRole("textbox").fill(content);
+  await button(page, "Use data").click();
+}
+
+test("identical repeated inputs pair once per copy and still warn about non-unique keys", async (t) => {
+  const page = await worksheet(t);
+  for (const side of ["A", "B"]) await paste(page, side, "id,amount\nx,1\nx,1");
+  await button(page, "Review columns").click();
+  await button(page, "Compare files").click();
+  await see(page, "1 non-unique key");
+  await see(page, "Amounts match. Review repeated keys.");
+  assert.equal(await page.getByText("Matched", { exact: true }).count(), 2);
+  for (const n of [1, 2]) {
+    await button(page, `Inspect x, entry ${n}`).click();
+    for (const ref of ["A", "B"]) await see(page, `${ref}${n}`);
+    await page.keyboard.press("Escape");
+  }
+});
+
+test("zero-valued records, padding and invisible key characters remain distinguishable", async (t) => {
+  const page = await worksheet(t);
+  await select(
+    page,
+    fixture("a.csv", "id,amount\nx,0\n y,0"),
+    fixture("b.csv", "id,amount\nx\u200B,0\ny,0"),
+  );
+  await button(page, "Compare files").click();
+  await see(page, "Only in B");
+  const keys = await page.locator("tbody th button").allTextContents();
+  assert.deepEqual(keys, ["x", '" y"', '"x\\u200b"', "y"]);
+  await see(page, "The amounts balance. Some keys still need review.");
+  await button(page, 'Inspect "x\\u200b"').click();
+  await see(page, "B1");
+});
+
+test("paged raw rows stay inert and a change past the first page survives filtering", async (t) => {
+  const page = await worksheet(t, 375);
+  const shared = Array.from({ length: 20 }, (_, i) => `k${i}\t1\t=${i}+1\n`).join("");
+  const markup = '<img src="/canary" onerror="alert(1)">';
+  const header = "Mã\tSố tiền\tNotes\n";
+  const group = "Đỏ\t1\t=2+2\n".repeat(8);
+  await paste(page, "A", `${header}${shared}${group}`);
+  const quoted = `"${markup.replaceAll('"', '""')}"`;
+  await paste(page, "B", `${header}${shared}Đỏ\t8\t${quoted}\n`);
+  await button(page, "Review columns").click();
+  await accessible(page);
+  await button(page, "Compare files").click();
+  await see(page, "1–20 of 21");
+  await button(page, "Next page").click();
+  await see(page, "21–21 of 21");
+  await page.getByRole("checkbox").check();
+  await see(page, "Unresolved");
+  await button(page, "Inspect Đỏ, entry 21").click();
+  await see(page, "A28");
+  await see(page, "=2+2");
+  await page.getByRole("dialog").getByRole("button", { name: "Next page" }).click();
+  await see(page, "B21");
+  await see(page, markup);
+  assert.equal(await page.locator("dialog img").count(), 0);
+});
+
+test("manual mapping preserves large exact amounts, both signs, and a clean rerun", async (t) => {
+  const page = await worksheet(t);
+  const first = fixture("first.csv", "ref,old,value2\nx,9,9007199254740992.01");
+  const second = fixture("second.csv", "id,amount\nx,9007199254740992.02");
+  await select(page, first, second);
+  assert.ok(await button(page, "Compare files").isDisabled());
+  await page.getByLabel("Amount column A").selectOption("3");
+  await button(page, "Compare files").click();
+  await see(page, "+0.01");
+  await see(page, "9,007,199,254,740,992.01");
+  await button(page, "Edit columns").click();
+  await button(page, "Back to files").click();
+  await button(page, "Swap files").click();
+  await button(page, "Review columns").click();
+  await page.getByLabel("Amount column B").selectOption("3");
+  await button(page, "Compare files").click();
+  await see(page, "−0.01");
+  await button(page, "Start over").click();
+  await select(page, second, second);
+  await button(page, "Compare files").click();
+  await see(page, "All selected keys and amounts match.");
+  await see(page, "Matched");
+  assert.equal(await page.getByText("−0.01", { exact: true }).count(), 0);
+});
+
+test("normalization previews a collision offline, preserves four references and restores raw keys", async (t) => {
+  const page = await worksheet(t, 375);
+  await page.context().setOffline(true);
+  const source = (side) =>
+    fixture(`${side}.csv`, readFileSync(`fixtures/understand/collision/${side}.csv`));
+  await select(page, source("a"), source("b"));
+  await page.getByLabel("Remove leading zeros").check();
+  await see(page, "1 key collision");
+  await see(page, "0017");
+  await see(page, "017");
+  await accessible(page);
+  await button(page, "Compare files").click();
+  await see(page, "Key collision");
+  await see(page, "Item-level gross is unknown.");
+  assert.deepEqual(await page.locator("dl.metrics dd").allTextContents(), [
+    "+5.00",
+    "5.00",
+    "0.00",
+    "0.00",
+    "1",
+  ]);
+  await button(page, "Inspect 17, entry 1").press("Enter");
+  for (const ref of ["A1", "A2", "B1", "B2"]) await see(page, ref);
+  await page.keyboard.press("Escape");
+  await button(page, "Edit columns").click();
+  await button(page, "Use raw keys").click();
+  await button(page, "Compare files").click();
+  await see(page, "205.00");
+  await button(page, "Inspect 0017").waitFor();
+  assert.equal(await page.getByText("Key collision", { exact: true }).count(), 0);
+  await button(page, "Start over").click();
+  await button(page, "Try a sample").click();
+  await see(page, "Duplicate copy");
+});
+
+test("grouping is explicit, equal totals cannot hide offsets, and NFC stays opt-in", async (t) => {
+  const page = await worksheet(t);
+  await select(
+    page,
+    fixture("a.csv", "id,amount\nx,2\nx,5\né,4\ne\u0301,4"),
+    fixture("b.csv", "id,amount\nx,1\nx,6\né,4"),
+  );
+  await page.getByText(/NFC would merge/).waitFor();
+  assert.equal(await page.getByLabel("Unicode NFC").isChecked(), false);
+  await page.getByLabel("Totals by key").check();
+  await button(page, "Compare files").click();
+  await see(page, "−4");
+  await see(page, "Offset within key");
+  await button(page, "Inspect x, entry 1").click();
+  for (const ref of ["A1", "A2", "B1", "B2"]) await see(page, ref);
+  await page.keyboard.press("Escape");
+  await button(page, "Edit columns").click();
+  await page.getByLabel("Unicode NFC").check();
+  await see(page, "1 key collision");
+  await button(page, "Compare files").click();
+  await see(page, "Key collision");
+  await see(page, "Offset within key");
+});
+
+test("formatting cannot explain a monetary change", async (t) => {
+  const page = await worksheet(t);
+  await select(
+    page,
+    fixture("a.csv", "id,amount\n ABC ,9\n xyz,10"),
+    fixture("b.csv", "id,amount\nabc,9\nxyz,12"),
+  );
+  await page.getByLabel("Trim spaces and tabs").check();
+  await page.getByLabel("Ignore ASCII case").check();
+  await button(page, "Compare files").click();
+  await see(page, "Key formatting");
+  await see(page, "Value changed");
+  assert.deepEqual(await page.locator("dl.metrics dd").allTextContents(), [
+    "+2",
+    "2",
+    "2",
+    "0",
+    "0",
+  ]);
+  await button(page, "Inspect xyz").click();
+  await page.getByText(/Raw keys differ/).waitFor();
+});
+
+test("an existing trim collision cannot hide an additional NFC merge", async (t) => {
+  const page = await worksheet(t);
+  await select(
+    page,
+    fixture("a.csv", "id,amount\né,2\n é,3\ne\u0301,4"),
+    fixture("b.csv", "id,amount\né,9"),
+  );
+  await page.getByLabel("Trim spaces and tabs").check();
+  await see(page, "1 key collision");
+  assert.match(await page.locator(".preview").innerText(), /NFC would merge/);
+  await page.getByLabel("Unicode NFC").check();
+  await see(page, '"e\\u0301"');
+  await button(page, "Compare files").click();
+  await button(page, "Inspect é, entry 1").click();
+  await see(page, '"e\\u0301"');
+});
+
+test("opposite postings stay visible at zero net and totals mode withdraws the sign finding", async (t) => {
+  const page = await worksheet(t, 375);
+  await page.context().setOffline(true);
+  await select(
+    page,
+    fixture("a.csv", "id,amount\n x,-40.00\ny,40\nz,-0.00"),
+    fixture("b.csv", "id,amount\nx,40\ny,-40.00\nz,0"),
+  );
+  await page.getByLabel("Trim spaces and tabs").check();
+  await button(page, "Compare files").click();
+  await see(page, "Equal totals hide offsetting differences.");
+  const findings = page.getByText("Opposite signs", { exact: true });
+  assert.equal(await findings.count(), 2);
+  await see(page, "Matched");
+  await see(page, "Keys reformatted");
+  await see(page, "+80.00");
+  await see(page, "−80.00");
+  const metrics = page.locator("dl.metrics dd");
+  assert.deepEqual(await metrics.allTextContents(), ["0.00", "160.00", "160.00", "160.00", "0"]);
+  await accessible(page);
+  await button(page, "Inspect x").press("Enter");
+  await page.getByText(/Check the sign convention in each source/).waitFor();
+  await page.getByText(/Raw keys differ/).waitFor();
+  for (const ref of ["A1", "B1"]) await see(page, ref);
+  await page.keyboard.press("Escape");
+  await button(page, "Edit columns").click();
+  await page.getByLabel("Totals by key").check();
+  await button(page, "Compare files").click();
+  await see(page, "Value changed");
+  assert.equal(await findings.count(), 0);
+  assert.deepEqual(await metrics.allTextContents(), ["0.00", "160.00", "160.00", "0.00", "0"]);
+});
+
+test("factor evidence shows the exact ratio, precedence and overlapping tolerance at 375px", async (t) => {
+  const page = await worksheet(t, 375);
+  await page.context().setOffline(true);
+  await select(
+    page,
+    fixture("submitted.csv", "id,amount\n C01,2.00\nC02,4.00\nC03,-6.00\nC04,1.00"),
+    fixture("imported.csv", "id,amount\nC01,3.00\nC02,6.00\nC03,-9.00\nC04,-1.00"),
+  );
+  const tolerance = page.getByRole("textbox", { name: "Rounding tolerance" });
+  assert.equal(await tolerance.inputValue(), "0");
+  await page.getByLabel("Trim spaces and tabs").check();
+  await tolerance.fill("2.00");
+  await accessible(page);
+  await button(page, "Compare files").click();
+  await see(page, "Constant factor");
+  await see(page, "Opposite signs");
+  await see(page, "Tolerance 2.00");
+  await page
+    .getByText(/Opposite signs → Constant factor → Possible rounding → Value changed/)
+    .waitFor();
+  assert.equal(await page.getByText("B/A = 3/2", { exact: true }).count(), 3);
+  assert.deepEqual(await page.locator("dl.metrics dd").allTextContents(), [
+    "−2.00",
+    "8.00",
+    "8.00",
+    "8.00",
+    "0",
+  ]);
+  await button(page, "Inspect C01").press("Enter");
+  const dialog = page.getByRole("dialog");
+  assert.match(await dialog.innerText(), /3 comparable keys/);
+  assert.match(await dialog.innerText(), /1\.00 ≤ 2\.00/);
+  assert.match(await dialog.innerText(), /Raw keys differ/);
+  await page.keyboard.press("Escape");
+  await button(page, "Inspect C04").press("Enter");
+  assert.match(await dialog.innerText(), /2\.00 ≤ 2\.00/);
+  await page.keyboard.press("Escape");
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await accessible(page);
+  await button(page, "Edit columns").click();
+  await page.getByLabel("Totals by key").check();
+  assert.ok(await tolerance.isDisabled());
+  await button(page, "Compare files").click();
+  await see(page, "Value changed");
+  assert.equal(await page.getByText("Constant factor").count(), 0);
+  assert.equal(await page.locator("dl.metrics dd").nth(3).innerText(), "0.00");
+});
+
+test("rounding tolerance rejects excess precision, survives edits and resets without hiding gaps", async (t) => {
+  const page = await worksheet(t);
+  await select(
+    page,
+    fixture("a.csv", "id,amount\nx,10.00\ny,10.00"),
+    fixture("b.csv", "id,amount\nx,10.01\ny,10.02"),
+  );
+  const tolerance = page.getByRole("textbox", { name: "Rounding tolerance" });
+  await tolerance.fill("0.001");
+  await button(page, "Compare files").click();
+  await page.getByRole("alert").waitFor();
+  assert.match(await page.getByRole("alert").innerText(), /tolerance.*2 decimal places/i);
+  assert.equal(await page.getByText("Grouped gross").count(), 0);
+  await tolerance.fill("0.01");
+  await button(page, "Compare files").click();
+  await see(page, "Possible rounding");
+  await see(page, "Value changed");
+  const metrics = page.locator("dl.metrics dd");
+  assert.deepEqual(await metrics.allTextContents(), ["+0.03", "0.03", "0.03", "0.01", "0"]);
+  await button(page, "Inspect x").click();
+  assert.match(await page.getByRole("dialog").innerText(), /0\.01 ≤ 0\.01/);
+  await page.keyboard.press("Escape");
+  await button(page, "Edit columns").click();
+  assert.equal(await tolerance.inputValue(), "0.01");
+  await tolerance.fill("0");
+  await button(page, "Compare files").click();
+  await see(page, "Tolerance off");
+  assert.deepEqual(await metrics.allTextContents(), ["+0.03", "0.03", "0.03", "0.00", "0"]);
+  await button(page, "Edit columns").click();
+  await tolerance.fill("1e2");
+  await page.getByLabel("Totals by key").check();
+  await button(page, "Compare files").click();
+  await see(page, "Value changed");
+  await button(page, "Start over").click();
+  await button(page, "Try a sample").click();
+  await see(page, "Tolerance off");
+});
+
+test("only two matching ratios show a hint on the table and in the evidence", async (t) => {
+  const page = await worksheet(t);
+  await select(
+    page,
+    fixture("a.csv", "id,amount\nx,3\ny,6"),
+    fixture("b.csv", "id,amount\nx,1\ny,2"),
+  );
+  await button(page, "Compare files").click();
+  await see(page, "Value changed");
+  assert.equal(await page.getByText("Ratio hint · 1/3", { exact: true }).count(), 2);
+  assert.equal(await page.locator("dl.metrics dd").nth(3).innerText(), "0");
+  await button(page, "Inspect y").click();
+  assert.match(await page.getByRole("dialog").innerText(), /at least 3 keys/);
+});
+
+test("six adjustments cancel, with one cent shared by factor and tolerance counted once", async (t) => {
+  const page = await worksheet(t);
+  const file = (name) => fixture(name, readFileSync(`fixtures/monetary/overlap/${name}`));
+  await select(page, file("submission.csv"), file("staging.csv"));
+  await page.getByLabel("Trim spaces and tabs").check();
+  const tolerance = page.getByLabel("Rounding tolerance");
+  await tolerance.fill("0.01");
+  await button(page, "Compare files").click();
+  await see(page, "Equal totals hide offsetting differences.");
+  const metrics = page.locator("dl.metrics dd");
+  assert.deepEqual(await metrics.allTextContents(), ["0.00", "100.08", "100.08", "100.05", "0"]);
+  assert.deepEqual(await page.locator("tbody .tag").allTextContents(), [
+    "Constant factor",
+    "Constant factor",
+    "Constant factor",
+    "Possible rounding",
+    "Opposite signs",
+    "Value changed",
+  ]);
+  await button(page, "Edit columns").click();
+  await tolerance.fill("0");
+  await button(page, "Compare files").click();
+  await see(page, "Tolerance off");
+  assert.deepEqual(await metrics.allTextContents(), ["0.00", "100.08", "100.08", "100.04", "0"]);
+  await button(page, "Edit columns").click();
+  await button(page, "Use raw keys").click();
+  await button(page, "Compare files").click();
+  await see(page, "Ratio hint · 3/2");
+  assert.deepEqual(await metrics.allTextContents(), ["0.00", "100.12", "100.12", "0.02", "0"]);
+});

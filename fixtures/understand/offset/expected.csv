@@ -1,0 +1,5 @@
+entry,a_rows,b_rows,amount,primary
+1,1,1,0.00,Matched
+2,,2,125.00,Duplicate rows
+3,2,,-125.00,Only in A
+4,3,3,0.00,Matched
