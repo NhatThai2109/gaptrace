@@ -54,11 +54,13 @@ The [Plan PR](https://github.com/NhatThai2109/gaptrace/pull/29) is open and has 
 
 **B09.** [PR #40](https://github.com/NhatThai2109/gaptrace/pull/40) covers [confirmed windows, exact shifts and absent categories](B09.md). The second claim import keeps 22 located and zero explained when two explanations compete. A clean checkout passed 187 tests.
 
-**B10.** [PR #41](https://github.com/NhatThai2109/gaptrace/pull/41) adds the [worksheet and text alternative](B10.md). All six synthetic references are reachable by keyboard. The clean run passed 200 tests, including 29 Chrome cases. Publication remains at B05.
+**B10.** [PR #41](https://github.com/NhatThai2109/gaptrace/pull/41) adds the [worksheet and text alternative](B10.md). All six synthetic references are reachable by keyboard. The clean run passed 200 tests, including 29 Chrome cases. B05 was still live at B10.
 
-**B11.** [PR #42](https://github.com/NhatThai2109/gaptrace/pull/42) adds [local reports and CLI parity](B11.md). The final clean run passed 220 tests. A mixed CSV and TSV comparison produced identical Markdown, CSV and JSON files in both hosts. Pages still serves B05.
+**B11.** [PR #42](https://github.com/NhatThai2109/gaptrace/pull/42) adds [local reports and CLI parity](B11.md). The final clean run passed 220 tests. A mixed CSV and TSV comparison produced identical Markdown, CSV and JSON files in both hosts. Pages still served B05 at B11.
 
-**Gate pending.** Next is [B12](https://github.com/NhatThai2109/gaptrace/issues/14) on owner GO. Tier 1 live verification needs an approved Pages update. Independent certificate verification and remaining delivery decisions are still outstanding.
+**B12.** [PR #43](https://github.com/NhatThai2109/gaptrace/pull/43) adds the [Tier 1 replay](B12.md). The owner approved a Pages update after testing. The clean run passed 221 tests. A signed-out browser reached all six sample rows by keyboard, and 18 downloads from the published build matched the CLI byte for byte.
+
+**Gate pending.** [B13](https://github.com/NhatThai2109/gaptrace/issues/15) needs owner GO. Versioned certificates, independent verification, negative controls and the remaining Tier 2 decisions are still outstanding.
 
 ## Remaining stages
 

@@ -160,3 +160,14 @@ The owner gave GO after a proposal of GPT-6.3-Astra xHigh for the implementation
 | Single retry at 36559d4 | Same QA runner | gpt-6.1-sol · high | Repeat the suite in a fresh worktree after the focus fix and targeted checks. | Both commands exited 0. All 220 tests passed without skips. Both QA trees were clean after their runs. | [Workspace verification](B11.md#workspace-verification) and [CI](https://github.com/NhatThai2109/gaptrace/actions/runs/52348780030) |
 
 The auditor also tried 52 synthetic CLI runs with reversed sides or order and seven malformed or ambiguous inputs. The lead repeated these temporary checks with the corrected build. They passed. The scratch script is outside the repository and these trials are separate from the suite counts. No independent certificate checker was created or delegated.
+
+## Build B12 · 29 December 2026
+
+The owner gave GO after a proposal of GPT-6.3-Astra xHigh for integration and review and GPT-6.1-Sol High for QA. The helper rows record the registered Codex role settings. Effective lead model, effort, token usage and remaining allowance are unknown.
+
+| Work | Scope | Model and effort | Reason | Outcome and corrections | Evidence |
+|---|---|---|---|---|---|
+| Integrate and verify B12 | Lead | unknown · unknown | Keep the same assertions on the local preview and signed-out page. | Applied record-evidence explicitly. Confirmed a stale deployment was rejected, tightened comparison to raw bytes, rechecked the local replay and inspected the public artifacts. | [Live results](B12.md) and [PR #43](https://github.com/NhatThai2109/gaptrace/pull/43) |
+| Map coverage at a1bfbbc | Read-only scout | gpt-6.2-sol · medium | Cross-check existing tests against the amended acceptance criteria in an isolated checkout. | Found gaps in paste through export, sample label isolation and current live evidence. The lead checked the clean tree and added the missing paths to the replay. | [Shared checks](../../scripts/tier1.mjs) |
+| Full check at 4378ba8 | QA runner | gpt-6.1-sol · high | Isolate clean installation, Chrome and both builds from the working checkout. | Install and check exited 0 on the first run. All 221 tests passed. The lead checked worktree status, compared both build directories and repeated the B12 case. | [Publication checks](B12.md#publication) and [source CI](https://github.com/NhatThai2109/gaptrace/actions/runs/52409337577) |
+| Single clean recheck at 3e0059d | Same QA runner | gpt-6.1-sol · high | Check the corrected browser timing after the first live run exposed a delayed logo. | Both commands exited 0. All 221 cases passed without skips. The lead confirmed a clean tree, identical outputs for both hosts and a passing focused replay. | [Reproduction and fix](B12.md#publication) |

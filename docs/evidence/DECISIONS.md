@@ -108,3 +108,9 @@ Keep exact values and named controls in one table with a common graphic scale. O
 Expose the same local ledger through a [shared renderer](../../packages/reports/src/index.ts). Use the resolved number format and mapping in both hosts. The sample now uses the same automatic format selection as an ordinary import of the two unambiguous files. Retain exact integer strings for money in JSON. Keep raw keys out of that format. Require explicit downloads or new output files for Markdown and CSV because they include original keys. [Encoding and privacy limits](../adr/003-local-processing.md#b11--reports-and-local-files) apply to both hosts.
 
 The B11 report command exits 0 when it produces a report, including a valid comparison with unresolved groups. Invalid input or arguments return 3. No policy is evaluated. The [future policy exits](../adr/005-governance.md) apply to a separate gate. Keep the executable local to the workspace pending the distribution name decision. [Test history](B11.md#test-history) includes the corrected timestamp labels and mobile focus regression. Publication remains at B05.
+
+## 29 December 2026 · B12 publication and scope
+
+The owner approved one update of the existing static site after successful testing. Publish only the web output of a clean checkout once the local suite and PR check pass. Keep the CI workflow read-only. Use the [same synthetic replay](../../scripts/tier1.mjs) locally and on Pages. Check the delivered files against the build before entering any data. A public run requires an explicit command so a stale deployment cannot block ordinary development.
+
+The [observations](B12.md) establish agreement between the browser and CLI, which share an engine and renderer. Independent verification, policy and repair remain Tier 2 work. Further publication, releases and merges remain with the owner.

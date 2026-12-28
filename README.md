@@ -15,11 +15,13 @@ In the [synthetic TradePulse case](docs/promotion-claims.md), the two difference
 
 ## Try the worksheet
 
-The [public worksheet](https://nhatthai2109.github.io/gaptrace/) still runs [B05](docs/evidence/B05.md), where E01 stays unresolved. To try [**B11**](docs/evidence/B11.md) on this branch, follow the [installation instructions](#check-the-workspace), then run `npm run preview`. Choose **Try a sample**. Follow the waterfall from 230 to 355 and back to 230. Select **Duplicate copy** or **Only in A** to filter the entries. Open a key with Enter and press Escape to return. **Show all entries** restores the full list, including the matched credit. The data is synthetic. One display unit represents 1,000 VND.
+Open the [public worksheet](https://nhatthai2109.github.io/gaptrace/) and choose **Try a sample**. Follow the waterfall from 230 to 355 and back to 230. Select **Duplicate copy** or **Only in A** to filter the entries. Open a key with Enter and press Escape to return. **Show all entries** restores the full list, including the matched credit. The data is synthetic. One display unit represents 1,000 VND.
 
-![The TradePulse waterfall adds a duplicate of 125 and subtracts a missing 125, leaving 230 on each side](docs/evidence/images/b10-waterfall.png)
+The [signed-out check](docs/evidence/B12.md) covers the live sample, file imports and pasted data. It compares all three downloads with the CLI. To run the same build locally, follow the [installation instructions](#check-the-workspace) and use `npm run preview`.
 
-The table shows the signed change, grouped gross and running balance for each finding. A ring marks zero movement, even when differences within the finding cancel. Select **Edit columns** to change the mapping or grouping. See the [375 px view](docs/evidence/images/b10-mobile.png) and [E02 evidence](docs/evidence/images/b10-e02.png).
+![The TradePulse waterfall adds a duplicate of 125 and subtracts a missing 125, leaving 230 on each side](docs/evidence/b12/sample.png)
+
+The table shows the signed change, grouped gross and running balance for each finding. A ring marks zero movement, even when differences within the finding cancel. Select **Edit columns** to change the mapping or grouping. See the [375 px view](docs/evidence/b12/mobile.png) and [E02 evidence](docs/evidence/b12/missing.png).
 
 Select **Start over** to compare two UTF-8 CSV or TSV files or pasted tables. Check the delimiters and choose **Review columns**. Confirm the key, amount, number format, period and unit for each file.
 
@@ -27,7 +29,7 @@ Select **Start over** to compare two UTF-8 CSV or TSV files or pasted tables. Ch
 - **Opposite signs** flags two unambiguous individual postings of equal absolute value and opposite sign. In the [worked example](docs/evidence/B07.md), +80 and −80 cancel. Check the source conventions before correcting anything.
 - **Constant factor** shows an exact B/A ratio when all comparable changes agree across at least three keys and two absolute amounts on each side. A weaker pattern stays a hint.
 - **Rounding tolerance** starts at zero. Enter an absolute amount such as `0.01` using a decimal point. A difference within that threshold remains visible. Sign and factor observations take priority. See [six adjustments with equal totals](docs/evidence/B08.md) and the [two input files](fixtures/monetary/overlap/).
-- **Event time and category** adds two optional fields to [the local worksheet](docs/evidence/B09.md). Map the same event in both files. For a cutoff, confirm the exact reporting windows with UTC offsets. Start times are included and end times excluded. A shared time shift needs three distinct keys. A category absent from one export needs three independent keys and a shared match. Conflicting signals remain notes.
+- **Event time and category** adds two optional fields to [the worksheet](docs/evidence/B09.md). Map the same event in both files. For a cutoff, confirm the exact reporting windows with UTC offsets. Start times are included and end times excluded. A shared time shift needs three distinct keys. A category absent from one export needs three independent keys and a shared match. Conflicting signals remain notes.
 - **Totals by key** groups legitimate repeated lines. Equal totals with different underlying amounts still need review.
 - **Key matching** preserves raw text by default. Preview trimming, Unicode NFC, ASCII case folding and removal of leading zeros. If two IDs from one file collapse into one key, every affected row stays unresolved. Choose **Use raw keys** and compare again to undo the change.
 
@@ -137,14 +139,17 @@ The last command prints `gaptrace 0.0.0`. Run `./node_modules/.bin/gaptrace --he
 | `npm run build` | Bundle the two hosts using the same engine source |
 | `npm run smoke` | Check both built outputs after a build |
 | `node --test --test-name-pattern=B10 scripts/browser.test.mjs` | Run the nine B10 Chrome cases after building |
+| `node --test --test-name-pattern=B12 scripts/browser.test.mjs` | Repeat the six comparisons on a local production build |
 | `npm run test:browser` | Exercise the built worksheet, offline operation and selected axe accessibility checks in Chrome |
 | `npm run check` | Run the full sequence above, using the whole Vitest suite once |
+
+To check the public site, build the [published source revision](docs/evidence/B12.md#replay) and run `node scripts/verify-pages.mjs`. This opt-in check fetches the worksheet from GitHub Pages. It stops on a build mismatch. A successful run prints a temporary directory containing synthetic screenshots and measurements. CI uses only the local preview.
 
 ## Architecture
 
 - [Engine](packages/engine/src/) exposes pure TypeScript with ECMAScript library types only. It has no runtime package dependencies. Internal modules must use explicit relative imports, such as `./amount.js` for `amount.ts`.
 - [Reports](packages/reports/src/) projects the ledger into three formats for both hosts. The [shared adapter](apps/shared/) handles input and confirmed mappings.
 - [CLI](apps/cli/src/) owns Node-specific code. [Worker](apps/web/src/) owns the browser worker boundary. Both use the private `@gaptrace/engine` workspace.
-- [CI](.github/workflows/ci.yml) runs on pull requests and pushes to main once merged. It uses read-only repository contents, a standard runner and a locked installation. The read-only check has no deployment step or application secrets. The owner approved a separate static [B05 publication](https://github.com/NhatThai2109/gaptrace/tree/gh-pages).
+- [CI](.github/workflows/ci.yml) runs on pull requests and pushes to main once merged. It uses read-only repository contents, a standard runner and a locked installation. The read-only check has no deployment step or application secrets. The owner separately approved the [initial publication](docs/evidence/B05.md) and the [Tier 1 update](docs/evidence/B12.md) on the [static branch](https://github.com/NhatThai2109/gaptrace/tree/gh-pages).
 
 Use synthetic fixtures in this public repository. Keep real exports outside the checkout. Review the [plan](docs/02-plan.md), [evidence index](docs/evidence/README.md) and [current task](docs/evidence/STATUS.md) for scope and known limitations.
