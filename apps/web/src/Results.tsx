@@ -72,6 +72,22 @@ function Pager({
   );
 }
 
+function describeEntry(item: Item, aggregate: boolean) {
+  if (item.notes.includes("key_collision"))
+    return "Distinct raw keys in the same source collapsed into this key. No rows were paired.";
+  if (item.notes.includes("within_key_offset"))
+    return "The group totals agree but the underlying amounts differ. No item-level result can be inferred.";
+  if (item.cause === "date_cutoff" && item.shift)
+    return "Event times differ by a constant offset. Both amounts agree.";
+  if (item.cause === "unexplained" && item.notes.includes("metadata_mismatch"))
+    return "The amounts agree, but the mapped fields do not fully reconcile.";
+  if (aggregate && (item.cause === "only_a" || item.cause === "only_b")) {
+    const missing = item.cause === "only_a" ? "B" : "A";
+    return `This group has no counterpart in ${missing}. The reason is unknown. Check the keys and export settings.`;
+  }
+  return reasons[item.cause];
+}
+
 export function RowEvidence({
   fields,
   summary,
@@ -89,6 +105,15 @@ export function RowEvidence({
   load: (start: number) => void;
   close: () => void;
 }) {
+  const firstRow = useRef<HTMLHeadingElement>(null);
+  const pageStart = useRef(rows.start);
+  useLayoutEffect(() => {
+    if (pageStart.current !== rows.start) {
+      firstRow.current?.focus({ preventScroll: true });
+      firstRow.current?.scrollIntoView({ block: "start" });
+      pageStart.current = rows.start;
+    }
+  }, [rows.start]);
   const { factor, delta } = item;
   const within = item.notes.includes("within_tolerance");
   return (
@@ -97,17 +122,7 @@ export function RowEvidence({
         <bdi>{visibleKey(item.key)}</bdi>
       </h3>
       {!item.notes.includes("context_conflict") && (
-        <p>
-          {item.notes.includes("key_collision")
-            ? "Distinct raw keys in the same source collapsed into this key. No rows were paired."
-            : item.notes.includes("within_key_offset")
-              ? "The group totals agree but the underlying amounts differ. No item-level result can be inferred."
-              : item.cause === "date_cutoff" && item.shift
-                ? "Event times differ by a constant offset. Both amounts agree."
-                : item.cause === "unexplained" && item.notes.includes("metadata_mismatch")
-                  ? "The amounts agree, but the mapped fields do not fully reconcile."
-                  : reasons[item.cause]}
-        </p>
+        <p>{describeEntry(item, summary.choices.grain === "aggregate")}</p>
       )}
       <ContextEvidence item={item} summary={summary} />
       {factor && (
@@ -151,9 +166,11 @@ export function RowEvidence({
         <p>Raw keys differ across files. Formatting alone cannot explain an amount change.</p>
       )}
       <p>Rows start at 1 after the header.</p>
-      {rows.items.map(({ side, row, cells }) => (
+      {rows.items.map(({ side, row, cells }, index) => (
         <div className={`record ${side}`} key={side + row}>
-          <h3>{side.toUpperCase() + row}</h3>
+          <h3 tabIndex={-1} ref={index === 0 ? firstRow : undefined}>
+            {side.toUpperCase() + row}
+          </h3>
           <dl>
             {profiles[side].headers.map((header, i) => (
               <div key={header} className={fields[side].date === i + 1 ? "event-field" : undefined}>
