@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
+  <title>GapTrace</title>
+  <rect width="40" height="40" rx="11" fill="#245BE9"/>
+  <path d="M8 15h15l-4 4m13 6H17l4-4" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M8 25h3m18-10h3" stroke="#8EF0E7" stroke-width="3" stroke-linecap="round"/>
+</svg>
