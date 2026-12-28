@@ -1,0 +1,279 @@
+import {
+  buildLedger,
+  previewKeys,
+  normalizeKey,
+  ENGINE_VERSION,
+  MAX_SOURCE_BYTES,
+  prepareTables,
+  suggestColumns,
+  type AmountFormat,
+  type Ledger,
+  type LedgerEntry,
+  type PreparedTables,
+  type Table,
+} from "@gaptrace/engine";
+import { readInput } from "../../shared/input.js";
+import { diagnostic } from "./diagnostics.js";
+import type {
+  Command,
+  Choices,
+  EntryNote,
+  Evidence,
+  Fields,
+  Item,
+  Page,
+  Pair,
+  Profile,
+  Reply,
+  Side,
+  Source,
+} from "./protocol.js";
+
+const send = (message: Reply) => postMessage(message);
+type Prepared = Extract<PreparedTables, { status: "READY" }>;
+type Result = {
+  input: Prepared;
+  ledger: Ledger;
+  differences: number[];
+  choices: Choices;
+  notes: Map<number, EntryNote[]>;
+};
+let tables: Pair<Table> | undefined;
+let result: Result | undefined;
+
+async function read({ data, delimiter }: Source, side: Side) {
+  if (typeof data !== "string" && data.size > MAX_SOURCE_BYTES) {
+    return diagnostic({ code: "source_too_large" }, side);
+  }
+  const source = typeof data === "string" ? data : new Uint8Array(await data.arrayBuffer());
+  const parsed = readInput(source, delimiter);
+  if (parsed.status === "INCONCLUSIVE") return diagnostic(parsed.issue, side);
+  if (parsed.table.headers.length < 2)
+    return `File ${side.toUpperCase()} needs at least two columns. Check the delimiter.`;
+  return parsed.table;
+}
+
+function profile(table: Table): Profile {
+  const { key, measure } = suggestColumns(table);
+  return {
+    headers: table.headers,
+    count: table.rows.length,
+    suggestion: { key: key ?? 0, measure: measure ?? 0, date: 0, category: 0, format: "auto" },
+  };
+}
+
+function mapping(fields: Fields) {
+  return {
+    keys: [fields.key],
+    measure: fields.measure,
+    ...(fields.date && { date: fields.date }),
+    ...(fields.category && { category: fields.category }),
+  };
+}
+function format(decimal: "dot" | "comma"): AmountFormat {
+  return { decimal, group: decimal === "dot" ? "comma" : "dot" };
+}
+
+function preview(files: Pair<Table>, cmd: Extract<Command, { type: "preview" }>) {
+  const column = (table: Table, key: number) => table.rows.map((row) => row.cells[key - 1] ?? "");
+  const a = column(files.a, cmd.a);
+  const b = column(files.b, cmd.b);
+  const current = previewKeys(a, b, cmd.rules);
+  // One NFC merge can enlarge an existing collision without increasing
+  // the collision count. Compare distinct active keys on each side.
+  const withNfc = { ...cmd.rules, nfc: true };
+  const nfcRisk =
+    !cmd.rules.nfc &&
+    [a, b].some((values) => {
+      const origins = new Map<string, string>();
+      for (const raw of values) {
+        const currentKey = normalizeKey(raw, cmd.rules);
+        const normalized = normalizeKey(raw, withNfc);
+        const previous = origins.get(normalized);
+        if (previous !== undefined && previous !== currentKey) return true;
+        origins.set(normalized, currentKey);
+      }
+      return false;
+    });
+  send({ type: "preview", preview: { ...current, token: cmd.token, nfcRisk } });
+}
+
+function compare(files: Pair<Table>, { a, b }: Pair<Fields>, choices: Choices) {
+  const input = prepareTables(
+    files.a,
+    files.b,
+    { a: mapping(a), b: mapping(b) },
+    {
+      ...(a.format !== "auto" && { a: format(a.format) }),
+      ...(b.format !== "auto" && { b: format(b.format) }),
+    },
+  );
+  if (input.status === "INCONCLUSIVE") {
+    const issue = input.issues[0];
+    return send({
+      type: "error",
+      stage: "compare",
+      message: issue ? diagnostic(issue) : "Review the selected columns.",
+    });
+  }
+  const ledger = buildLedger(input, choices);
+  if (ledger.status !== "READY") {
+    const precision =
+      input.scale === 0
+        ? "Use a whole number."
+        : `Use a decimal point and at most ${input.scale} decimal ${input.scale === 1 ? "place" : "places"}.`;
+    return send({
+      type: "error",
+      stage: "compare",
+      message:
+        ledger.issues[0]?.code === "invalid_windows"
+          ? "Check both reporting windows. Use valid dates with seconds and a UTC offset. Each end must follow its start."
+          : ledger.issues[0]?.code === "invalid_tolerance"
+            ? `Enter a nonnegative rounding tolerance without grouping or extra leading zeros. ${precision}`
+            : "Could not verify the row assignments. Select the files again.",
+    });
+  }
+  const notes = new Map<number, EntryNote[]>();
+  for (const warning of ledger.warnings) {
+    if ("entry" in warning) {
+      const list = notes.get(warning.entry) ?? [];
+      list.push(warning.code);
+      notes.set(warning.entry, list);
+    }
+  }
+  const differences: number[] = [];
+  ledger.entries.forEach((entry, i) => {
+    if (entry.cause !== "matched" || notes.has(i + 1)) differences.push(i);
+  });
+  result = { input, ledger, differences, choices, notes };
+  const { gap, gross, located, explained, unresolvedCount, scale } = ledger;
+  send({
+    type: "result",
+    summary: {
+      choices,
+      toleranceUnits: ledger.toleranceUnits,
+      repeatedCount: ledger.repeatedCount,
+      collisionCount: ledger.collisionCount,
+      unknownGross: ledger.itemGross === null,
+      totals: { a: ledger.a.sum, b: ledger.b.sum },
+      scale,
+      gap,
+      gross,
+      located,
+      explained,
+      unresolvedCount,
+      differences: differences.length,
+      offsetting: ledger.warnings.some((w) => w.code === "offsetting_entries"),
+      zeroGross: ledger.warnings.some((w) => w.code === "zero_gross_differences"),
+    },
+    entries: entries(result, 0, false),
+  });
+}
+
+function row(input: Prepared, side: Side, id: number) {
+  // B03's parser supplies consecutive logical row numbers.
+  const record = input[side].rows[id - 1];
+  if (!record || record.row !== id) throw Error("Missing source row");
+  return record;
+}
+function amount(input: Prepared, entry: LedgerEntry, side: Side) {
+  const ids = entry[side];
+  if (!ids.length) return null;
+  return ids.reduce((total, id) => total + row(input, side, id).units, 0n);
+}
+
+function entries(
+  { input, ledger, differences, choices, notes }: Result,
+  start: number,
+  onlyDifferences: boolean,
+): Page<Item> {
+  const total = onlyDifferences ? differences.length : ledger.entries.length;
+  const items: Item[] = [];
+  for (let i = start; i < Math.min(total, start + 20); i++) {
+    const index = onlyDifferences ? differences[i] : i;
+    const entry = index === undefined ? undefined : ledger.entries[index];
+    if (!entry || index === undefined) throw Error("Invalid entry");
+    const first = entry.a[0] ?? entry.b[0];
+    if (first === undefined) throw Error("Empty entry");
+    const key = row(input, entry.a.length ? "a" : "b", first).key[0];
+    if (key === undefined) throw Error("Missing key");
+    items.push({
+      id: index + 1,
+      key: normalizeKey(key, choices.normalize),
+      notes: notes.get(index + 1) ?? [],
+      copyOf: entry.copyOf,
+      factor: entry.factor,
+      shift: entry.shift,
+      categorySupport: entry.categorySupport,
+      cause: entry.cause,
+      delta: entry.delta,
+      amounts: { a: amount(input, entry, "a"), b: amount(input, entry, "b") },
+    });
+  }
+  return { items, total, start };
+}
+
+function evidence({ input, ledger }: Result, id: number, start: number): Page<Evidence> {
+  const entry = ledger.entries[id - 1];
+  if (!entry) throw Error("Invalid entry");
+  const items: Evidence[] = [];
+  const total = entry.a.length + entry.b.length;
+  for (let i = start; i < Math.min(total, start + 8); i++) {
+    const side = i < entry.a.length ? "a" : "b";
+    const ref = side === "a" ? entry.a[i] : entry.b[i - entry.a.length];
+    if (ref === undefined) throw Error("Missing reference");
+    items.push({ side, row: ref, cells: row(input, side, ref).cells });
+  }
+  return { items, total, start };
+}
+
+async function handle(command: Command) {
+  switch (command.type) {
+    case "read": {
+      tables = undefined;
+      result = undefined;
+      const a = await read(command.sources.a, "a");
+      if (typeof a === "string") return send({ type: "error", stage: "read", message: a });
+      const b = await read(command.sources.b, "b");
+      if (typeof b === "string") return send({ type: "error", stage: "read", message: b });
+      tables = { a, b };
+      return send({ type: "profiles", profiles: { a: profile(a), b: profile(b) } });
+    }
+    case "preview":
+      if (tables) return preview(tables, command);
+      break;
+    case "compare":
+      result = undefined;
+      if (tables) return compare(tables, command.fields, command.choices);
+      break;
+    case "entries":
+      if (result)
+        return send({
+          type: "entries",
+          entries: entries(result, command.start, command.differences),
+        });
+      break;
+    case "rows":
+      if (result)
+        return send({
+          type: "rows",
+          id: command.id,
+          rows: evidence(result, command.id, command.start),
+        });
+      break;
+  }
+  throw Error("No active comparison");
+}
+
+self.onmessage = ({ data }: MessageEvent<Command>) => {
+  handle(data).catch(() => {
+    tables = undefined;
+    result = undefined;
+    send({
+      type: "error",
+      stage: "read",
+      message: "Could not read these files. Reopen them or try a smaller pair.",
+    });
+  });
+};
+send({ type: "ready", version: ENGINE_VERSION });
