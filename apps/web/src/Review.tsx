@@ -1,3 +1,4 @@
+import { ContextFields, contextError } from "./ContextFields.js";
 import { Identity } from "./Identity.js";
 import { Icon } from "./icons.js";
 import { Badge, sides } from "./common.js";
@@ -24,9 +25,13 @@ export function Review({
   back: () => void;
   compare: () => void;
 }) {
-  const valid = sides.every(
-    (side) => fields[side].key && fields[side].measure && fields[side].key !== fields[side].measure,
-  );
+  const error = contextError(fields);
+  const valid =
+    !error &&
+    sides.every(
+      (side) =>
+        fields[side].key && fields[side].measure && fields[side].key !== fields[side].measure,
+    );
   return (
     <div className="sheet">
       <div className="sources">
@@ -85,6 +90,7 @@ export function Review({
           );
         })}
       </div>
+      <ContextFields {...{ choices, setChoices, profiles, fields, change, error }} />
       <Identity
         choices={choices}
         setChoices={setChoices}

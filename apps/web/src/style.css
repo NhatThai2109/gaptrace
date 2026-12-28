@@ -437,6 +437,74 @@ dialog label,
   font-size: 0.9rem;
   font-weight: 660;
 }
+
+.context {
+  border-top: 1px solid var(--line);
+  padding: 9px 32px;
+  font-size: 0.91rem;
+}
+.context-toggle {
+  width: 100%;
+  text-align: left;
+  font-size: 1rem;
+  font-weight: 700;
+  min-height: 45px;
+}
+.context-toggle small {
+  margin-left: auto;
+  font-weight: 550;
+  text-align: right;
+}
+.context-toggle svg {
+  color: var(--blue);
+}
+.context-toggle[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+.context-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 54px;
+  margin: 13px 0;
+}
+.context-pair label {
+  display: block;
+  font-weight: 660;
+}
+.context-pair > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 13px;
+}
+.context-pair .badge {
+  height: 22px;
+  width: 22px;
+  font-size: 0.82rem;
+  border-radius: 6px;
+  margin-right: 3px;
+}
+.confirm-period {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  min-height: 40px;
+  font-weight: 700;
+}
+.confirm-period input {
+  margin: 0;
+  accent-color: var(--blue);
+  width: 17px;
+  height: 17px;
+}
+.context-error {
+  color: #923609;
+  font-weight: 650;
+}
+.context p {
+  margin-bottom: 9px;
+  overflow-wrap: anywhere;
+}
 .tolerance {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 170px;
@@ -553,6 +621,10 @@ dialog label,
 }
 .rule-order {
   margin-top: 5px;
+}
+.bound {
+  display: inline-block;
+  max-width: 100%;
 }
 .rule-detail {
   background: var(--quiet);
@@ -1124,5 +1196,23 @@ body:has(dialog[open]) {
   }
   .preview {
     padding: 13px;
+  }
+}
+@media (max-width: 720px) {
+  .context {
+    padding: 9px 17px;
+  }
+  .context-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .record dl > .event-field {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .event-field dd {
+    text-align: left;
   }
 }

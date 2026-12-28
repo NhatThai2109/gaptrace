@@ -17,6 +17,8 @@ export interface Source {
 export interface Fields {
   key: number;
   measure: number;
+  date: number;
+  category: number;
   format: "auto" | "dot" | "comma";
 }
 export interface Profile {
@@ -24,7 +26,7 @@ export interface Profile {
   count: number;
   suggestion: Fields;
 }
-export type Choices = Required<LedgerOptions>;
+export type Choices = Required<Omit<LedgerOptions, "windows">> & Pick<LedgerOptions, "windows">;
 export type Preview = KeyPreview & { nfcRisk: boolean; token: string };
 export type EntryNote = Extract<LedgerWarning, { entry: number }>["code"];
 export interface Summary {
@@ -52,6 +54,8 @@ export interface Item {
   notes: EntryNote[];
   copyOf: LedgerEntry["copyOf"];
   factor: LedgerEntry["factor"];
+  shift: LedgerEntry["shift"];
+  categorySupport: LedgerEntry["categorySupport"];
   delta: bigint;
 }
 export interface Page<T> {

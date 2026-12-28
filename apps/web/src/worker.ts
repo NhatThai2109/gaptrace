@@ -58,12 +58,17 @@ function profile(table: Table): Profile {
   return {
     headers: table.headers,
     count: table.rows.length,
-    suggestion: { key: key ?? 0, measure: measure ?? 0, format: "auto" },
+    suggestion: { key: key ?? 0, measure: measure ?? 0, date: 0, category: 0, format: "auto" },
   };
 }
 
 function mapping(fields: Fields) {
-  return { keys: [fields.key], measure: fields.measure };
+  return {
+    keys: [fields.key],
+    measure: fields.measure,
+    ...(fields.date && { date: fields.date }),
+    ...(fields.category && { category: fields.category }),
+  };
 }
 function format(decimal: "dot" | "comma"): AmountFormat {
   return { decimal, group: decimal === "dot" ? "comma" : "dot" };
@@ -121,9 +126,11 @@ function compare(files: Pair<Table>, { a, b }: Pair<Fields>, choices: Choices) {
       type: "error",
       stage: "compare",
       message:
-        ledger.issues[0]?.code === "invalid_tolerance"
-          ? `Enter a nonnegative rounding tolerance without grouping or extra leading zeros. ${precision}`
-          : "Could not verify the row assignments. Select the files again.",
+        ledger.issues[0]?.code === "invalid_windows"
+          ? "Check both reporting windows. Use valid dates with seconds and a UTC offset. Each end must follow its start."
+          : ledger.issues[0]?.code === "invalid_tolerance"
+            ? `Enter a nonnegative rounding tolerance without grouping or extra leading zeros. ${precision}`
+            : "Could not verify the row assignments. Select the files again.",
     });
   }
   const notes = new Map<number, EntryNote[]>();
@@ -196,6 +203,8 @@ function entries(
       notes: notes.get(index + 1) ?? [],
       copyOf: entry.copyOf,
       factor: entry.factor,
+      shift: entry.shift,
+      categorySupport: entry.categorySupport,
       cause: entry.cause,
       delta: entry.delta,
       amounts: { a: amount(input, entry, "a"), b: amount(input, entry, "b") },

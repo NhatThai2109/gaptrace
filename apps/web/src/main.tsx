@@ -34,7 +34,7 @@ const titles = {
   comparing: "Comparing rows",
 };
 type Stage = keyof typeof titles;
-const sampleFields: Fields = { key: 1, measure: 2, format: "dot" };
+const sampleFields: Fields = { key: 1, measure: 2, date: 0, category: 0, format: "dot" };
 const defaults: Choices = { grain: "posting", normalize: {}, tolerance: "0" };
 const empty: Selection = { a: null, b: null };
 
@@ -200,7 +200,7 @@ function Worksheet() {
         ? "Confirm the columns and how to compare repeated keys. Raw keys are the default."
         : sample.current
           ? "TradePulse sample · Synthetic promotion claims in thousands of VND."
-          : "The selected key and amount drive matching. Copy checks include every column.";
+          : "Select any key to check the source rows and the evidence behind its finding.";
   return (
     <>
       <header>
@@ -291,7 +291,10 @@ function Worksheet() {
               setStage("comparing");
               setError("");
               // Keep the editable posting draft out of a comparison of totals.
-              const active = choices.grain === "posting" ? choices : { ...choices, tolerance: "0" };
+              const active =
+                choices.grain === "posting"
+                  ? choices
+                  : { grain: choices.grain, normalize: choices.normalize, tolerance: "0" };
               send({ type: "compare", fields, choices: active });
             }}
           />

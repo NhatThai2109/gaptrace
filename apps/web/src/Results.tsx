@@ -1,3 +1,4 @@
+import { ContextEvidence, ContextNotes } from "./ContextEvidence.js";
 import { visibleKey, describeChoices } from "./Identity.js";
 import { Icon } from "./icons.js";
 import { Badge, Dialog, sides } from "./common.js";
@@ -7,6 +8,8 @@ const labels = {
   duplicate: "Duplicate copy",
   key_format: "Key formatting",
   matched: "Matched",
+  date_cutoff: "Reporting cutoff",
+  category_filter: "Absent category",
   sign: "Opposite signs",
   factor: "Constant factor",
   rounding: "Possible rounding",
@@ -19,15 +22,19 @@ const reasons = {
   duplicate:
     "A surplus row exactly matches a paired row in this file. The copies are interchangeable. Confirm the posting rule before removing anything.",
   key_format: "The selected transformations align different raw keys with equal amounts.",
-  matched: "The key and amount agree. Other columns were not compared.",
+  matched: "The key, amount and all other mapped fields agree.",
+  date_cutoff:
+    "This event falls within its own reporting window and outside the other one. All eligible one-sided postings fit their respective windows.",
+  category_filter:
+    "These rows are consistent with a category missing from one export. The difference alone cannot establish who applied a filter.",
   sign: "These postings have the same absolute amount and opposite signs. Check the sign convention in each source before changing either record.",
   factor:
     "The same ratio holds across all changed postings with nonzero amounts of the same sign. Check the source units and calculation rules before drawing a conclusion.",
   rounding:
     "The difference falls within the selected tolerance. Check the source precision to confirm whether rounding caused it.",
   changed: "The same key has different amounts. Check the source records for the reason.",
-  only_a: "This key appears only in A. Check whether B should include it.",
-  only_b: "This key appears only in B. Check whether A should include it.",
+  only_a: "This posting has no counterpart in B. Check whether B should include it.",
+  only_b: "This posting has no counterpart in A. Check whether A should include it.",
   unexplained:
     "These rows have no unambiguous posting assignment. Keep them together until you can confirm their identity.",
 };
@@ -107,13 +114,20 @@ export function RowEvidence({
       <h3 className="key">
         <bdi>{visibleKey(item.key)}</bdi>
       </h3>
-      <p>
-        {item.notes.includes("key_collision")
-          ? "Distinct raw keys in the same source collapsed into this key. No rows were paired."
-          : item.notes.includes("within_key_offset")
-            ? "The group totals agree but the underlying amounts differ. No item-level result can be inferred."
-            : reasons[item.cause]}
-      </p>
+      {!item.notes.includes("context_conflict") && (
+        <p>
+          {item.notes.includes("key_collision")
+            ? "Distinct raw keys in the same source collapsed into this key. No rows were paired."
+            : item.notes.includes("within_key_offset")
+              ? "The group totals agree but the underlying amounts differ. No item-level result can be inferred."
+              : item.cause === "date_cutoff" && item.shift
+                ? "Event times differ by a constant offset. Both amounts agree."
+                : item.cause === "unexplained" && item.notes.includes("metadata_mismatch")
+                  ? "The amounts agree, but the mapped fields do not fully reconcile."
+                  : reasons[item.cause]}
+        </p>
+      )}
+      <ContextEvidence item={item} summary={summary} />
       {factor && (
         <div className="rule-detail">
           <strong>
@@ -160,7 +174,7 @@ export function RowEvidence({
           <h3>{side.toUpperCase() + row}</h3>
           <dl>
             {profiles[side].headers.map((header, i) => (
-              <div key={header}>
+              <div key={header} className={fields[side].date === i + 1 ? "event-field" : undefined}>
                 <dt>
                   <bdi>{header}</bdi>
                 </dt>
@@ -236,6 +250,18 @@ export function Results({
               {profiles[side].count === 1 ? "row" : "rows"} ·{" "}
               <bdi>{profiles[side].headers[fields[side].key - 1]}</bdi> /{" "}
               <bdi>{profiles[side].headers[fields[side].measure - 1]}</bdi>
+              {fields[side].date > 0 && (
+                <>
+                  {" "}
+                  · Time <bdi>{profiles[side].headers[fields[side].date - 1]}</bdi>
+                </>
+              )}
+              {fields[side].category > 0 && (
+                <>
+                  {" "}
+                  · Category <bdi>{profiles[side].headers[fields[side].category - 1]}</bdi>
+                </>
+              )}
             </p>
           </div>
         ))}
@@ -266,6 +292,9 @@ export function Results({
               ? "Tolerance off"
               : `Tolerance ${amount(s.toleranceUnits, s.scale)}`}
           </span>
+          {fields.a.date > 0 && s.choices.grain === "posting" && (
+            <span>{s.choices.windows ? "Windows confirmed" : "Windows unconfirmed"}</span>
+          )}
           {s.repeatedCount > 0 && (
             <strong>
               {s.repeatedCount} non-unique {s.repeatedCount === 1 ? "key" : "keys"}
@@ -282,6 +311,13 @@ export function Results({
             Priority for changed pairs · Opposite signs → Constant factor → Possible rounding →
             Value changed
           </p>
+        )}
+        {Boolean(fields.a.date || fields.a.category) && (
+          <div className="rule-order">
+            {s.choices.grain === "posting"
+              ? "One-sided entries · Reporting cutoff → Absent category → Only in A or B. Conflicts and hints add no explained amount."
+              : "Time and category patterns are off for totals by key."}
+          </div>
         )}
         {s.unknownGross && <p>Item-level gross is unknown.</p>}
       </div>
@@ -331,7 +367,10 @@ export function Results({
                   </button>
                 </th>
                 <td>
-                  <span className={`tag ${item.cause}`}>{labels[item.cause]}</span>
+                  <span className={`tag ${item.cause}`}>
+                    {item.cause === "date_cutoff" && item.shift ? "Time shift" : labels[item.cause]}
+                  </span>
+                  <ContextNotes item={item} />
                   {item.factor && (
                     <small>
                       {item.notes.includes("factor_hint") ? "Ratio hint · " : "B/A = "}

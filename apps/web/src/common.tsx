@@ -49,7 +49,8 @@ export function Guide({ close }: { close: () => void }) {
         <p>
           Choose one key and one amount per side. Check that the periods and units agree. Keys start
           in raw mode. Preview any changes before comparing. A key collision keeps all affected rows
-          together.
+          together. To check event times or categories, map the same field in both files. Confirm
+          reporting windows only when you know the periods used for both exports.
         </p>
         <h3>3. Inspect differences</h3>
         <p>

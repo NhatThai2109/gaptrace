@@ -597,18 +597,18 @@ test("B09 an absent category needs a matched control and three keys", async (t) 
 
 test("B09 conflicting date and category patterns stay tentative at 375px", async (t) => {
   const page = await worksheet(t, 375);
-  const shared = "id,amount,region,at\ns,42,D,2026-11-10T00:00:00Z";
-  const a =
-    shared +
-    "\nx,9,C,2026-10-31T17:00:00Z\ny,2,C,2026-10-31T18:00:00Z\nz,-11,C,2026-10-31T19:00:00Z";
-  await select(page, fixture("a.csv", a), fixture("b.csv", shared));
+  await select(
+    page,
+    "fixtures/context/claims/submission.csv",
+    "fixtures/context/claims/staging.csv",
+  );
   await contextFields(page, "4", "3");
   await november(page);
   await accessible(page);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await contextMetrics(page, ["0", "22", "22", "0", "0"]);
   assert.equal(await page.getByText("Conflicting signals", { exact: true }).count(), 3);
-  await button(page, "Inspect x").press("Enter");
+  await button(page, "Inspect CL-102").press("Enter");
   await see(
     page,
     "The window and the absent category both fit these rows. Neither contributes to explained gross.",
@@ -616,6 +616,17 @@ test("B09 conflicting date and category patterns stay tentative at 375px", async
   await see(page, "3 independent keys in this category");
   await accessible(page);
   assert.ok(await page.locator("dialog").evaluate((el) => el.scrollWidth <= el.clientWidth));
+  await page.keyboard.press("Escape");
+  await button(page, "Edit columns").click();
+  for (const side of ["A", "B"]) {
+    await page.getByLabel(`Category ${side}`, { exact: true }).selectOption("0");
+  }
+  await contextMetrics(page, ["0", "22", "22", "22", "0"]);
+  assert.equal(await page.getByText("Reporting cutoff", { exact: true }).count(), 3);
+  await button(page, "Edit columns").click();
+  await page.getByLabel("Totals by key").check();
+  await contextMetrics(page, ["0", "22", "22", "0", "0"]);
+  await see(page, "Time and category patterns are off for totals by key.");
 });
 
 test("B09 shifts retain zero-gross alerts and changing the date mapping clears confirmations", async (t) => {
