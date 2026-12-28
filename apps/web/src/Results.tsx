@@ -1,23 +1,12 @@
+import { useLayoutEffect, useRef } from "react";
+import { Bridge } from "./Bridge.js";
+import { amount, coverage, findingOf, labels, type Filter } from "./waterfall.js";
 import { ContextEvidence, ContextNotes } from "./ContextEvidence.js";
 import { visibleKey, describeChoices } from "./Identity.js";
 import { Icon } from "./icons.js";
-import { Badge, Dialog, sides } from "./common.js";
+import { Dialog } from "./common.js";
 import type { Evidence, Fields, Item, Page, Pair, Profile, Summary } from "./protocol.js";
 
-const labels = {
-  duplicate: "Duplicate copy",
-  key_format: "Key formatting",
-  matched: "Matched",
-  date_cutoff: "Reporting cutoff",
-  category_filter: "Absent category",
-  sign: "Opposite signs",
-  factor: "Constant factor",
-  rounding: "Possible rounding",
-  changed: "Value changed",
-  only_a: "Only in A",
-  only_b: "Only in B",
-  unexplained: "Unresolved",
-};
 const reasons = {
   duplicate:
     "A surplus row exactly matches a paired row in this file. The copies are interchangeable. Confirm the posting rule before removing anything.",
@@ -33,8 +22,10 @@ const reasons = {
   rounding:
     "The difference falls within the selected tolerance. Check the source precision to confirm whether rounding caused it.",
   changed: "The same key has different amounts. Check the source records for the reason.",
-  only_a: "This posting has no counterpart in B. Check whether B should include it.",
-  only_b: "This posting has no counterpart in A. Check whether A should include it.",
+  only_a:
+    "This posting has no counterpart in B. The reason is unknown. Check the import log or request a fresh export.",
+  only_b:
+    "This posting has no counterpart in A. The reason is unknown. Check the import log or request a fresh export.",
   unexplained:
     "These rows have no unambiguous posting assignment. Keep them together until you can confirm their identity.",
 };
@@ -44,15 +35,6 @@ function ratio({ numerator, denominator }: NonNullable<Item["factor"]>) {
   return denominator === 1n ? String(numerator) : `${numerator}/${denominator}`;
 }
 
-function amount(value: bigint | null, scale: number, signed = false) {
-  if (value === null) return "—";
-  const sign = value < 0n ? "−" : signed && value > 0n ? "+" : "";
-  const text = (value < 0n ? -value : value).toString().padStart(scale + 1, "0");
-  const point = text.length - scale;
-  return (
-    sign + digits.format(BigInt(text.slice(0, point))) + (scale ? `.${text.slice(point)}` : "")
-  );
-}
 function Pager({
   page,
   load,
@@ -197,6 +179,13 @@ export function RowEvidence({
 }
 
 function finding(s: Summary) {
+  if (
+    s.unresolvedCount &&
+    s.groups.every((g) => g.finding === "unexplained" || g.finding === "matched") &&
+    !s.offsetting &&
+    !s.zeroGross
+  )
+    return "All differences remain unresolved.";
   if (s.zeroGross) return "The amounts balance. Some keys still need review.";
   if (s.offsetting)
     return s.gap === 0n
@@ -218,7 +207,8 @@ export function Results({
   fields,
   edit,
   inspect,
-  filtered,
+  filter,
+  loading,
   load,
 }: {
   summary: Summary;
@@ -228,62 +218,59 @@ export function Results({
   fields: Pair<Fields>;
   edit: () => void;
   inspect: (item: Item) => void;
-  filtered: boolean;
-  load: (start: number, filtered: boolean) => void;
+  filter: Filter;
+  loading: boolean;
+  load: (start: number, filter: Filter) => void;
 }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  const previous = useRef(entries);
+  useLayoutEffect(() => {
+    if (previous.current !== entries) heading.current?.focus();
+    previous.current = entries;
+  }, [entries]);
+  const selected = filter === "all" || filter === "review" ? undefined : filter;
   return (
     <div className="sheet results">
       <div className={`finding${s.differences ? "" : " clean"}`}>
         {s.differences ? <Icon name="AlertTriangle" /> : <Icon name="CheckCircle2" />}
         <h2>{finding(s)}</h2>
       </div>
-      <div className="reports">
-        {sides.map((side) => (
-          <div key={side} className={`report ${side}`}>
-            <h3>
-              <Badge side={side} />
-              <bdi>{names[side]}</bdi>
-            </h3>
-            <strong>{amount(s.totals[side], s.scale)}</strong>
-            <p>
-              {profiles[side].count.toLocaleString("en-US")}{" "}
-              {profiles[side].count === 1 ? "row" : "rows"} ·{" "}
-              <bdi>{profiles[side].headers[fields[side].key - 1]}</bdi> /{" "}
-              <bdi>{profiles[side].headers[fields[side].measure - 1]}</bdi>
-              {fields[side].date > 0 && (
-                <>
-                  {" "}
-                  · Time <bdi>{profiles[side].headers[fields[side].date - 1]}</bdi>
-                </>
-              )}
-              {fields[side].category > 0 && (
-                <>
-                  {" "}
-                  · Category <bdi>{profiles[side].headers[fields[side].category - 1]}</bdi>
-                </>
-              )}
-            </p>
-          </div>
-        ))}
-      </div>
       <dl className="metrics">
         {[
-          ["Net difference", amount(s.gap, s.scale, true)],
-          ["Grouped gross", amount(s.gross, s.scale)],
-          ["Located", amount(s.located, s.scale)],
-          ["Explained", amount(s.explained, s.scale)],
-          ["Unresolved groups", String(s.unresolvedCount)],
-        ].map(([name, value]) => (
+          { name: "Net difference", value: amount(s.gap, s.scale, true) },
+          { name: "Grouped gross", value: amount(s.gross, s.scale) },
+          {
+            name: "Located",
+            value: amount(s.located, s.scale),
+            share: coverage(s.located, s.gross),
+          },
+          {
+            name: "Explained",
+            value: amount(s.explained, s.scale),
+            share: coverage(s.explained, s.gross),
+          },
+          { name: "Unresolved groups", value: String(s.unresolvedCount) },
+        ].map(({ name, value, share }) => (
           <div key={name}>
-            <dt>{name}</dt>
+            <dt>
+              {name}
+              {share && (
+                <>
+                  {" "}
+                  <span className="coverage">{share}</span>
+                </>
+              )}
+            </dt>
             <dd>{value}</dd>
           </div>
         ))}
       </dl>
+      <Bridge {...{ s, profiles, names, fields, edit }} select={(finding) => load(0, finding)} />
       <div className="explanation">
         <p>
           Net is B minus A. Grouped gross adds the absolute differences per entry. Located excludes
-          unresolved groups. Explained counts only supported patterns.
+          unresolved groups. Explained counts only supported patterns. Both percentages use grouped
+          gross{s.gross === 0n ? " and are unavailable at zero gross" : ""}.
         </p>
         <div className="run-rules">
           <span>{describeChoices(s.choices)}</span>
@@ -308,8 +295,17 @@ export function Results({
         </div>
         {s.choices.grain === "posting" && (
           <p className="rule-order">
+            Check identity and collisions first, then common rows and surplus copies.
+            <br />
             Priority for changed pairs · Opposite signs → Constant factor → Possible rounding →
             Value changed
+            {fields.a.date > 0 && (
+              <>
+                <br />
+                Equal amounts · Key formatting → Supported time shift. Conflicting fields stay
+                unresolved.
+              </>
+            )}
           </p>
         )}
         {Boolean(fields.a.date || fields.a.category) && (
@@ -322,82 +318,93 @@ export function Results({
         {s.unknownGross && <p>Item-level gross is unknown.</p>}
       </div>
       <div className="toolbar">
-        <h2>Key breakdown</h2>
-        <button type="button" className="plain" onClick={edit}>
-          <Icon name="Settings2" />
-          Edit columns
-        </button>
+        <h2 id="entries" tabIndex={-1} ref={heading}>
+          Key breakdown{selected && ` · ${labels[selected]}`}
+        </h2>
+        {selected && !loading && (
+          <button type="button" className="plain" onClick={() => load(0, "all")}>
+            Show all entries
+          </button>
+        )}
       </div>
       <div className="filter">
-        <label>
-          <input
-            type="checkbox"
-            checked={filtered}
-            disabled={!s.differences}
-            onChange={(e) => load(0, e.target.checked)}
-          />
-          Needs review only ({s.differences})
-        </label>
+        {!selected && (
+          <label>
+            <input
+              type="checkbox"
+              checked={filter === "review"}
+              disabled={!s.differences}
+              onChange={(e) => load(0, e.target.checked ? "review" : "all")}
+            />
+            Needs review only ({s.differences})
+          </label>
+        )}
         <span>Select a key to inspect rows</span>
       </div>
-      <table aria-label="Amounts by comparison entry">
-        <thead>
-          <tr>
-            <th scope="col">Key</th>
-            <th scope="col">Finding</th>
-            <th scope="col">Amount A</th>
-            <th scope="col">Amount B</th>
-            <th scope="col">B − A</th>
-          </tr>
-        </thead>
-        <tbody>
-          {entries.items.map((item) => {
-            const key = visibleKey(item.key);
-            return (
-              <tr key={item.id}>
-                <th scope="row">
-                  <button
-                    type="button"
-                    className="plain key"
-                    aria-label={`Inspect ${key}${item.notes.includes("repeated_key") ? `, entry ${item.id}` : ""}`}
-                    onClick={() => inspect(item)}
-                  >
-                    <bdi>{key}</bdi>
-                    <Icon name="ChevronRight" />
-                  </button>
-                </th>
-                <td>
-                  <span className={`tag ${item.cause}`}>
-                    {item.cause === "date_cutoff" && item.shift ? "Time shift" : labels[item.cause]}
-                  </span>
-                  <ContextNotes item={item} />
-                  {item.factor && (
-                    <small>
-                      {item.notes.includes("factor_hint") ? "Ratio hint · " : "B/A = "}
-                      {ratio(item.factor)}
-                    </small>
-                  )}
-                  {item.notes.includes("within_tolerance") && <small>Also within tolerance</small>}
-                  {item.notes.includes("key_collision") ? (
-                    <small>Key collision</small>
-                  ) : item.notes.includes("within_key_offset") ? (
-                    <small>Offset within key</small>
-                  ) : item.notes.includes("repeated_key") ? (
-                    <small>Repeated key</small>
-                  ) : null}
-                  {item.notes.includes("key_format") && item.cause !== "key_format" && (
-                    <small>Keys reformatted</small>
-                  )}
-                </td>
-                <td data-label="Amount A">{amount(item.amounts.a, s.scale)}</td>
-                <td data-label="Amount B">{amount(item.amounts.b, s.scale)}</td>
-                <td data-label="B − A">{amount(item.delta, s.scale, true)}</td>
+      {loading ? (
+        <p role="status">Loading entries…</p>
+      ) : (
+        <>
+          <table className="entry-table" aria-label="Amounts by comparison entry">
+            <thead>
+              <tr>
+                <th scope="col">Key</th>
+                <th scope="col">Finding</th>
+                <th scope="col">Amount A</th>
+                <th scope="col">Amount B</th>
+                <th scope="col">B − A</th>
               </tr>
-            );
-          })}
-        </tbody>
-      </table>
-      <Pager page={entries} load={(start) => load(start, filtered)} size={20} />
+            </thead>
+            <tbody>
+              {entries.items.map((item) => {
+                const key = visibleKey(item.key);
+                return (
+                  <tr key={item.id}>
+                    <th scope="row">
+                      <button
+                        type="button"
+                        className="plain key"
+                        aria-label={`Inspect ${key}${item.notes.includes("repeated_key") ? `, entry ${item.id}` : ""}`}
+                        onClick={() => inspect(item)}
+                      >
+                        <bdi>{key}</bdi>
+                        <Icon name="ChevronRight" />
+                      </button>
+                    </th>
+                    <td>
+                      <span className={`tag ${item.cause}`}>{labels[findingOf(item)]}</span>
+                      <ContextNotes item={item} />
+                      {item.factor && (
+                        <small>
+                          {item.notes.includes("factor_hint") ? "Ratio hint · " : "B/A = "}
+                          {ratio(item.factor)}
+                        </small>
+                      )}
+                      {item.notes.includes("within_tolerance") && (
+                        <small>Also within tolerance</small>
+                      )}
+                      {item.notes.includes("key_collision") ? (
+                        <small>Key collision</small>
+                      ) : item.notes.includes("within_key_offset") ? (
+                        <small>Offset within key</small>
+                      ) : item.notes.includes("repeated_key") ? (
+                        <small>Repeated key</small>
+                      ) : null}
+                      {item.notes.includes("key_format") && item.cause !== "key_format" && (
+                        <small>Keys reformatted</small>
+                      )}
+                    </td>
+                    <td data-label="Amount A">{amount(item.amounts.a, s.scale)}</td>
+                    <td data-label="Amount B">{amount(item.amounts.b, s.scale)}</td>
+                    <td data-label="B − A">{amount(item.delta, s.scale, true)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          <Pager page={entries} load={(start) => load(start, filter)} size={20} />
+        </>
+      )}
     </div>
   );
 }

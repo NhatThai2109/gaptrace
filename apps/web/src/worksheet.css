@@ -1,0 +1,237 @@
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.cancelled {
+  margin-bottom: 16px;
+  color: var(--muted);
+  font-weight: 620;
+}
+#entries {
+  scroll-margin-block: 24px;
+}
+#entries:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+.coverage {
+  display: inline-block;
+  margin-left: 3px;
+  color: #175848;
+  font-weight: 720;
+  font-size: 0.84rem;
+}
+.metrics dd {
+  font-size: 1.35rem;
+}
+.bridge {
+  padding-top: 17px;
+}
+.bridge > p {
+  font-size: 0.9rem;
+  margin-bottom: 15px;
+}
+.toolbar button {
+  flex-shrink: 0;
+  color: var(--blue);
+}
+.waterfall {
+  --rise: #06785d;
+  --fall: #ac4123;
+}
+.waterfall th,
+.waterfall td {
+  padding: 9px 11px;
+}
+.waterfall th:first-child {
+  width: 26%;
+}
+.waterfall th:nth-child(2) {
+  width: 32%;
+  text-align: center;
+}
+.waterfall tbody tr {
+  position: relative;
+  border-top: 0;
+  border-bottom: 1px solid var(--line);
+}
+.source-total {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+}
+.source-total .badge {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  font-size: 0.9rem;
+}
+.waterfall small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 520;
+  margin-top: 2px;
+}
+.cause-link {
+  text-align: left;
+  color: var(--blue);
+  min-height: 25px;
+  gap: 4px;
+  line-height: 1.35;
+}
+.cause-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.waterfall tr:has(.cause-link:hover, .cause-link:focus-visible) {
+  background: #f2f6ff;
+}
+.waterfall .track {
+  position: relative;
+  padding: 0;
+  color: var(--tone, #506586);
+  pointer-events: none;
+}
+.track svg {
+  position: absolute;
+  inset: 0;
+}
+.axis {
+  stroke: #8999af;
+}
+.connector {
+  stroke: #637894;
+  stroke-dasharray: 3 3;
+  stroke-width: 1.5;
+}
+.waterfall .up {
+  --tone: var(--rise);
+}
+.waterfall .down {
+  --tone: var(--fall);
+}
+.waterfall [data-number="Change"] {
+  color: var(--tone, var(--muted));
+  font-weight: 710;
+}
+.waterfall [data-number="Balance"] {
+  font-weight: 735;
+}
+.waterfall :is(.a, .b) [data-number="Change"] {
+  color: var(--muted);
+  font-weight: 500;
+}
+.matched-link {
+  gap: 4px;
+  font-size: 0.88rem;
+  color: var(--blue);
+}
+.results .explanation {
+  padding: 14px 0;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.bridge:has(.matched-link) + .explanation {
+  padding-top: 0;
+}
+.rule-order {
+  color: var(--muted);
+}
+@media (max-width: 900px) {
+  .waterfall th:first-child {
+    width: 29%;
+  }
+  .waterfall th:nth-child(2) {
+    width: 23%;
+  }
+  .metrics dd {
+    font-size: 1.15rem;
+  }
+}
+@media (max-width: 720px) {
+  .coverage {
+    font-size: 0.79rem;
+  }
+  .metrics > div:last-child {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .metrics > div:last-child dd {
+    margin: 0;
+    font-size: 0.94rem;
+  }
+  .bridge {
+    padding-top: 12px;
+  }
+  .bridge > p {
+    margin-top: 6px;
+    margin-bottom: 10px;
+    font-size: 0.86rem;
+  }
+  .waterfall,
+  .waterfall tbody {
+    display: block;
+  }
+  .waterfall tbody tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px 10px;
+    padding: 10px 0;
+  }
+  .waterfall th:first-child {
+    grid-column: 1 / -1;
+    padding: 0;
+    width: 100%;
+  }
+  .waterfall th > small {
+    display: inline;
+    margin-left: 7px;
+  }
+  .waterfall .track {
+    height: 28px;
+    grid-column: 1 / -1;
+  }
+  .track .connector {
+    display: none;
+  }
+  .waterfall td[data-number] {
+    padding: 0;
+    font-size: 0.9rem;
+  }
+  .waterfall td[data-number]::before {
+    content: attr(data-number);
+    display: block;
+    font-weight: 520;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .waterfall :is(.a, .b) [data-number="Balance"] {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .waterfall :is(.a, .b) :is([data-number="Gross"], [data-number="Change"]) {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+  }
+  .waterfall [data-number="Change"] {
+    text-align: left;
+  }
+  .waterfall [data-number="Gross"] {
+    text-align: center;
+  }
+}

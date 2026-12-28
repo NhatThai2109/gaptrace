@@ -90,7 +90,10 @@ test("offline sample and real file imports give the same grouped evidence at 375
   await button(page, "Try a sample").click();
   for (const mode of ["sample", "files"]) {
     await see(page, "Comparison results");
-    assert.equal(await page.getByText("230.00", { exact: true }).count(), 2);
+    assert.equal(
+      await bridge(page).locator(".a, .b").getByText("230.00", { exact: true }).count(),
+      2,
+    );
     await see(page, "250.00");
     await see(page, "Duplicate copy");
     assert.deepEqual(await page.locator("dl.metrics dd").allTextContents(), [
@@ -182,7 +185,7 @@ test("identical repeated inputs pair once per copy and still warn about non-uniq
   await button(page, "Compare files").click();
   await see(page, "1 non-unique key");
   await see(page, "Amounts match. Review repeated keys.");
-  assert.equal(await page.getByText("Matched", { exact: true }).count(), 2);
+  assert.equal(await breakdown(page).getByText("Matched", { exact: true }).count(), 2);
   for (const n of [1, 2]) {
     await button(page, `Inspect x, entry ${n}`).click();
     for (const ref of ["A", "B"]) await see(page, `${ref}${n}`);
@@ -199,7 +202,7 @@ test("zero-valued records, padding and invisible key characters remain distingui
   );
   await button(page, "Compare files").click();
   await see(page, "Only in B");
-  const keys = await page.locator("tbody th button").allTextContents();
+  const keys = await breakdown(page).locator("tbody th button").allTextContents();
   assert.deepEqual(keys, ["x", '" y"', '"x\\u200b"', "y"]);
   await see(page, "The amounts balance. Some keys still need review.");
   await button(page, 'Inspect "x\\u200b"').click();
@@ -367,7 +370,7 @@ test("opposite postings stay visible at zero net and totals mode withdraws the s
   await page.getByLabel("Trim spaces and tabs").check();
   await button(page, "Compare files").click();
   await see(page, "Equal totals hide offsetting differences.");
-  const findings = page.getByText("Opposite signs", { exact: true });
+  const findings = breakdown(page).getByText("Opposite signs", { exact: true });
   assert.equal(await findings.count(), 2);
   await see(page, "Matched");
   await see(page, "Keys reformatted");
@@ -566,7 +569,7 @@ test("B09 November needs declared periods and survives malformed input, edits an
   await page.getByLabel("Window end A").fill("2026-12-01T00:00:00+07:00");
   await accessible(page);
   await contextMetrics(page, ["−30.00", "130.00", "130.00", "130.00", "0"]);
-  assert.equal(await page.getByText("Reporting cutoff", { exact: true }).count(), 2);
+  assert.equal(await breakdown(page).getByText("Reporting cutoff", { exact: true }).count(), 2);
   await button(page, "Inspect C04").click();
   await see(page, "2026-11-30T17:00:00Z");
   await page
@@ -586,7 +589,7 @@ test("B09 an absent category needs a matched control and three keys", async (t) 
   await select(page, fixture("a.csv", a), fixture("b.csv", b));
   await contextFields(page, undefined, "3");
   await contextMetrics(page, ["−4", "26", "26", "22", "0"]);
-  assert.equal(await page.getByText("Absent category", { exact: true }).count(), 3);
+  assert.equal(await breakdown(page).getByText("Absent category", { exact: true }).count(), 3);
   await see(page, "Category hint");
   await button(page, "Inspect w").click();
   await see(page, "1 independent key in this category");
@@ -623,7 +626,7 @@ test("B09 conflicting date and category patterns stay tentative at 375px", async
     await page.getByLabel(`Category ${side}`, { exact: true }).selectOption("0");
   }
   await contextMetrics(page, ["0", "22", "22", "22", "0"]);
-  assert.equal(await page.getByText("Reporting cutoff", { exact: true }).count(), 3);
+  assert.equal(await breakdown(page).getByText("Reporting cutoff", { exact: true }).count(), 3);
   await button(page, "Edit columns").click();
   await page.getByLabel("Totals by key").check();
   await contextMetrics(page, ["0", "22", "22", "0", "0"]);
@@ -646,7 +649,7 @@ test("B09 shifts retain zero-gross alerts and changing the date mapping clears c
   await page.getByLabel("Event time A").selectOption("3");
   await contextMetrics(page, ["0", "0", "0", "0", "0"]);
   await see(page, "The amounts balance. Some keys still need review.");
-  assert.equal(await page.getByText("Time shift", { exact: true }).count(), 3);
+  assert.equal(await breakdown(page).getByText("Time shift", { exact: true }).count(), 3);
   await button(page, "Inspect z").click();
   await see(page, "B − A = +7 h · 3 comparable keys");
 });
@@ -727,6 +730,7 @@ for (const width of [1280, 375]) {
     await button(page, "Inspect R03").waitFor();
     await button(page, "Edit columns").press("Enter");
     await page.getByLabel("Totals by key").check();
+    await page.locator(".review-footer .primary:enabled").waitFor();
     await button(page, "Compare files").press("Enter");
     await see(page, "Item-level gross is unknown.");
     assert.equal(await button(page, "Show Duplicate copy entries").count(), 0);
@@ -825,6 +829,7 @@ for (const width of [1280, 375]) {
       .getByLabel("Choose file A")
       .setInputFiles(fixture("a.csv", "id,amount,corrected\nx,1,4\nx,3,4"));
     await button(page, "Review columns").press("Enter");
+    await page.locator(".review-footer .primary:enabled").waitFor();
     await button(page, "Compare files").press("Enter");
     await see(page, "Unresolved");
     await see(page, "All differences remain unresolved.");
@@ -833,11 +838,13 @@ for (const width of [1280, 375]) {
     await button(page, "Edit columns").press("Enter");
     await page.getByLabel("Amount column A").selectOption("3");
     await page.getByLabel("Totals by key").check();
+    await page.locator(".review-footer .primary:enabled").waitFor();
     await button(page, "Compare files").press("Enter");
     await see(page, "Offset within key");
     assert.deepEqual(await page.locator(".coverage").allTextContents(), ["N/A", "N/A"]);
     await button(page, "Start over").click();
     await select(page, b, b);
+    await page.locator(".review-footer .primary:enabled").waitFor();
     await button(page, "Compare files").press("Enter");
     await see(page, "All selected keys and amounts match.");
     await fitsPage(page);

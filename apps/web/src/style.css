@@ -181,7 +181,6 @@ header {
 .pager,
 .alert,
 .finding,
-.report h3,
 .progress {
   display: flex;
   align-items: center;
@@ -256,8 +255,7 @@ dialog p {
   gap: 54px;
   padding: 27px 32px 32px;
 }
-.source,
-.report {
+.source {
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -277,8 +275,7 @@ dialog p {
   justify-content: space-between;
   margin-bottom: 16px;
 }
-.source h2,
-.report h3 {
+.source h2 {
   gap: 11px;
 }
 .badge {
@@ -578,36 +575,17 @@ dialog label,
   color: #12614f;
   background: #dcf8ef;
 }
-.reports,
-.metrics {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  padding: 22px 0;
-}
-.report {
-  background: var(--wash);
-  border: 1px solid var(--tint);
-  border-radius: 12px;
-  padding: 17px 20px;
-}
-.report strong {
-  display: block;
-  font-weight: 745;
-  font-size: 1.72rem;
-  letter-spacing: -0.04em;
-  margin: 9px 0 2px;
-}
-.report p,
 .metrics dt,
 .explanation,
 .filter {
   font-size: 0.88rem;
 }
 .metrics {
+  display: grid;
+  gap: 16px;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  border-block: 1px solid var(--line);
-  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+  padding: 20px 0;
 }
 .metrics dd {
   font-size: 1.17rem;
@@ -909,6 +887,9 @@ body:has(dialog[open]) {
     flex-direction: column-reverse;
     gap: 7px;
   }
+  .review-footer {
+    flex-direction: column;
+  }
   .note {
     font-size: 0.81rem;
   }
@@ -938,28 +919,14 @@ body:has(dialog[open]) {
   .results {
     padding: 14px;
   }
-  .reports,
   .metrics {
     gap: 12px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     padding: 13px 0;
   }
-  .report {
-    padding: 11px;
-  }
-  .report h3 {
-    display: block;
-    font-size: 0.91rem;
-  }
-  .report .badge {
-    display: grid;
-    margin-bottom: 6px;
-  }
-  .report strong,
   .metrics dd {
     font-size: 1.04rem;
   }
-  .report p,
   .metrics dt {
     font-size: 0.79rem;
   }
@@ -978,8 +945,8 @@ body:has(dialog[open]) {
   .filter {
     gap: 2px;
   }
-  table,
-  tbody {
+  .entry-table,
+  .entry-table tbody {
     display: block;
   }
   thead {
@@ -989,7 +956,7 @@ body:has(dialog[open]) {
     height: 1px;
     overflow: hidden;
   }
-  tbody tr {
+  .entry-table tbody tr {
     border-top: 1px solid var(--line);
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1012,7 +979,7 @@ body:has(dialog[open]) {
     color: var(--muted);
     flex: none;
   }
-  td:nth-child(2) {
+  .entry-table td:nth-child(2) {
     justify-self: end;
   }
   dialog {

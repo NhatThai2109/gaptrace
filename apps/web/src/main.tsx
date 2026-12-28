@@ -1,5 +1,7 @@
+import type { Filter } from "./waterfall.js";
 import "@fontsource-variable/plus-jakarta-sans";
 import "./style.css";
+import "./worksheet.css";
 import { Icon } from "./icons.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -50,7 +52,11 @@ function Worksheet() {
   const [preview, setPreview] = useState<Preview>();
   const [summary, setSummary] = useState<Summary>();
   const [entries, setEntries] = useState<Page<Item>>();
-  const [filtered, setFiltered] = useState(false);
+  const [filter, setFilter] = useState<Filter>("all");
+  const [cancelled, setCancelled] = useState(false);
+  const entryRequest = useRef(0);
+  const [loadingEntries, setLoadingEntries] = useState(false);
+  const rowRequest = useRef(0);
   const [detail, setDetail] = useState<{ item: Item; rows: Page<Evidence> }>();
   const [session, setSession] = useState(0);
   const worker = useRef<Worker | null>(null);
@@ -60,18 +66,24 @@ function Worksheet() {
   const alert = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (stage !== "files" || session > 0) title.current?.focus();
+  }, [stage, session]);
+  useEffect(() => {
     if (error) alert.current?.focus();
-    else if (stage !== "files" || session > 0) title.current?.focus();
-  }, [stage, session, error]);
+  }, [error]);
 
   const clearResult = useCallback(() => {
     requested.current = null;
     setDetail(undefined);
     setSummary(undefined);
     setEntries(undefined);
-    setFiltered(false);
+    setFilter("all");
+    setLoadingEntries(false);
+    entryRequest.current++;
+    rowRequest.current++;
   }, []);
-  function reset(next: Selection = empty) {
+  function reset(next: Selection = empty, wasCancelled = false) {
+    setCancelled(wasCancelled);
     worker.current?.terminate();
     worker.current = null;
     setReady(false);
@@ -98,6 +110,7 @@ function Worksheet() {
     setChoices(defaults);
     setPreview(undefined);
     clearResult();
+    setCancelled(false);
     setError("The local worker stopped. Start over to retry in a current browser.");
   }, [clearResult]);
   const send = useCallback(
@@ -138,6 +151,7 @@ function Worksheet() {
           setProfiles(data.profiles);
           if (sample.current) {
             const selected = { a: sampleFields, b: sampleFields };
+            setStage("comparing");
             setFields(selected);
             send({ type: "compare", fields: selected, choices: defaults });
           } else {
@@ -152,11 +166,15 @@ function Worksheet() {
           setStage("result");
           break;
         case "entries":
-          setEntries(data.entries);
+          if (data.request === entryRequest.current) {
+            setEntries(data.entries);
+            setLoadingEntries(false);
+          }
           break;
         case "rows": {
           const item = requested.current;
-          if (item?.id === data.id) setDetail({ item, rows: data.rows });
+          if (data.request === rowRequest.current && item?.id === data.id)
+            setDetail({ item, rows: data.rows });
           break;
         }
         case "error":
@@ -184,6 +202,7 @@ function Worksheet() {
 
   function read(files: Pair<Source>, isSample = false) {
     setSources(files);
+    setCancelled(false);
     sample.current = isSample;
     setStage("reading");
     setError("");
@@ -244,17 +263,23 @@ function Worksheet() {
           <div className="sheet progress">
             <Icon name="LoaderCircle" className="spin" />
             <p role="status">Processing locally in this tab…</p>
-            <button type="button" className="secondary" onClick={() => reset()}>
+            <button type="button" className="secondary" onClick={() => reset(empty, true)}>
               Cancel
             </button>
           </div>
         )}
-        {!ready && !error && <p role="status">Starting local processing…</p>}
+        {cancelled && (
+          <p role="status" className="cancelled">
+            Comparison cancelled. Files and results cleared.
+          </p>
+        )}
+        {!cancelled && !ready && !error && <p role="status">Starting local processing…</p>}
         {ready && stage === "files" && (
           <Inputs
             sources={sources}
             change={(next) => {
               setSources(next);
+              setCancelled(false);
               setError("");
             }}
             read={() => {
@@ -310,14 +335,17 @@ function Worksheet() {
               clearResult();
               setStage("review");
             }}
-            filtered={filtered}
-            load={(start, only) => {
-              setFiltered(only);
-              send({ type: "entries", start, differences: only });
+            loading={loadingEntries}
+            filter={filter}
+            load={(start, next) => {
+              setFilter(next);
+              setLoadingEntries(true);
+              requested.current = null;
+              send({ type: "entries", start, filter: next, request: ++entryRequest.current });
             }}
             inspect={(item) => {
               requested.current = item;
-              send({ type: "rows", id: item.id, start: 0 });
+              send({ type: "rows", id: item.id, start: 0, request: ++rowRequest.current });
             }}
           />
         )}
@@ -327,7 +355,9 @@ function Worksheet() {
             summary={summary}
             {...detail}
             profiles={profiles}
-            load={(start) => send({ type: "rows", id: detail.item.id, start })}
+            load={(start) =>
+              send({ type: "rows", id: detail.item.id, start, request: ++rowRequest.current })
+            }
             close={() => {
               requested.current = null;
               setDetail(undefined);

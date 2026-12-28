@@ -1,6 +1,6 @@
 import { Icon } from "./icons.js";
-import { useRef, useState } from "react";
-import { Badge, Dialog, sides } from "./common.js";
+import { useLayoutEffect, useRef, useState } from "react";
+import { Badge, Dialog } from "./common.js";
 import type { Pair, Side, Source } from "./protocol.js";
 
 export type Selection = Pair<Source | null>;
@@ -90,12 +90,19 @@ function SourceControl({
   change: (source: Source | null) => void;
 }) {
   const chooser = useRef<HTMLInputElement>(null);
+  const fileAction = useRef<HTMLButtonElement>(null);
+  const restore = useRef(false);
+  useLayoutEffect(() => {
+    if (restore.current) fileAction.current?.focus();
+    restore.current = false;
+  });
   const [drag, setDrag] = useState(false);
   const [paste, setPaste] = useState(false);
   const [invalid, setInvalid] = useState(false);
   const letter = side.toUpperCase();
   const update = (next: Source | null) => {
     setInvalid(false);
+    restore.current = Boolean(next) !== Boolean(source);
     change(next);
   };
   function pick(files: FileList | null) {
@@ -142,6 +149,7 @@ function SourceControl({
             <button
               type="button"
               className="icon"
+              ref={fileAction}
               aria-label={`Remove file ${letter}`}
               onClick={() => update(null)}
             >
@@ -180,6 +188,7 @@ function SourceControl({
             setDrag(false);
             pick(e.dataTransfer.files);
           }}
+          ref={fileAction}
           aria-label={`Browse for file ${letter}`}
         >
           <Paper />
@@ -266,14 +275,7 @@ export function Inputs({
     <>
       <div className="sheet">
         <div className="sources">
-          {sides.map((side) => (
-            <SourceControl
-              key={side}
-              side={side}
-              source={sources[side]}
-              change={(value) => change({ ...sources, [side]: value })}
-            />
-          ))}
+          <SourceControl side="a" source={sources.a} change={(a) => change({ ...sources, a })} />
           <button
             type="button"
             className="icon swap"
@@ -284,6 +286,7 @@ export function Inputs({
           >
             <Icon name="ArrowLeftRight" />
           </button>
+          <SourceControl side="b" source={sources.b} change={(b) => change({ ...sources, b })} />
         </div>
         <div className="footer">
           <span className="note">

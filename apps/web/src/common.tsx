@@ -1,5 +1,5 @@
 import { Icon } from "./icons.js";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import type { Side } from "./protocol.js";
 
 export const sides = ["a", "b"] as const;
@@ -17,13 +17,20 @@ export function Dialog({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
     return () => dialog?.close();
   }, []);
   return (
-    <dialog ref={ref} aria-label={title} onCancel={close}>
+    <dialog
+      ref={ref}
+      aria-label={title}
+      onCancel={(e) => {
+        e.preventDefault();
+        close();
+      }}
+    >
       <div className="dialog-head">
         <h2>{title}</h2>
         <button type="button" className="icon" aria-label="Close" onClick={close}>
@@ -56,7 +63,9 @@ export function Guide({ close }: { close: () => void }) {
         <p>
           Individual postings pair common rows first. A surplus needs an identical paired row in the
           same file, including every column, to qualify as a copy. Use totals by key for multiple
-          legitimate lines. Select a key to see the original rows.
+          legitimate lines. The waterfall adds each signed change to A. Gross keeps both sides of an
+          offset visible. Select a finding to narrow the key list, then a key to see the original
+          rows.
         </p>
         <h3>Your files stay here</h3>
         <p>

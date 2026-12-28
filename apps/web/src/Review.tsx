@@ -118,7 +118,7 @@ export function Review({
           onChange={(e) => setChoices({ ...choices, tolerance: e.target.value })}
         />
       </div>
-      <div className="footer">
+      <div className="footer review-footer">
         <button type="button" className="plain" onClick={back}>
           <Icon name="ArrowLeft" />
           Back to files
