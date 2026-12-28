@@ -519,3 +519,122 @@ test("six adjustments cancel, with one cent shared by factor and tolerance count
   await see(page, "Ratio hint · 3/2");
   assert.deepEqual(await metrics.allTextContents(), ["0.00", "100.12", "100.12", "0.02", "0"]);
 });
+
+async function contextFields(page, date, category) {
+  await page.getByText("Event time and category", { exact: true }).click();
+  for (const side of ["A", "B"]) {
+    if (date) await page.getByLabel(`Event time ${side}`, { exact: true }).selectOption(date);
+    if (category) await page.getByLabel(`Category ${side}`, { exact: true }).selectOption(category);
+  }
+}
+async function november(page) {
+  await page.getByLabel("Use confirmed reporting windows").check();
+  for (const side of ["A", "B"]) {
+    const zone = side === "A" ? "+07:00" : "Z";
+    await page.getByLabel(`Window start ${side}`).fill(`2026-11-01T00:00:00${zone}`);
+    await page.getByLabel(`Window end ${side}`).fill(`2026-12-01T00:00:00${zone}`);
+  }
+}
+async function contextMetrics(page, expected) {
+  await button(page, "Compare files").click();
+  await see(page, "Comparison results");
+  assert.deepEqual(await page.locator("dl.metrics dd").allTextContents(), expected);
+}
+
+test("B09 November needs declared periods and survives malformed input, edits and offline use", async (t) => {
+  const page = await worksheet(t);
+  await page.context().setOffline(true);
+  await select(page, "fixtures/understand/cutoff/a.csv", "fixtures/understand/cutoff/b.csv");
+  await contextFields(page, "2");
+  const raw = ["−30.00", "130.00", "130.00", "0.00", "0"];
+  await contextMetrics(page, raw);
+  await see(page, "Only in A");
+  await see(page, "Cutoff hint");
+  await button(page, "Inspect C01").click();
+  await see(
+    page,
+    "This time falls outside the other file’s observed range. Confirm both reporting windows before attributing the difference.",
+  );
+  await page.keyboard.press("Escape");
+  await button(page, "Edit columns").click();
+  await november(page);
+  await page.getByLabel("Window end A").fill("2026-11-31T00:00:00Z");
+  await button(page, "Compare files").click();
+  await page.getByRole("alert").filter({ hasText: "Check both reporting windows" }).waitFor();
+  assert.equal(await page.locator("dl.metrics").count(), 0);
+  await page.getByLabel("Window end A").fill("2026-12-01T00:00:00+07:00");
+  await accessible(page);
+  await contextMetrics(page, ["−30.00", "130.00", "130.00", "130.00", "0"]);
+  assert.equal(await page.getByText("Reporting cutoff", { exact: true }).count(), 2);
+  await button(page, "Inspect C04").click();
+  await see(page, "2026-11-30T17:00:00Z");
+  await page
+    .getByRole("dialog")
+    .getByText(/2026-12-01T00:00:00\+07:00/)
+    .waitFor();
+  await page.keyboard.press("Escape");
+  await button(page, "Edit columns").click();
+  await page.getByLabel("Use confirmed reporting windows").uncheck();
+  await contextMetrics(page, raw);
+});
+
+test("B09 an absent category needs a matched control and three keys", async (t) => {
+  const page = await worksheet(t);
+  const a = "id,amount,region\ns,42,D\nx,9,C\ny,2,C\nz,-11,C\nw,4,Rare";
+  const b = "id,amount,region\ns,42,D";
+  await select(page, fixture("a.csv", a), fixture("b.csv", b));
+  await contextFields(page, undefined, "3");
+  await contextMetrics(page, ["−4", "26", "26", "22", "0"]);
+  assert.equal(await page.getByText("Absent category", { exact: true }).count(), 3);
+  await see(page, "Category hint");
+  await button(page, "Inspect w").click();
+  await see(page, "1 independent key in this category");
+  await page.keyboard.press("Escape");
+  await button(page, "Inspect z").click();
+  await see(page, "3 independent keys in this category");
+  await see(page, "C");
+});
+
+test("B09 conflicting date and category patterns stay tentative at 375px", async (t) => {
+  const page = await worksheet(t, 375);
+  const shared = "id,amount,region,at\ns,42,D,2026-11-10T00:00:00Z";
+  const a =
+    shared +
+    "\nx,9,C,2026-10-31T17:00:00Z\ny,2,C,2026-10-31T18:00:00Z\nz,-11,C,2026-10-31T19:00:00Z";
+  await select(page, fixture("a.csv", a), fixture("b.csv", shared));
+  await contextFields(page, "4", "3");
+  await november(page);
+  await accessible(page);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await contextMetrics(page, ["0", "22", "22", "0", "0"]);
+  assert.equal(await page.getByText("Conflicting signals", { exact: true }).count(), 3);
+  await button(page, "Inspect x").press("Enter");
+  await see(
+    page,
+    "The window and the absent category both fit these rows. Neither contributes to explained gross.",
+  );
+  await see(page, "3 independent keys in this category");
+  await accessible(page);
+  assert.ok(await page.locator("dialog").evaluate((el) => el.scrollWidth <= el.clientWidth));
+});
+
+test("B09 shifts retain zero-gross alerts and changing the date mapping clears confirmations", async (t) => {
+  const page = await worksheet(t);
+  const data = (h) =>
+    `id,amount,event,booked\n${["x", "y", "z"].map((key, i) => `${key},${i},2026-11-15T${h}:00:00Z,2026-11-16T00:00:00Z`).join("\n")}`;
+  await select(page, fixture("a.csv", data("01")), fixture("b.csv", data("08")));
+  await contextFields(page, "3");
+  await november(page);
+  await page.getByLabel("Event time A").selectOption("4");
+  assert.equal(await page.getByLabel("Use confirmed reporting windows").isChecked(), false);
+  await page.getByLabel("Event time A").selectOption("2");
+  assert.ok(await button(page, "Compare files").isDisabled());
+  await page.getByLabel("Event time A").selectOption("0");
+  assert.ok(await button(page, "Compare files").isDisabled());
+  await page.getByLabel("Event time A").selectOption("3");
+  await contextMetrics(page, ["0", "0", "0", "0", "0"]);
+  await see(page, "The amounts balance. Some keys still need review.");
+  assert.equal(await page.getByText("Time shift", { exact: true }).count(), 3);
+  await button(page, "Inspect z").click();
+  await see(page, "B − A = +7 h · 3 comparable keys");
+});
