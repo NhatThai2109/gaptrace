@@ -19,7 +19,7 @@ const choices = {
     name: "Ledger JSON",
     ext: "JSON",
     file: "gaptrace-ledger.json",
-    help: "Compare with the CLI using row numbers, without keys.",
+    help: "Compare with the CLI by row number. Keys omitted.",
   },
 } satisfies Record<Format, { name: string; ext: string; file: string; help: string }>;
 
@@ -57,10 +57,7 @@ export function Exports({
   return (
     <Dialog title="Export results" close={close}>
       <div className="export-panel">
-        <p>
-          All {rows.toLocaleString("en-US")} source rows are included, even when the view is
-          filtered.
-        </p>
+        <p>Includes all {rows.toLocaleString("en-US")} source rows, even when filtered.</p>
         <div className="downloads">
           {(Object.keys(choices) as Format[]).map((format) => {
             const { name, ext, help } = choices[format];
@@ -93,9 +90,7 @@ export function Exports({
         </div>
         <div className="export-privacy">
           <Icon name="LockKeyhole" />
-          <p>
-            Markdown and CSV include original keys. Check for sensitive information before sharing.
-          </p>
+          <p>Markdown and CSV include original keys. Check them before sharing.</p>
         </div>
         <p role="status">
           {state.pending

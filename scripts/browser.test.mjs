@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { after, before, test } from "node:test";
 import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "playwright";
@@ -1157,4 +1159,77 @@ test("B11 an unavailable download leaves the comparison intact for a retry", asy
   await page.keyboard.press("Escape");
   await button(page, "Inspect E02").click();
   await see(page, "A2");
+});
+
+test("B11 all downloads match CLI files across pages, mixed delimiters and renamed headers", async (t) => {
+  const root = mkdtempSync(join(tmpdir(), "gaptrace-exports-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const a = join(root, "PRIVATE-A.csv"),
+    b = join(root, "PRIVATE-B.tsv");
+  const keys = [...Array.from({ length: 20 }, (_, i) => `A${i}`), "Đà Nẵng", "  =1+1", "<br>`|x"];
+  writeFileSync(
+    a,
+    ["id,amount,memo", ...keys.map((key) => `${key},9007199254740992.01,PRIVATE`)].join("\n"),
+  );
+  writeFileSync(
+    b,
+    [
+      "value\tcode",
+      ...keys.map((key) => `9007199254740992,02\t${key.normalize("NFD").replace(/^A/, "a")}`),
+    ].join("\n"),
+  );
+  const page = await worksheet(t, 375);
+  await page.context().setOffline(true);
+  await select(page, a, b);
+  for (const [label, pos] of [
+    ["Key column A", "1"],
+    ["Amount column A", "2"],
+    ["Key column B", "2"],
+    ["Amount column B", "1"],
+    ["Number format B", "comma"],
+  ]) {
+    await page.getByLabel(label).selectOption(pos);
+  }
+  await page.getByLabel("Ignore ASCII case").check();
+  await page.getByLabel("Unicode NFC").check();
+  await button(page, "Compare files").click();
+  await see(page, "1–20 of 23");
+  await button(page, "Export results").click();
+  for (const [name, format, filename] of [
+    ["Markdown report", "markdown", "gaptrace-report.md"],
+    ["Evidence CSV", "csv", "gaptrace-evidence.csv"],
+    ["Ledger JSON", "json", "gaptrace-ledger.json"],
+  ]) {
+    const out = join(root, filename);
+    const args = [
+      "--key-b",
+      "code",
+      "--measure-b",
+      "value",
+      "--decimal-b",
+      "comma",
+      "--nfc",
+      "--ascii-case",
+      "--format",
+      format,
+      "--out",
+      out,
+    ];
+    assert.equal(cliReport([a, b], "id", args), "");
+    const output = await downloadReport(page, name, filename);
+    assert.doesNotMatch(output, /PRIVATE/);
+    assert.equal(output, readFileSync(out, "utf8"));
+    if (format === "json") {
+      const report = JSON.parse(output);
+      assert.equal(report.entries.length, 23);
+      assert.equal(report.totals.net, "23");
+      assert.doesNotMatch(output, /Đà Nẵng|=1\+1/);
+    } else if (format === "markdown") {
+      assert.doesNotMatch(output, /<br>/);
+      assert.match(output, /A23/);
+    } else {
+      assert.equal(output.trimEnd().split("\r\n").length, 47);
+      assert.match(output, /"' {2}=1\+1"/);
+    }
+  }
 });

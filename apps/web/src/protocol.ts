@@ -1,5 +1,4 @@
 import type { Format } from "@gaptrace/reports";
-export type { Fields } from "../../shared/compare.js";
 import type { Fields } from "../../shared/compare.js";
 import type { Filter, Group } from "./waterfall.js";
 import type {
@@ -12,6 +11,7 @@ import type {
   LedgerEntry,
 } from "@gaptrace/engine";
 
+export type { Fields };
 export type Side = "a" | "b";
 export type Pair<T> = Record<Side, T>;
 export interface Source {

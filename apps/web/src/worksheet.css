@@ -321,12 +321,25 @@
     justify-content: space-between;
     gap: 8px;
   }
+  .result-actions button.plain {
+    margin: 12px 0 0;
+  }
   .result-actions .primary {
+    width: auto;
     margin: 12px 0 0;
     padding-inline: 13px;
   }
   .downloads button {
     padding-inline: 0;
     gap: 9px;
+  }
+}
+
+@media (max-height: 640px) {
+  .downloads {
+    margin: 10px 0;
+  }
+  .downloads button {
+    padding-block: 9px;
   }
 }
