@@ -81,3 +81,42 @@ test("B11 Markdown cannot escape a key into a new line, table cell, tag or code 
   expect(json).not.toMatch(/PRIVATE|Đà Nẵng|img|=1\+1/);
   expect(JSON.parse(json).totals.net).toBe(String(keys.length));
 });
+
+function timed(amount: string, seconds: number[]) {
+  const table = (b: boolean) => {
+    const rows = seconds.map(
+      (sec, i) => `k${i},${b ? amount : 1},2026-01-01T00:00:0${b ? sec : 0}Z`,
+    );
+    const result = readInput(["id,amount,t", ...rows].join("\n"), "comma");
+    if (result.status !== "READY") throw Error("Invalid input");
+    return result.table;
+  };
+  const mapping = { keys: [1], measure: 2, date: 3 };
+  const input = prepareTables(table(false), table(true), { a: mapping, b: mapping });
+  const ledger = buildLedger(input);
+  if (input.status !== "READY" || ledger.status !== "READY") throw Error("Invalid ledger");
+  return renderReport({ input, ledger, choices: {} }, "markdown");
+}
+
+test("B11 a timestamp hint never displaces the sign that explains a monetary change", () => {
+  const text = timed("-1", [1]);
+  expect(text).toContain("| sign ·");
+  expect(text).toContain("shift_hint");
+  expect(text).not.toContain("time_shift");
+  expect(timed("1", [1, 1, 1])).toContain("| time_shift ·");
+});
+
+test("B11 mixed timestamp offsets do not claim shared support", () => {
+  const text = timed("1", [1, 2]);
+  expect(text).not.toMatch(/ns across 2 keys/);
+  expect(text.match(/unexplained ·/g)).toHaveLength(2);
+  expect(text).toContain("1000000000 ns");
+  expect(text).toContain("2000000000 ns");
+});
+
+test("B11 a semicolon or pipe cannot introduce a new formula cell under delimiter inference", () => {
+  const text = renderReport(runFor(["x;=1+1;y", "a|@x|b"]), "csv");
+  expect(text).not.toMatch(/[;|]/);
+  expect(text).toContain("\\u003b");
+  expect(text).toContain("\\u007c");
+});
