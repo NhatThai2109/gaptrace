@@ -1,12 +1,23 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
-import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "playwright";
 import { preview } from "vite";
+import {
+  button,
+  see,
+  select,
+  accessible,
+  paste,
+  contextFields,
+  november,
+  tabTo,
+  cliReport,
+  downloadReport,
+  confirmed,
+} from "./worksheet.mjs";
 
 // Always test the production bundle, including its CSP, from a project subpath.
 let server;
@@ -26,24 +37,8 @@ after(async () => {
   await server?.close();
 });
 
-const button = (page, name) => page.getByRole("button", { name, exact: true });
-const see = (page, text) => page.getByText(text, { exact: true }).first().waitFor();
 const fixture = (name, content) => ({ name, mimeType: "text/plain", buffer: Buffer.from(content) });
 const claims = (side) => readFileSync(`fixtures/understand/offset/${side}.csv`);
-async function select(page, a, b) {
-  await page.getByLabel("Choose file A").setInputFiles(a);
-  await page.getByLabel("Choose file B").setInputFiles(b);
-  await button(page, "Review columns").click();
-}
-async function accessible(page) {
-  const result = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
-    .analyze();
-  assert.deepEqual(
-    result.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
-    [],
-  );
-}
 async function worksheet(t, width = 1280, setup) {
   const context = await browser.newContext({
     serviceWorkers: "block",
@@ -174,12 +169,6 @@ test("cancel drops the active worker and permits an immediate new run", async (t
   assert.equal(await page.getByText("old", { exact: true }).count(), 0);
   await accessible(page);
 });
-
-async function paste(page, side, content) {
-  await button(page, `Paste data for ${side}`).click();
-  await page.getByRole("textbox").fill(content);
-  await button(page, "Use data").click();
-}
 
 test("identical repeated inputs pair once per copy and still warn about non-unique keys", async (t) => {
   const page = await worksheet(t);
@@ -527,21 +516,6 @@ test("six adjustments cancel, with one cent shared by factor and tolerance count
   assert.deepEqual(await metrics.allTextContents(), ["0.00", "100.12", "100.12", "0.02", "0"]);
 });
 
-async function contextFields(page, date, category) {
-  await page.getByText("Event time and category", { exact: true }).click();
-  for (const side of ["A", "B"]) {
-    if (date) await page.getByLabel(`Event time ${side}`, { exact: true }).selectOption(date);
-    if (category) await page.getByLabel(`Category ${side}`, { exact: true }).selectOption(category);
-  }
-}
-async function november(page) {
-  await page.getByLabel("Use confirmed reporting windows").check();
-  for (const side of ["A", "B"]) {
-    const zone = side === "A" ? "+07:00" : "Z";
-    await page.getByLabel(`Window start ${side}`).fill(`2026-11-01T00:00:00${zone}`);
-    await page.getByLabel(`Window end ${side}`).fill(`2026-12-01T00:00:00${zone}`);
-  }
-}
 async function contextMetrics(page, expected) {
   await button(page, "Compare files").click();
   await see(page, "Comparison results");
@@ -657,21 +631,6 @@ test("B09 shifts retain zero-gross alerts and changing the date mapping clears c
   await see(page, "B − A = +7 h · 3 comparable keys");
 });
 
-// Use real Tab navigation. Locator.press() alone can hide an unreachable opener.
-async function tabTo(page, target, limit = 24, margin = 0) {
-  for (let i = 0; i <= limit; i++) {
-    if (await target.evaluate((el) => el === document.activeElement)) {
-      const box = await target.boundingBox();
-      assert.ok(
-        box && box.y >= margin && box.y + box.height + margin <= page.viewportSize().height,
-        "focused control in view",
-      );
-      return;
-    }
-    await page.keyboard.press("Tab");
-  }
-  assert.fail(`Tab did not reach ${target}`);
-}
 const bridge = (page) => page.getByRole("table", { name: "Reconciliation waterfall" });
 const breakdown = (page) => page.getByRole("table", { name: "Amounts by comparison entry" });
 const fitsPage = async (page) =>
@@ -1019,32 +978,6 @@ test("B11 sample downloads use the full ledger despite filtering, offline at 375
   assert.ok(await open.evaluate((el) => document.activeElement === el));
 });
 
-function cliReport(files, key, extra) {
-  const result = spawnSync(
-    process.execPath,
-    ["apps/cli/dist/index.js", "run", ...files, "--key", key, "--measure", "amount", ...extra],
-    { encoding: "utf8" },
-  );
-  assert.equal(result.status, 0, result.stderr);
-  return result.stdout;
-}
-
-async function downloadReport(page, label, name) {
-  const control = button(page, label);
-  const [download] = await Promise.all([page.waitForEvent("download"), control.press("Enter")]);
-  assert.equal(download.suggestedFilename(), name);
-  assert.equal(await download.failure(), null);
-  const bytes = readFileSync(await download.path(), "utf8");
-  await download.delete();
-  return bytes;
-}
-
-const confirmed = [
-  "--window-a",
-  "2026-11-01T00:00:00+07:00/2026-12-01T00:00:00+07:00",
-  "--window-b",
-  "2026-11-01T00:00:00Z/2026-12-01T00:00:00Z",
-];
 for (const [folder, key, flags, expected] of [
   ["understand/offset", "event_id", [], ["0", "25000", "25000", "12500"]],
   ["understand/offset", "event_id", ["--grain", "aggregate"], ["0", "25000", "25000", "0"]],
