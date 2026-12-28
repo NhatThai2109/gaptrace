@@ -337,3 +337,20 @@ test("formatting cannot explain a monetary change", async (t) => {
   await button(page, "Inspect xyz").click();
   await page.getByText(/Raw keys differ/).waitFor();
 });
+
+test("an existing trim collision cannot hide an additional NFC merge", async (t) => {
+  const page = await worksheet(t);
+  await select(
+    page,
+    fixture("a.csv", "id,amount\né,2\n é,3\ne\u0301,4"),
+    fixture("b.csv", "id,amount\né,9"),
+  );
+  await page.getByLabel("Trim spaces and tabs").check();
+  await see(page, "1 key collision");
+  assert.match(await page.locator(".preview").innerText(), /NFC would merge/);
+  await page.getByLabel("Unicode NFC").check();
+  await see(page, '"e\\u0301"');
+  await button(page, "Compare files").click();
+  await button(page, "Inspect é, entry 1").click();
+  await see(page, '"e\\u0301"');
+});
