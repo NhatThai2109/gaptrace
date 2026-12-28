@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { after, before, test } from "node:test";
 import AxeBuilder from "@axe-core/playwright";
@@ -983,3 +984,125 @@ test("B10 visible control edges and waterfall marks stay distinct from their bac
   await see(page, "Review columns");
   await check(".mapping select", "borderTopColor", "select", 3);
 });
+
+test("B11 sample downloads use the full ledger despite filtering, offline at 375px", async (t) => {
+  const page = await worksheet(t, 375);
+  await page.context().setOffline(true);
+  const open = button(page, "Export results");
+  assert.equal(await open.count(), 0);
+  await button(page, "Try a sample").click();
+  await button(page, "Show Only in A entries").click();
+  await see(page, "Show all entries");
+  assert.equal(await open.count(), 1);
+  await open.press("Enter");
+  await see(page, "Evidence CSV");
+  await fitsPage(page);
+  await accessible(page);
+  const json = await downloadReport(page, "Ledger JSON", "gaptrace-ledger.json");
+  const cli = cliReport(
+    ["fixtures/understand/offset/a.csv", "fixtures/understand/offset/b.csv"],
+    "event_id",
+    [],
+  );
+  assert.deepEqual(JSON.parse(json), JSON.parse(cli));
+  assert.equal(json, cli);
+  const csv = await downloadReport(page, "Evidence CSV", "gaptrace-evidence.csv");
+  assert.equal(csv.trimEnd().split("\r\n").length, 7);
+  const md = await downloadReport(page, "Markdown report", "gaptrace-report.md");
+  assert.match(md, /E02/);
+  assert.match(md, /unknown/i);
+  assert.equal(await downloadReport(page, "Markdown report", "gaptrace-report.md"), md);
+  await page.keyboard.press("Escape");
+  assert.ok(await open.evaluate((el) => document.activeElement === el));
+});
+
+function cliReport(files, key, extra) {
+  const result = spawnSync(
+    process.execPath,
+    ["apps/cli/dist/index.js", "run", ...files, "--key", key, "--measure", "amount", ...extra],
+    { encoding: "utf8" },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  return result.stdout;
+}
+
+async function downloadReport(page, label, name) {
+  const control = button(page, label);
+  const [download] = await Promise.all([page.waitForEvent("download"), control.press("Enter")]);
+  assert.equal(download.suggestedFilename(), name);
+  assert.equal(await download.failure(), null);
+  const bytes = readFileSync(await download.path(), "utf8");
+  await download.delete();
+  return bytes;
+}
+
+const confirmed = [
+  "--window-a",
+  "2026-11-01T00:00:00+07:00/2026-12-01T00:00:00+07:00",
+  "--window-b",
+  "2026-11-01T00:00:00Z/2026-12-01T00:00:00Z",
+];
+for (const [folder, key, flags, expected] of [
+  ["understand/offset", "event_id", [], ["0", "25000", "25000", "12500"]],
+  ["understand/offset", "event_id", ["--grain", "aggregate"], ["0", "25000", "25000", "0"]],
+  ["understand/cutoff", "event_id", ["--date", "occurred_at"], ["-3000", "13000", "13000", "0"]],
+  [
+    "understand/cutoff",
+    "event_id",
+    ["--date", "occurred_at", ...confirmed],
+    ["-3000", "13000", "13000", "13000"],
+  ],
+  ["understand/collision", "item_id", ["--leading-zeros"], ["500", "500", "0", "0"]],
+  ["monetary/overlap", "id", ["--trim", "--tolerance", "0.01"], ["0", "10008", "10008", "10005"]],
+  [
+    "context/claims",
+    "claim_id",
+    ["--category", "channel", "--date", "submitted_at", ...confirmed],
+    ["0", "22", "22", "0"],
+  ],
+]) {
+  test(`B11 browser and CLI agree on ${folder} ${flags.join(" ")}`, async (t) => {
+    const page = await worksheet(t);
+    const files = (folder.startsWith("understand/") ? ["a", "b"] : ["submission", "staging"]).map(
+      (name) => `fixtures/${folder}/${name}.csv`,
+    );
+    await select(page, ...files);
+    if (flags.includes("--grain")) await page.getByLabel("Totals by key").check();
+    if (flags.includes("--leading-zeros")) await page.getByLabel("Remove leading zeros").check();
+    if (flags.includes("--trim")) {
+      await page.getByLabel("Trim spaces and tabs").check();
+      await page.getByLabel("Rounding tolerance").fill("0.01");
+    }
+    if (flags.includes("--date")) {
+      if (flags.includes("--category")) await contextFields(page, "4", "3");
+      else await contextFields(page, "2");
+    }
+    if (flags.includes("--window-a")) await november(page);
+    await button(page, "Compare files").click();
+    await see(page, "Comparison results");
+    const open = button(page, "Export results");
+    assert.equal(await open.count(), 1);
+    await open.click();
+    const output = await downloadReport(page, "Ledger JSON", "gaptrace-ledger.json");
+    const report = JSON.parse(output);
+    const cli = cliReport(files, key, flags);
+    assert.deepEqual(report, JSON.parse(cli));
+    assert.equal(output, cli);
+    const { net, gross, located, explained } = report.totals;
+    assert.deepEqual([net, gross, located, explained], expected);
+    for (const side of ["a", "b"]) {
+      const ids = report.entries.flatMap((entry) => entry[side]).sort((a, b) => a - b);
+      assert.deepEqual(
+        ids,
+        Array.from({ length: report.sources[side].rows }, (_, i) => i + 1),
+      );
+    }
+    if (flags.includes("--leading-zeros")) {
+      assert.equal(report.totals.itemGross, null);
+      assert.equal(report.entries[0].cause, "unexplained");
+    }
+    if (flags.includes("--trim")) assert.equal(report.entries[0].factor.numerator, "3");
+    if (flags.includes("--category"))
+      assert.ok(report.warnings.some((w) => w.code === "context_conflict"));
+  });
+}
