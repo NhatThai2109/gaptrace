@@ -8,6 +8,7 @@ import {
 } from "./mapping.js";
 import { trimPadding } from "./table.js";
 
+import { applyFactors } from "./factor.js";
 import { groupKeys, validOptions, type LedgerOptions } from "./identity.js";
 import { assignGroup, type Entry, type Cause, type Finding, type Note } from "./postings.js";
 export type LedgerCause = Cause;
@@ -114,6 +115,8 @@ export function buildLedger(input: PreparedTables, options: LedgerOptions = {}):
     assignGroup(group, maps, aggregate, findings);
   }
 
+  if (!aggregate) applyFactors(findings, a, b);
+
   // Canonical assignment numbers follow the first A row, then B-only entries.
   // A duplicate's copyOf is deliberately excluded from membership and totals.
   const first = (ids: readonly number[]) => ids[0] ?? Number.MAX_SAFE_INTEGER;
@@ -145,7 +148,8 @@ export function buildLedger(input: PreparedTables, options: LedgerOptions = {}):
     gross += magnitude;
     if (cause === "unexplained") unresolvedCount++;
     else if (cause !== "matched") located += magnitude;
-    if (cause === "duplicate" || cause === "key_format" || cause === "sign") explained += magnitude;
+    if (cause === "duplicate" || cause === "key_format" || cause === "sign" || cause === "factor")
+      explained += magnitude;
     hasDifferences ||= cause !== "matched";
   }
   if (assignment.a.includes(0) || assignment.b.includes(0)) return invalidInput();

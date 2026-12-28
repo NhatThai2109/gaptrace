@@ -6,19 +6,38 @@ type Side = "a" | "b";
 type Group = KeyGroup<PreparedRow>;
 type Maps = Record<Side, ColumnMapping>;
 export type Cause =
-  "matched" | "duplicate" | "key_format" | "sign" | "changed" | "only_a" | "only_b" | "unexplained";
+  | "matched"
+  | "duplicate"
+  | "key_format"
+  | "sign"
+  | "factor"
+  | "changed"
+  | "only_a"
+  | "only_b"
+  | "unexplained";
 export type Note =
   | "repeated_key"
   | "key_collision"
   | "metadata_mismatch"
   | "key_format"
   | "within_key_offset"
+  | "factor_hint"
   | "ambiguous_copy";
+
+export interface FactorEvidence {
+  /** Positive reduced B/A. A hint alone carries no money. */
+  readonly numerator: bigint;
+  readonly denominator: bigint;
+  readonly support: number;
+  readonly varied: boolean;
+}
+
 export interface Entry {
   readonly a: readonly number[];
   readonly b: readonly number[];
   readonly cause: Cause;
   readonly delta: bigint;
+  readonly factor?: FactorEvidence;
   /** Supporting evidence only. The paired row belongs exclusively to its own entry. */
   readonly copyOf?: { side: Side; row: number };
 }

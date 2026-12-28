@@ -85,6 +85,11 @@ function semantics(data: Data, settings: LedgerOptions, reverse = false) {
         assert.equal(entry.cause === "sign", opposite);
         if (opposite) {
           assert.equal(entry.delta, 2n * right.units);
+        } else if (entry.cause === "factor") {
+          assert.ok(entry.factor?.varied && entry.factor.support >= 3);
+          assert.equal(left.units * entry.factor.numerator, right.units * entry.factor.denominator);
+        }
+        if (opposite || entry.cause === "factor") {
           explained += entry.delta < 0n ? -entry.delta : entry.delta;
         }
       } else assert.notEqual(entry.cause, "sign");
