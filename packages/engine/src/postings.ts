@@ -12,6 +12,7 @@ export type Cause =
   | "sign"
   | "factor"
   | "rounding"
+  | "category_filter"
   | "date_cutoff"
   | "changed"
   | "only_a"
@@ -25,6 +26,8 @@ export type Note =
   | "within_key_offset"
   | "factor_hint"
   | "within_tolerance"
+  | "category_hint"
+  | "context_conflict"
   | "cutoff_hint"
   | "window_mismatch"
   | "date_unverified"
@@ -45,6 +48,8 @@ export interface Entry {
   readonly cause: Cause;
   readonly delta: bigint;
   readonly factor?: FactorEvidence;
+  /** Independent one-sided keys in a category absent from the opposite file. */
+  readonly categorySupport?: number;
   /** Signed event time B minus A and number of compared nonzero shifts. */
   readonly shift?: { readonly offsetNs: bigint; readonly support: number };
   /** Supporting evidence only. The paired row belongs exclusively to its own entry. */

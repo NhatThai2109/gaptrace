@@ -8,7 +8,7 @@ import {
 } from "./mapping.js";
 import { trimPadding } from "./table.js";
 
-import { applyDates } from "./dates.js";
+import { applyContext } from "./context.js";
 import { readPeriods } from "./instant.js";
 import { applyTolerance, parseTolerance } from "./rounding.js";
 import { applyFactors } from "./factor.js";
@@ -133,7 +133,7 @@ export function buildLedger(input: PreparedTables, options: LedgerOptions = {}):
   if (!aggregate) {
     applyFactors(findings, a, b);
     applyTolerance(findings, toleranceUnits);
-    applyDates(findings, { a, b }, maps, periods);
+    applyContext(findings, { a, b }, maps, periods);
   }
 
   // Canonical assignment numbers follow the first A row, then B-only entries.
@@ -172,6 +172,7 @@ export function buildLedger(input: PreparedTables, options: LedgerOptions = {}):
       cause === "key_format" ||
       cause === "sign" ||
       cause === "factor" ||
+      cause === "category_filter" ||
       cause === "date_cutoff" ||
       cause === "rounding"
     )

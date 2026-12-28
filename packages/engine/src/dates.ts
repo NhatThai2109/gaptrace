@@ -69,7 +69,7 @@ function shifts(findings: Finding[], rows: Rows, maps: Maps, dates: Times) {
 
 /** Each one-sided posting must pass the same test before any edge is attributed. */
 export function applyDates(findings: Finding[], rows: Rows, maps: Maps, periods?: Periods) {
-  if (!maps.a.date || !maps.b.date) return;
+  if (!maps.a.date || !maps.b.date) return { cutoff: false, comparable: true };
   const dates = {
     a: times(rows.a, maps.a.date, periods?.a),
     b: times(rows.b, maps.b.date, periods?.b),
@@ -98,8 +98,13 @@ export function applyDates(findings: Finding[], rows: Rows, maps: Maps, periods?
       edges.push(finding);
     }
   }
-  for (const finding of edges) {
-    if (supported) finding.entry = { ...finding.entry, cause: "date_cutoff" };
-    else finding.notes.push("cutoff_hint");
-  }
+  if (!supported) for (const finding of edges) finding.notes.push("cutoff_hint");
+  // Equal periods are compared by instant, even if the declared offsets differ.
+  const comparable =
+    !periods ||
+    (dates.a.valid &&
+      dates.b.valid &&
+      periods.a.start === periods.b.start &&
+      periods.a.end === periods.b.end);
+  return { cutoff: supported, comparable };
 }
