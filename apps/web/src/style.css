@@ -85,7 +85,7 @@ textarea {
   background: white;
   margin-top: 7px;
   border-radius: 8px;
-  border: 1px solid #afbed4;
+  border: 1px solid #7a889e;
   padding: 10px 13px;
   font-size: 0.94rem;
   font-weight: 510;
@@ -128,7 +128,7 @@ input:focus-visible {
 }
 .secondary {
   background: white;
-  border-color: #bbcff9;
+  border-color: #6984bb;
   color: #194ccb;
   box-shadow: 0 1px 2px #1433760a;
 }
@@ -263,13 +263,13 @@ dialog p {
   --tone: #2059df;
   --tint: #e7efff;
   --wash: #f8faff;
-  --dash: #aabfee;
+  --dash: #6d87bf;
 }
 .b {
-  --tone: #067d70;
+  --tone: #076e62;
   --tint: #dbf5f0;
   --wash: #f6fcfb;
-  --dash: #92cec5;
+  --dash: #548e85;
 }
 .source-head {
   justify-content: space-between;
