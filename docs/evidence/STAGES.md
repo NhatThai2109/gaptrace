@@ -46,7 +46,9 @@ The [Plan PR](https://github.com/NhatThai2109/gaptrace/pull/29) is open and has 
 
 **B05.** With separate owner approval, [PR #36](https://github.com/NhatThai2109/gaptrace/pull/36) provides the [first public comparison](https://nhatthai2109.github.io/gaptrace/). A signed-out Chrome session reproduced all six source references, including a second comparison from local files while offline. See [B05 checks and limitations](B05.md).
 
-**Gate pending.** Next is B06 on owner GO. Individual copy detection, later worksheet features, CLI reconciliation and independent certificate verification are still outstanding.
+**B06.** [PR #37](https://github.com/NhatThai2109/gaptrace/pull/37) adds individual copy evidence and explicit grouping and normalization options. [The local worksheet](B06.md) distinguishes supported surplus from ambiguous keys, including changes in grouped gross when switching back to raw keys. Pages remains at B05.
+
+**Gate pending.** Next is B07 on owner GO and agreement on the comparison pair. Other cause rules, later worksheet features, CLI reconciliation and independent certificate verification are still outstanding.
 
 ## Remaining stages
 

@@ -68,3 +68,11 @@ Use the [B04 assignment rules](../adr/001-assignment.md#b04--exact-raw-keys) unt
 The owner requested GPT-6.3-Astra xHigh for [B05](B05.md) and separately approved enabling GitHub Pages for this static comparison from the gh-pages branch, including a signed-out smoke test. This supersedes the earlier deployment hold for B05 only. Keep PR checks read-only and leave merges to the owner. Further integrations, releases, costs and secrets still require approval.
 
 The first worksheet compares one raw key and one amount on each side. Require confirmation for user files, including number-format choices when detection is ambiguous. Only the bundled synthetic example has a predetermined mapping. A repeated key can occur in identical files. Keep the group unresolved and avoid asserting that rows differ solely because their key repeats. Preserve hidden characters for matching and escape them in key labels.
+
+## 28 December 2026 · B06 identity
+
+The owner requested GPT-6.3-Astra xHigh and a retry with the same model choices. The two independently scoped helpers used that setting for fixtures and ledger review. The QA role retained GPT-6.1-Sol High. Lead settings are unverified. See the [model log](MODEL_LOG.md).
+
+Use [posting mode](../adr/001-assignment.md#b06--posting-and-aggregate-assignment) for the claim example. Aggregation is a deliberate choice for legitimate multiple lines under one key. A zero gross can still have repeated-key warnings, unresolved groups or one-sided zero records. Keep the original key text as the default. Show selected transformations, affected rows and collisions before comparison. A raw-key warning about a potential NFC merge cannot change membership.
+
+The owner authorized publication of B05 separately. B06 is being reviewed on a feature branch. No publication, automatic update, sign rule or measured model trial was requested in this step.

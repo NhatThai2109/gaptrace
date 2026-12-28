@@ -6,29 +6,32 @@ In the [synthetic TradePulse case](docs/promotion-claims.md), the two difference
 
 | Event | Distributor rows | Staging rows | Staging minus submission | Current finding |
 |---|---|---|---:|---|
-| E01 | 1 | 1, 2 | +125 | Repeated key. Review the group. |
+| E01 | 1 | 1 | 0 | Matched posting |
+| E01 | — | 2 | +125 | Identical surplus copy |
 | E02 | 2 | — | −125 | Only in the submission |
 | R03 | 3 | 3 | 0 | Matched credit |
 
-**Net 0 · grouped gross 250.** The ledger locates 125 on E02. The other 125 stays in an unresolved group. A repeated ID alone cannot establish a duplicate import. No cause has been confirmed.
+**Net 0 · grouped gross 250.** The B06 ledger locates 250 and explains 125 through a complete same-side copy. The two E01 copies are interchangeable. The missing E02 is located, and the reason for its absence remains open.
 
 ## Try the worksheet
 
-[Open GapTrace](https://nhatthai2109.github.io/gaptrace/) and select **Try a sample**. Open **E01** to see A1, B1 and B2. Press Escape, then inspect **E02** to find the missing line. The sample is synthetic. One display unit represents 1,000 VND.
+The [public worksheet](https://nhatthai2109.github.io/gaptrace/) still runs [B05](docs/evidence/B05.md), where E01 stays unresolved. To try **B06** on this branch, follow the [installation instructions](#check-the-workspace), then run `npm run preview`. Choose **Try a sample**. Inspect the two E01 entries and the missing E02. The data is synthetic. One display unit represents 1,000 VND.
 
-![The promotion claim sample shows two totals of 230.00, grouped gross 250.00 and an unresolved E01 group](docs/evidence/images/b05-claims.png)
+![B06 locally shows both totals of 230, net zero, located 250 and explained 125](docs/evidence/images/b06-claims.png)
 
-For your own comparison, select **Start over**. Add two UTF-8 CSV or TSV files, or paste spreadsheet cells with headers. Confirm each delimiter. Select **Review columns**, check the raw key, amount and number format on each side, then select **Compare files**. Keys are case-sensitive and spaces matter. Different keys can look similar. Hidden formatting characters are escaped in the key list. Check the reporting period and units yourself.
+Select **Start over** to compare two UTF-8 CSV or TSV files or pasted tables. Check the delimiters and choose **Review columns**. Confirm the key, amount, number format, period and unit for each file.
 
-The site loads static assets on first visit. The comparison then runs locally in a worker. Source cells are visible when inspecting evidence. Cancel or start over to clear the comparison. Use synthetic examples on shared screens. See the [browser test record](docs/evidence/B05.md) and [local processing boundary](docs/adr/003-local-processing.md).
+- **Individual postings** pairs common records first. A duplicate requires an identical surplus copy of a paired row on the same side, including unmapped columns. Verify that the key represents a posting before drawing a business conclusion.
+- **Totals by key** groups legitimate repeated lines. Equal totals with different underlying amounts still need review.
+- **Key matching** preserves raw text by default. Preview trimming, Unicode NFC, ASCII case folding and removal of leading zeros. If two IDs from one file collapse into one key, every affected row stays unresolved. Choose **Use raw keys** and compare again to undo the change.
 
-**B05 scope.** One key and one amount per side. Other columns appear as evidence. The CLI still exposes only `--version`. Individual duplicate classification, normalization, exports and independent verification remain pending.
+The worksheet runs locally in a worker after startup. Source cells are visible in evidence. Cancel or start over to clear the comparison. See the [B06 checks](docs/evidence/B06.md) and [local processing boundary](docs/adr/003-local-processing.md). The browser accepts one key and one amount per file. The CLI still exposes only `--version`. Exports, repairs and independent verification remain pending.
 
 ## Reproduce the ledger
 
-After [installation](#check-the-workspace), run `npm test -- tests/ledger.test.ts tests/ledger.property.test.ts`. The [examples](tests/ledger.test.ts) include the two claim files. The [test record](docs/evidence/B04.md) explains the expected findings and limitations.
+After [installation](#check-the-workspace), run `npm test -- tests/identity.test.ts tests/identity.property.test.ts tests/ledger.test.ts tests/ledger.property.test.ts`. The [examples](tests/identity.test.ts) include the two claim files and the [ID collision](fixtures/understand/collision/).
 
-Call [`buildLedger`](packages/engine/src/ledger.ts) with the result of `prepareTables`. On `READY`, each entry has a single cause, a signed BigInt delta and two lists of one-based source record numbers. To look up data row 2 of source B, use `ledger.b.assignment[1]` to get its one-based entry number. The scale applies to all amounts. An `INCONCLUSIVE` result carries issues without a partial ledger.
+Call [`buildLedger`](packages/engine/src/ledger.ts) with the result of `prepareTables`. Pass an optional second argument such as `{ grain: "aggregate", normalize: { leadingZeros: true } }` only after confirming the grouping. On `READY`, each entry has a single cause, a signed BigInt delta and two lists of one-based source record numbers. To look up data row 2 of source B, use `ledger.b.assignment[1]` to get its one-based entry number. The scale applies to all amounts. An `INCONCLUSIVE` result carries issues without a partial ledger.
 
 ## Try the input checks
 
