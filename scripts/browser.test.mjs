@@ -488,3 +488,34 @@ test("only two matching ratios show a hint on the table and in the evidence", as
   await button(page, "Inspect y").click();
   assert.match(await page.getByRole("dialog").innerText(), /at least 3 keys/);
 });
+
+test("six adjustments cancel, with one cent shared by factor and tolerance counted once", async (t) => {
+  const page = await worksheet(t);
+  const file = (name) => fixture(name, readFileSync(`fixtures/monetary/overlap/${name}`));
+  await select(page, file("submission.csv"), file("staging.csv"));
+  await page.getByLabel("Trim spaces and tabs").check();
+  const tolerance = page.getByLabel("Rounding tolerance");
+  await tolerance.fill("0.01");
+  await button(page, "Compare files").click();
+  await see(page, "Equal totals hide offsetting differences.");
+  const metrics = page.locator("dl.metrics dd");
+  assert.deepEqual(await metrics.allTextContents(), ["0.00", "100.08", "100.08", "100.05", "0"]);
+  assert.deepEqual(await page.locator("tbody .tag").allTextContents(), [
+    "Constant factor",
+    "Constant factor",
+    "Constant factor",
+    "Possible rounding",
+    "Opposite signs",
+    "Value changed",
+  ]);
+  await button(page, "Edit columns").click();
+  await tolerance.fill("0");
+  await button(page, "Compare files").click();
+  await see(page, "Tolerance off");
+  assert.deepEqual(await metrics.allTextContents(), ["0.00", "100.08", "100.08", "100.04", "0"]);
+  await button(page, "Edit columns").click();
+  await button(page, "Use raw keys").click();
+  await button(page, "Compare files").click();
+  await see(page, "Ratio hint · 3/2");
+  assert.deepEqual(await metrics.allTextContents(), ["0.00", "100.12", "100.12", "0.02", "0"]);
+});
