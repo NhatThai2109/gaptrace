@@ -62,6 +62,11 @@ async function load(context, page, url) {
   const document = await page.goto(url);
   assert.equal(document?.status(), 200);
   assert.equal(page.url(), url);
+  // React can mount the logo after window.load. Keep observing every request
+  // until the start screen and its assets settle, before any user input.
+  await button(page, "Try a sample").waitFor();
+  await page.waitForLoadState("networkidle");
+  await page.evaluate(() => document.fonts.ready);
   const loaded = {};
   for (const [address, path] of assets) {
     const response = responses.get(address);
@@ -72,8 +77,6 @@ async function load(context, page, url) {
     assert.equal(hash(bytes), hash(readFileSync(join(dist, path))), `Unexpected bytes for ${path}`);
     loaded[path] = { bytes: bytes.length, sha256: hash(bytes) };
   }
-  await button(page, "Try a sample").waitFor();
-  await page.evaluate(() => document.fonts.ready);
   ready = true;
   return { initialCookies: cookies, httpStatus: document.status(), startupRequests, loaded, network };
 }
