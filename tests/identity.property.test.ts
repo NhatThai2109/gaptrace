@@ -18,7 +18,7 @@ function reconcile(a: string[][], b: string[][], options: LedgerOptions) {
   assert.equal(input.status, "READY");
   const result = buildLedger(input, options);
   assert.equal(result.status, "READY");
-  return result;
+  return { input, result };
 }
 type Data = { a: string[][]; b: string[][] };
 
@@ -45,7 +45,7 @@ const options = fc.record({
 });
 
 function semantics(data: Data, settings: LedgerOptions, reverse = false) {
-  const result = reconcile(data.a, data.b, settings);
+  const { input, result } = reconcile(data.a, data.b, settings);
   let explained = 0n;
   const entries = result.entries
     .map((entry, index) => {
@@ -68,6 +68,26 @@ function semantics(data: Data, settings: LedgerOptions, reverse = false) {
         assert.equal(result.entries[support - 1]?.cause, "matched");
         explained += entry.delta < 0n ? -entry.delta : entry.delta;
       } else assert.equal(copyOf, undefined);
+      if (
+        settings.grain !== "aggregate" &&
+        !notes.includes("repeated_key") &&
+        !notes.includes("key_collision") &&
+        entry.a.length === 1 &&
+        entry.b.length === 1
+      ) {
+        const [a] = entry.a;
+        const [b] = entry.b;
+        assert.ok(a && b);
+        const left = input.a.rows[a - 1];
+        const right = input.b.rows[b - 1];
+        assert.ok(left && right);
+        const opposite = left.units !== 0n && left.units + right.units === 0n;
+        assert.equal(entry.cause === "sign", opposite);
+        if (opposite) {
+          assert.equal(entry.delta, 2n * right.units);
+          explained += entry.delta < 0n ? -entry.delta : entry.delta;
+        }
+      } else assert.notEqual(entry.cause, "sign");
       const cause =
         reverse && entry.cause === "only_a"
           ? "only_b"
@@ -115,7 +135,7 @@ function semantics(data: Data, settings: LedgerOptions, reverse = false) {
   };
 }
 
-test("copy evidence and collision groups survive shuffles and side swaps under every grain", () => {
+test("signs, copies and collisions survive shuffles and side swaps under every grain", () => {
   return fc.assert(
     fc.property(groups, groups, options, (a, b, settings) => {
       const before = semantics({ a: a.rows, b: b.rows }, settings);
@@ -128,7 +148,7 @@ test("copy evidence and collision groups survive shuffles and side swaps under e
 
 test("100 preplanned posting ledgers include interchangeable copies, mixed notes and negative controls", () => {
   for (const sample of identityCases(61008, 100)) {
-    const result = reconcile(sample.a, sample.b, {});
+    const { result } = reconcile(sample.a, sample.b, {});
     assert.deepEqual(
       result.entries.map(({ a, b, cause, delta }) => ({ a, b, cause, delta })),
       sample.entries,
