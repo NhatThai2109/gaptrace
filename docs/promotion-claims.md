@@ -4,7 +4,7 @@
 
 A QA reviewer has one decision to make before passing a distributor's batch to the next team. Did the import preserve every submitted line? **Hold this batch for investigation.** Both reports contain three rows totaling 230, but one ID appears twice in staging and another never appears there.
 
-This is a fictional use of the [original payment example](01-understand.md#1-a-duplicate-and-an-omission-cancel). The checks below are targets for the [delivery plan](02-plan.md). See [status](evidence/STATUS.md) for what runs today.
+This is a fictional use of the [original payment example](01-understand.md#1-a-duplicate-and-an-omission-cancel). The checks below are targets for the [delivery plan](02-plan.md). The [B10 worksheet walkthrough](evidence/B10.md) reproduces the ledger and all six references on the development branch. See [status](evidence/STATUS.md) for the remaining steps.
 
 ## What the two files represent
 

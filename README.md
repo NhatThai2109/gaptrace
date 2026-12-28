@@ -15,9 +15,11 @@ In the [synthetic TradePulse case](docs/promotion-claims.md), the two difference
 
 ## Try the worksheet
 
-The [public worksheet](https://nhatthai2109.github.io/gaptrace/) still runs [B05](docs/evidence/B05.md), where E01 stays unresolved. To try **B09** on this branch, follow the [installation instructions](#check-the-workspace), then run `npm run preview`. Choose **Try a sample**. Inspect the two E01 entries and the missing E02. The data is synthetic. One display unit represents 1,000 VND.
+The [public worksheet](https://nhatthai2109.github.io/gaptrace/) still runs [B05](docs/evidence/B05.md), where E01 stays unresolved. To try [**B10**](docs/evidence/B10.md) on this branch, follow the [installation instructions](#check-the-workspace), then run `npm run preview`. Choose **Try a sample**. Follow the waterfall from 230 to 355 and back to 230. Select **Duplicate copy** or **Only in A** to filter the entries. Open a key with Enter and press Escape to return. **Show all entries** restores the full list, including the matched credit. The data is synthetic. One display unit represents 1,000 VND.
 
-![B06 locally shows both totals of 230, net zero, located 250 and explained 125](docs/evidence/images/b06-claims.png)
+![The TradePulse waterfall adds a duplicate of 125 and subtracts a missing 125, leaving 230 on each side](docs/evidence/images/b10-waterfall.png)
+
+The table shows the signed change, grouped gross and running balance for each finding. A ring marks zero movement, even when differences within the finding cancel. Select **Edit columns** to change the mapping or grouping. See the [375 px view](docs/evidence/images/b10-mobile.png) and [E02 evidence](docs/evidence/images/b10-e02.png).
 
 Select **Start over** to compare two UTF-8 CSV or TSV files or pasted tables. Check the delimiters and choose **Review columns**. Confirm the key, amount, number format, period and unit for each file.
 
@@ -81,9 +83,11 @@ The last command prints `gaptrace 0.0.0`. The development CLI accepts only `--ve
 | `npm run typecheck` | Strict engine, CLI, worker, browser and test profiles |
 | `npm run test:boundary` | Negative import and ambient-global examples |
 | `npm test -- tests/amount.test.ts` | Run the exact amount examples |
+| `npm test -- tests/waterfall.test.ts` | Check grouping, balances, coverage and chart positions |
 | `npm test` | All Vitest cases |
 | `npm run build` | Bundle the two hosts using the same engine source |
 | `npm run smoke` | Check both built outputs after a build |
+| `node --test --test-name-pattern=B10 scripts/browser.test.mjs` | Run the nine B10 Chrome cases after building |
 | `npm run test:browser` | Exercise the built worksheet, offline operation and selected axe accessibility checks in Chrome |
 | `npm run check` | Run the full sequence above, using the whole Vitest suite once |
 

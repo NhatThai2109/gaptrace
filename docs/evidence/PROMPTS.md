@@ -21,6 +21,7 @@ These are edited English summaries of the original requests. Personal fields, ac
 | 28 Dec 2026 | Go B07. Resume with the same models, including the helpers. | [Frozen detector prompt](b07/prompt.md), [measured outcomes](MODEL_COMPARISON.md), [ledger checks](B07.md) and [PR #38](https://github.com/NhatThai2109/gaptrace/pull/38). |
 | 28 Dec 2026 | Go B08 after the proposal to continue Stage 3 with issue #10 and retain GPT-6.1-Sol High for QA. | [Rule order](../adr/001-assignment.md#b08--factor-support-and-rounding-tolerance), [test and audit record](B08.md) and [PR #39](https://github.com/NhatThai2109/gaptrace/pull/39). |
 | 28 Dec 2026 | Go B09 after the proposal to continue Stage 3 with issue #11. | [Time and category evidence](B09.md), [actual role settings](MODEL_LOG.md#build-b09--28-december-2026) and [PR #40](https://github.com/NhatThai2109/gaptrace/pull/40). |
+| 28 Dec 2026 | Go B10 after the proposal to continue Stage 3 with issue #12. | [Keyboard walkthrough and failures](B10.md), [role settings](MODEL_LOG.md#build-b10--28-december-2026) and [PR #41](https://github.com/NhatThai2109/gaptrace/pull/41). |
 
 ## Scoped instructions in brief
 
