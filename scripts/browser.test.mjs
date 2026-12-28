@@ -880,3 +880,61 @@ test("B10 a delayed page and an old row cannot replace the current selection", a
   assert.equal(await breakdown(page).locator("tbody tr").count(), 4);
   assert.equal(await page.getByRole("dialog").count(), 0);
 });
+
+test("B10 grouped evidence pages keep keyboard focus and identify a missing group", async (t) => {
+  const page = await worksheet(t, 375);
+  await page.setViewportSize({ width: 375, height: 580 });
+  const key = "X".repeat(110);
+  const a = fixture(`${"a".repeat(120)}.csv`, `id,amount\ns,1\n${(`${key},5\n`).repeat(10)}`);
+  await select(page, a, fixture("b.csv", "id,amount\ns,1"));
+  await page.getByLabel("Totals by key").check();
+  await button(page, "Compare files").click();
+  await see(page, "Comparison results");
+  await fitsPage(page);
+  await button(page, "Show Only in A entries").press("Enter");
+  await see(page, "Show all entries");
+  const opener = button(page, `Inspect ${key}, entry 2`);
+  await tabTo(page, opener, 5);
+  await page.keyboard.press("Enter");
+  const dialog = page.getByRole("dialog");
+  await see(page, "1–8 of 10");
+  await tabTo(page, button(page, "Next page"), 2);
+  await page.keyboard.press("Enter");
+  await see(page, "A10");
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), "A10");
+  assert.match(await dialog.innerText(), /group has no counterpart in B/i);
+  await tabTo(page, button(page, "Previous page"), 3);
+  await page.keyboard.press("Enter");
+  await see(page, "A2");
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), "A2");
+  assert.ok(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth));
+  await page.keyboard.press("Escape");
+  assert.ok(await opener.evaluate((el) => el === document.activeElement));
+});
+
+test("B10 three pages of the same finding stay reachable with full-run totals", async (t) => {
+  const page = await worksheet(t);
+  const a = fixture(
+    "a.csv",
+    "id,amount\ns,1\n" + Array.from({ length: 41 }, (_, i) => `k${i},-1`).join("\n"),
+  );
+  await select(page, a, fixture("b.csv", "id,amount\ns,1"));
+  await button(page, "Compare files").click();
+  const chart = bridge(page);
+  await see(page, "Comparison results");
+  const link = button(page, "Show Only in A entries");
+  const row = chart.getByRole("row").filter({ has: link });
+  assert.deepEqual(await row.locator("td[data-number]").allTextContents(), ["+41", "41", "1"]);
+  await row.locator(".track").click({ force: true });
+  await see(page, "1–20 of 41");
+  for (const range of ["21–40 of 41", "41–41 of 41"]) {
+    await tabTo(page, button(page, "Next page"), 24);
+    await page.keyboard.press("Enter");
+    await see(page, range);
+    assert.equal(await page.evaluate(() => document.activeElement.id), "entries");
+    assert.deepEqual(await row.locator("td[data-number]").allTextContents(), ["+41", "41", "1"]);
+  }
+  await tabTo(page, button(page, "Inspect k40"), 4);
+  await page.keyboard.press("Enter");
+  await see(page, "A42");
+});
