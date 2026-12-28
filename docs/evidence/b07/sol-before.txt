@@ -1,0 +1,93 @@
+before 9216afe32c7c8001f3f4a041281c6cb01a282b0f
+start 2026-12-28T00:47:16.213Z
+node v22.17.1 npm 11.10.1
+npm test -- tests/sign.test.ts --reporter=verbose
+
+> test
+> vitest run tests/sign.test.ts --reporter=verbose
+
+
+ RUN  v5.1.2 <checkout>
+
+ × tests/sign.test.ts > a credit in A 6ms
+   → expected false to be true // Object.is equality
+ × tests/sign.test.ts > a credit in B 1ms
+   → expected false to be true // Object.is equality
+ × tests/sign.test.ts > one unit 1ms
+   → expected false to be true // Object.is equality
+ × tests/sign.test.ts > beyond safe integers 0ms
+   → expected false to be true // Object.is equality
+ ✓ tests/sign.test.ts > zero pair 0ms
+ ✓ tests/sign.test.ts > zero on the left 0ms
+ ✓ tests/sign.test.ts > zero on the right 0ms
+ ✓ tests/sign.test.ts > same credit twice 0ms
+ ✓ tests/sign.test.ts > same debit twice 1ms
+ ✓ tests/sign.test.ts > different credits 0ms
+ ✓ tests/sign.test.ts > different debits 0ms
+ ✓ tests/sign.test.ts > opposite signs only 0ms
+ ✓ tests/sign.test.ts > one unit off above safe integers 0ms
+ ✓ tests/sign.test.ts > abstain for no postings 0ms
+ ✓ tests/sign.test.ts > abstain for missing A 0ms
+ ✓ tests/sign.test.ts > abstain for missing B 0ms
+ ✓ tests/sign.test.ts > abstain for two A rows 0ms
+ ✓ tests/sign.test.ts > abstain for two B rows 0ms
+ ✓ tests/sign.test.ts > abstain for opposite totals 0ms
+ ✓ tests/sign.test.ts > abstain for aggregate grain even with singletons 0ms
+ ✓ tests/sign.test.ts > abstain for quarantined identity 0ms
+ ✓ tests/sign.test.ts > abstain for residual in a repeated group 0ms
+ × tests/sign.test.ts > a frozen pair can be examined repeatedly 1ms
+   → expected false to be true // Object.is equality
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 18 passed (23)
+   Start at  07:47:18
+   Duration  164ms (transform 48%, tests 24%, import 22%, worker 6%)
+
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/sign.test.ts > a credit in A
+ FAIL  tests/sign.test.ts > a credit in B
+ FAIL  tests/sign.test.ts > one unit
+ FAIL  tests/sign.test.ts > beyond safe integers
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/sign.test.ts:28:46
+     26| ];
+     27| test.each(examples)("%s", (_name, a, b, expected) => {
+     28|   expect(isSignPair(group([a], [b]), false)).toBe(expected);
+       |                                              ^
+     29|   expect(isSignPair(group([b], [a]), false)).toBe(expected);
+     30| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/sign.test.ts > a frozen pair can be examined repeatedly
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/sign.test.ts:54:36
+     52|   }
+     53|   Object.freeze(input);
+     54|   expect(isSignPair(input, false)).toBe(true);
+       |                                    ^
+     55|   expect(isSignPair(input, false)).toBe(true);
+     56| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+end 2026-12-28T00:47:18.709Z
+exit 1
