@@ -112,7 +112,13 @@ export function assignGroup(group: Group, maps: Maps, aggregate: boolean, output
   // A single pair and an aggregate both compare totals. Aggregate equality also
   // requires the same multiset of amounts and mapped evidence.
   if (aggregate || !group.repeated) {
-    if (!firstA || !firstB) return emit(a, b, firstA ? "only_a" : "only_b");
+    if (!firstA || !firstB) {
+      // An absent side contributes zero. A cancelling group can have that
+      // same total without the same signed postings.
+      if (aggregate && group.repeated && sum(a) === sum(b))
+        return emit(a, b, "unexplained", ["within_key_offset"]);
+      return emit(a, b, firstA ? "only_a" : "only_b");
+    }
     const notes: Note[] = [];
     if (formatted) notes.push("key_format");
     const changed = sum(a) !== sum(b);
