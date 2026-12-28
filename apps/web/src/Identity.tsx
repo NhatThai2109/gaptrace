@@ -130,7 +130,10 @@ export function Identity({
 }
 // Make hidden formatting and padding inspectable without changing matching.
 export function visibleKey(key: string) {
-  const hidden = /[\p{Default_Ignorable_Code_Point}\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
+  const hidden =
+    key.normalize("NFC") !== key
+      ? /[^\x20-\x7e]/u
+      : /[\p{Default_Ignorable_Code_Point}\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
   if (key.trim() === key && !/["\\]/.test(key) && !hidden.test(key)) return key;
   return JSON.stringify(key).replaceAll(new RegExp(hidden, "gu"), (ch) =>
     ch

@@ -74,9 +74,22 @@ function preview(files: Pair<Table>, cmd: Extract<Command, { type: "preview" }>)
   const a = column(files.a, cmd.a);
   const b = column(files.b, cmd.b);
   const current = previewKeys(a, b, cmd.rules);
+  // One NFC merge can enlarge an existing collision without increasing
+  // the collision count. Compare distinct active keys on each side.
+  const withNfc = { ...cmd.rules, nfc: true };
   const nfcRisk =
     !cmd.rules.nfc &&
-    previewKeys(a, b, { ...cmd.rules, nfc: true }).collisionCount > current.collisionCount;
+    [a, b].some((values) => {
+      const origins = new Map<string, string>();
+      for (const raw of values) {
+        const currentKey = normalizeKey(raw, cmd.rules);
+        const normalized = normalizeKey(raw, withNfc);
+        const previous = origins.get(normalized);
+        if (previous !== undefined && previous !== currentKey) return true;
+        origins.set(normalized, currentKey);
+      }
+      return false;
+    });
   send({ type: "preview", preview: { ...current, token: cmd.token, nfcRisk } });
 }
 

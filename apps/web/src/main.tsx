@@ -313,8 +313,9 @@ function Worksheet() {
             }}
           />
         )}
-        {detail && profiles && (
+        {detail && profiles && fields && (
           <RowEvidence
+            fields={fields}
             {...detail}
             profiles={profiles}
             load={(start) => send({ type: "rows", id: detail.item.id, start })}

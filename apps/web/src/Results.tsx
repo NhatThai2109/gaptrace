@@ -72,12 +72,14 @@ function Pager({
 }
 
 export function RowEvidence({
+  fields,
   item,
   profiles,
   rows,
   load,
   close,
 }: {
+  fields: Pair<Fields>;
   item: Item;
   profiles: Pair<Profile>;
   rows: Page<Evidence>;
@@ -122,6 +124,11 @@ export function RowEvidence({
                 </dt>
                 <dd>
                   <bdi>{cells[i]}</bdi>
+                  {fields[side].key === i + 1 && visibleKey(cells[i] ?? "") !== cells[i] && (
+                    <div>
+                      <bdi>{visibleKey(cells[i] ?? "")}</bdi>
+                    </div>
+                  )}
                 </dd>
               </div>
             ))}
