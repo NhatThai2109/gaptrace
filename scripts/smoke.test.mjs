@@ -303,3 +303,25 @@ test("B14 independent Python verifies the built issuer including a held-out CSV/
     }
   }
 });
+
+test("B15 checks the real contract, uses four distinct exits and keeps policy separate from issuance", () => {
+  for (const [path, code, status, ...options] of [
+    ["fixtures/policy/v1/pass.yml", 0, "PASS"],
+    ["fixtures/policy/v1/fail.yml", 1, "FAIL"],
+    ["fixtures/policy/v1/exception.yml", 2, "PASS_WITH_EXCEPTIONS", "--as-of", "2027-01-15"],
+    ["fixtures/policy/v1/exception.yml", 1, "FAIL", "--as-of", "2027-01-16"],
+    ["fixtures/policy/v1/exception.yml", 3, "INCONCLUSIVE"],
+    ["fixtures/certificate/v1/offset/gaptrace.yml", 1, "FAIL"],
+  ]) {
+    const result = runCli("check", path, ...options);
+    assert.equal(result.status, code, result.stderr);
+    assert.equal(result.stderr, "");
+    const report = JSON.parse(result.stdout);
+    assert.equal(report.status, status);
+    assert.doesNotMatch(result.stdout, /example-reviewers|A01|E01|synthetic|\.csv/);
+    if (code !== 3) {
+      assert.equal(report.gap, "0");
+      assert.equal(report.gross, path.includes("offset") ? "25000" : "1000");
+    }
+  }
+});
