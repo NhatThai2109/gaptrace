@@ -54,3 +54,5 @@ export {
   type LedgerOptions,
   type Normalization,
 } from "./identity.js";
+export { evaluatePolicy, validPolicyDate, type Decision, type PolicyRules } from "./policy.js";
+export { instant as parseInstant } from "./instant.js";

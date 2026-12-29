@@ -152,7 +152,7 @@ it("never excuses an unresolved zero gross group", () => {
 });
 it("counts one-sided zeros, key format and rounding even with zero net or positive tolerance", () => {
   const check = (a: string, b: string, options: LedgerOptions = {}) =>
-    evaluatePolicy(prepare("id,v\n" + a, "id,v\n" + b), options, strict, context);
+    evaluatePolicy(prepare(`id,v\n${a}`, `id,v\n${b}`), options, strict, context);
   expect(check("x,0", "x,0")).toMatchObject({ status: "PASS", remaining: [] });
   expect(check("x,0", "x,0\ny,0")).toMatchObject({
     status: "FAIL",
