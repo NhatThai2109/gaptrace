@@ -1,0 +1,3 @@
+# The verifier hashes original bytes, including line endings.
+fixtures/understand/**/*.csv -text
+fixtures/certificate/** -text
