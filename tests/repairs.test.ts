@@ -261,3 +261,20 @@ test("generated sets match a separate fresh ledger on both sides, including reve
     { seed: 160018, numRuns: 200 },
   );
 });
+
+test("a plan snapshots confirmed field values even when object spread would omit them", () => {
+  const input = pair("id,amount\n x,1", "id,amount\nx,-1");
+  const normalize = Object.defineProperty({}, "trim", { value: true });
+  const preview = predict(plan(input, "b", { normalize }));
+  expect(preview.rerun()).toMatchObject({ status: "TESTED", gap: 0n, gross: 0n, differences: 1 });
+  const hidden = <T extends object>(obj: T, key: keyof T) =>
+    Object.defineProperty(obj, key, { enumerable: false });
+  hidden(input.b.format, "decimal");
+  hidden(input.a.mapping, "measure");
+  expect(predict(plan(input, "b", hidden({ normalize }, "normalize"))).rerun()).toMatchObject({
+    status: "TESTED",
+    gap: 0n,
+    gross: 0n,
+    differences: 1,
+  });
+});
