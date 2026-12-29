@@ -252,3 +252,54 @@ test("B13 CLI refuses incomplete sources, invalid contract files and implicit ou
     assert.equal(existsSync(out), false);
   }
 });
+
+function verify(code, ...args) {
+  const result = spawnSync("./verifier/gaptrace-verify", args, { encoding: "utf8" });
+  if (result.error) throw result.error;
+  assert.equal(result.status, code, result.stderr);
+  assert.equal(result.stderr, "");
+  const summary = JSON.parse(result.stdout);
+  assert.equal(summary.result, ["VERIFIED", "INVALID", "CONSISTENT", "ERROR"][code]);
+  assert.deepEqual(Object.keys(summary).sort(), ["reason", "result"]);
+  assert.match(result.stdout, /^\{[^\n]*\}\n$/);
+  return summary.reason;
+}
+
+test("B14 independent Python verifies the built issuer including a held-out CSV/TSV pair", (t) => {
+  const file = scratch(t);
+  for (const name of ["offset", "equal", "mixed"]) {
+    const dir = `${vectors}/${name}`;
+    const output = file(`issued ${name}.json`);
+    const args = certificateArgs(name, output);
+    if (name === "mixed") {
+      args[2] = `${dir}/b.tsv`;
+      args.push("--key-b", "code", "--measure-b", "value");
+    }
+    const issued = runCli(...args);
+    assert.equal(issued.status, 0, issued.stderr);
+    const originals = [args[1], args[2]];
+    const anchor = ["--expected-sha256", readFileSync(`${dir}/trusted.sha256`, "ascii").trim()];
+    const contract = name === "offset" ? ["--contract", `${dir}/gaptrace.yml`] : [];
+    assert.equal(verify(0, output, ...originals, ...contract, ...anchor), "ok");
+    assert.equal(verify(2, output, ...originals, ...contract), "no_anchor");
+    if (name === "equal") {
+      const swap = `${dir}/reassigned.json`;
+      assert.equal(verify(1, swap, ...originals, ...anchor), "anchor");
+      assert.equal(verify(2, swap, ...originals), "no_anchor");
+    }
+    if (name === "offset") {
+      assert.equal(verify(3, output, ...originals), "usage");
+      writeFileSync(file("contract"), `${readFileSync(contract[1], "utf8")}\n`);
+      assert.equal(verify(1, output, ...originals, "--contract", file("contract")), "contract");
+      writeFileSync(file("source"), readFileSync(originals[0], "utf8").replace("125.00", "125.01"));
+      assert.equal(verify(1, output, file("source"), originals[1], ...contract), "input");
+    }
+    for (const change of ["entry", "coverage"]) {
+      const doc = JSON.parse(readFileSync(output, "utf8"));
+      if (change === "entry") doc.entries[0].delta = "999";
+      else doc.entries[0].a.push(doc.entries[0].a[0]);
+      writeFileSync(file("altered"), JSON.stringify(doc));
+      assert.equal(verify(1, file("altered"), ...originals, ...contract), change);
+    }
+  }
+});
