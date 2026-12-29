@@ -1,0 +1,73 @@
+.mask-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 204px), 1fr));
+  gap: 4px 26px;
+  margin-block: 9px 16px;
+}
+.mask-fields label,
+.mask-note,
+.counts-head,
+.counts-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mask-fields label {
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--line);
+}
+.mask-fields input {
+  accent-color: var(--blue);
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  flex: none;
+}
+.mask-fields small {
+  flex: none;
+  margin-left: auto;
+}
+.mask-note {
+  background: var(--quiet);
+  padding: 12px 16px;
+  border-radius: 9px;
+}
+.mask-note svg,
+.counts-head svg {
+  color: var(--blue);
+}
+.counts-only {
+  max-width: 780px;
+  padding: clamp(16px, 3vw, 32px);
+}
+.counts-head {
+  justify-content: space-between;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.counts-only table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-block: 22px;
+}
+.counts-only th,
+.counts-only td {
+  padding: 12px 5px;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+}
+.counts-only thead {
+  background: var(--quiet);
+  font-size: 0.92rem;
+}
+.counts-only th:first-child {
+  text-align: left;
+  width: 47%;
+}
+.counts-only th:not(:first-child),
+.counts-only td:nth-child(2) {
+  text-align: right;
+}
