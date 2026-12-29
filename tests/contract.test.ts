@@ -109,3 +109,23 @@ it("checks both windows, real instants, matching date columns and ordering", () 
   expect(parse(full.replace("date: posted", "date: amount"))).toBeUndefined();
   expect(parse(full.replace(`, windowStart: "${start}", windowEnd: "${end}"`, ""))).toBeUndefined();
 });
+
+it.each(["\u0000", "\u0001", "\u000b", "\u007f", "\u009f", "\ufffe", "\uffff"])(
+  "rejects non-printable YAML in a comment or owner %j",
+  (bad) => {
+    expect(parse(`${valid}# note${bad}\n`)).toBeUndefined();
+    expect(parse(valid.replace("example-reviewers", `a${bad}b`))).toBeUndefined();
+    expect(
+      parse(valid.replace("  - owner: example-reviewers", `  - owner: "${bad}"`)),
+    ).toBeUndefined();
+  },
+);
+it("does not let a CR-terminated comment hide another limit or a directive", () => {
+  expect(parse(`${valid}# note\rlimits: []\n`)).toBeUndefined();
+  expect(parse(`# note\r%YAML 1.1\r---\r${valid}`)).toBeUndefined();
+  expect(parse(`\ufeff\ufeff${valid}`)).toBeUndefined();
+});
+it("refuses control escapes in owner or reason text", () => {
+  expect(parse(valid.replace("example-reviewers", '"\\x01"'))).toBeUndefined();
+  expect(parse(valid.replace("example-reviewers", '"\\u0007"'))).toBeUndefined();
+});

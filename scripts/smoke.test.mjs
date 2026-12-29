@@ -474,3 +474,21 @@ test("B15 maps composite keys and explicit number conventions without guessing",
   writeFileSync(config, contract.replace("group: dot", "group: none"));
   gate(3, config);
 });
+
+test("B15 each YAML line break retains a collision rule after comments and binds the original bytes", (t) => {
+  const file = scratch(t);
+  const config = file("gate.yml");
+  const clean = "event_id,amount\n1,1\n01,1\n";
+  for (const name of ["a.csv", "b.csv"]) writeFileSync(file(name), clean);
+  const hashes = new Set();
+  for (const [index, eol] of ["\n", "\r\n", "\r"].entries()) {
+    writeFileSync(config, fixtureText("pass.yml") + `# note${eol}normalize: [strip_zeros]\n`);
+    const out = file(`certificate-${index}.json`);
+    const result = gate(1, config, "--certificate", out);
+    assert.equal(result.unresolved, 1);
+    assert.equal(result.gross, "0");
+    assert.equal(verify(2, out, file("a.csv"), file("b.csv"), "--contract", config), "no_anchor");
+    hashes.add(result.contractHash);
+  }
+  assert.equal(hashes.size, 3);
+});
