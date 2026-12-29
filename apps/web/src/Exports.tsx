@@ -1,5 +1,5 @@
 import type { Format } from "@gaptrace/reports";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { MAX_CONTRACT_BYTES } from "../../shared/compare.js";
 import type { ExportFormat, Pair } from "./protocol.js";
 import { Dialog, sides } from "./common.js";
@@ -68,6 +68,7 @@ export function Exports({
   close: () => void;
 }) {
   const [contract, setContract] = useState<File>();
+  const picker = useRef<HTMLInputElement>(null);
   const invalid = !!contract && (!contract.size || contract.size > MAX_CONTRACT_BYTES);
   function choose(file?: File) {
     clearStatus();
@@ -135,28 +136,32 @@ export function Exports({
             </div>
           )}
           <h3 className="contract-heading">Optional contract</h3>
-          <p id="contract-info">Only its hash is recorded. No rules are applied.</p>
-          {contract ? (
-            <div className="selected-contract">
-              <bdi>{contract.name}</bdi>
-              <button
-                type="button"
-                className="plain"
-                disabled={!!state.pending}
-                onClick={() => choose()}
-              >
-                Remove contract
-              </button>
-            </div>
-          ) : (
+          <p id="contract-info">Up to 1 MiB. Only the hash is saved. No rules are applied.</p>
+          <div className="contract-picker">
             <input
+              ref={picker}
               type="file"
               aria-label="Contract file"
               aria-describedby="contract-info"
               disabled={!!state.pending}
               onChange={(event) => choose(event.target.files?.[0])}
             />
-          )}
+            {contract && (
+              <button
+                type="button"
+                className="plain"
+                disabled={!!state.pending}
+                onClick={() => {
+                  if (!picker.current) return;
+                  picker.current.value = "";
+                  picker.current.focus();
+                  choose();
+                }}
+              >
+                Remove contract
+              </button>
+            )}
+          </div>
           {invalid && (
             <p role="alert">Remove this contract and choose a nonempty file up to 1 MiB.</p>
           )}

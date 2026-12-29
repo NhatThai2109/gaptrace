@@ -70,7 +70,9 @@ export function Guide({ close }: { close: () => void }) {
         <h3>4. Export the full comparison</h3>
         <p>
           Select Export results to save the complete ledger, including matches. Markdown and CSV
-          include original keys. JSON omits keys and uses integer amounts with a shared scale.
+          include original keys. Ledger JSON omits keys and uses integer amounts with a shared scale.
+          Open Reconciliation certificate to save file hashes and row assignments. Keep the
+          originals and record the certificate’s SHA-256 separately. The certificate is unsigned.
         </p>
         <h3>Your files stay here</h3>
         <p>

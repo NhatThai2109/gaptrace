@@ -17,6 +17,7 @@ import {
   tabTo,
   cliReport,
   downloadReport,
+  downloadBytes,
   confirmed,
 } from "./worksheet.mjs";
 
@@ -1213,4 +1214,79 @@ test("B13 offline sample issues the file-bound vector, plus exact source downloa
     await download(),
     readFileSync("fixtures/certificate/v1/equal/certificate.json", "utf8"),
   );
+});
+
+test("B13 keyboard focus and contract removal stay inside the mobile dialog", async (t) => {
+  const page = await worksheet(t, 375);
+  await button(page, "Try a sample").click();
+  await button(page, "Export results").click();
+  const section = page.getByText("Reconciliation certificate", { exact: true });
+  await tabTo(page, section);
+  await page.keyboard.press("Enter");
+  const file = page.getByLabel("Contract file", { exact: true });
+  const download = button(page, "Download certificate");
+  await tabTo(page, file);
+  await file.setInputFiles(fixture("invalid.yml", ""));
+  await page.getByRole("alert").waitFor();
+  assert.equal(await download.isDisabled(), true);
+  await button(page, "Remove contract").press("Enter");
+  assert.ok(await file.evaluate((el) => document.activeElement === el), "return to the file input");
+  await tabTo(page, download, 2);
+  const inside = await download.evaluate((el) => {
+    const dialog = el.closest("dialog").getBoundingClientRect();
+    const box = el.getBoundingClientRect();
+    return box.bottom + 7 <= dialog.bottom && box.top - 7 >= dialog.top;
+  });
+  assert.ok(inside, "complete focus ring inside the dialog");
+  await accessible(page);
+  await page.keyboard.press("Escape");
+  assert.ok(await button(page, "Export results").evaluate((el) => document.activeElement === el));
+});
+
+test("B13 pasted snapshots match CLI files and a retired certificate never downloads", async (t) => {
+  const page = await worksheet(t, 1280, delayReplies);
+  await page.context().setOffline(true);
+  const root = mkdtempSync(join(tmpdir(), "gaptrace-paste-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const texts = [
+    'id\tamount\tmemo\nĐỏ\t1.00\t"line 1\nline 2"\n=1+1\t0\tPRIVATE',
+    'id\tamount\tmemo\nĐỏ\t1.02\t"line 1\nline 2"\n=1+1\t0\tPRIVATE',
+  ];
+  await paste(page, "A", texts[0]);
+  await paste(page, "B", texts[1]);
+  await button(page, "Review columns").click();
+  await button(page, "Compare files").click();
+  await openCertificate(page);
+  const downloads = [];
+  page.on("download", (file) => downloads.push(file.suggestedFilename()));
+  await page.evaluate(() => {
+    window.hold = "report";
+  });
+  await button(page, "Download certificate").press("Enter");
+  await page.waitForFunction(() => window.delayed.length === 1);
+  await page.keyboard.press("Escape");
+  await openCertificate(page);
+  await page.evaluate(() => {
+    window.hold = "";
+    window.delayed.shift()();
+  });
+  const files = [];
+  for (const [index, side] of ["a", "b"].entries()) {
+    const raw = await downloadBytes(
+      page,
+      `Save source ${side.toUpperCase()}`,
+      `gaptrace-${side}.txt`,
+    );
+    assert.deepEqual(raw, Buffer.from(texts[index]));
+    const path = join(root, `${side}.tsv`);
+    files.push(path);
+    writeFileSync(path, raw);
+  }
+  const out = join(root, "certificate.json");
+  cliReport(files, "id", ["--format", "certificate", "--out", out]);
+  const bytes = await downloadBytes(page, "Download certificate", "certificate.json");
+  assert.deepEqual(bytes, readFileSync(out));
+  assert.doesNotMatch(bytes.toString(), /PRIVATE|Đỏ|memo|=1\+1|line 1/);
+  assert.equal(JSON.parse(bytes.toString()).gap, "2");
+  assert.deepEqual(downloads, ["gaptrace-a.txt", "gaptrace-b.txt", "certificate.json"]);
 });

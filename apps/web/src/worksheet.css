@@ -344,6 +344,19 @@
   }
 }
 
+/* Keep the certificate controls together, with one way back to reports. */
+.export-panel:has(.certificate[open]) .downloads,
+.export-panel:has(.certificate[open]) .export-privacy {
+  display: none;
+}
+.certificate[open] {
+  margin-top: 15px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+.certificate :is(button, input, summary) {
+  scroll-margin-block: 72px 12px;
+}
 .certificate {
   border-bottom: 1px solid var(--line);
   margin: -10px 0 14px;
@@ -359,6 +372,9 @@
   outline: 3px solid var(--blue);
   outline-offset: 2px;
 }
+.certificate[open] summary {
+  margin-bottom: 8px;
+}
 .certificate p {
   margin: 0;
   font-size: 0.91rem;
@@ -369,6 +385,7 @@
 .certificate input {
   margin: 10px 0;
   max-width: 100%;
+  font: inherit;
   color: var(--muted);
 }
 .certificate input::file-selector-button {
@@ -397,10 +414,10 @@
   display: inline-flex;
   padding-right: 12px;
 }
-.selected-contract {
+.contract-picker {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px 12px;
+  gap: 0 12px;
   font-size: 0.9rem;
 }
