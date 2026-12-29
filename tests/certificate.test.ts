@@ -156,3 +156,65 @@ test("B13 incomplete mappings, ambiguous amounts and failed comparisons cannot i
     "certificate",
   );
 });
+
+test("B13 a one-unit difference at scale 12 survives mixed files and one-sided zero rows", async () => {
+  const read = (file: string) => readFileSync(`fixtures/certificate/v1/mixed/${file}`);
+  const a = source(read("a.csv"));
+  const b = source(read("b.tsv"), "tab");
+  const run = compareSources({ a, b }, { a: fields, b: { ...fields, key: 2, measure: 1 } }, {});
+  if (run.status !== "READY") throw Error("expected complete run");
+  a.bytes.fill(0);
+  const text = await run.certificate();
+  const doc = canonical(text);
+  expect(doc).toMatchObject({
+    scale: 12,
+    gross: "1",
+    gap: "1",
+    a: { sum: "9007199254740990000000000001", assignment: [1, 2, 3], hash: hash(read("a.csv")) },
+    b: { sum: "9007199254740990000000000002", assignment: [3, 1, 4], hash: hash(read("b.tsv")) },
+    entries: [
+      { a: [1], b: [2], cause: "changed", delta: "1" },
+      { a: [2], b: [], cause: "only_a", delta: "0" },
+      { a: [3], b: [1], cause: "matched", delta: "0" },
+      { a: [], b: [3], cause: "only_b", delta: "0" },
+    ],
+  });
+  expect(text).toBe(read("certificate.json").toString());
+  expect(hash(text)).toBe(read("trusted.sha256").toString().trim());
+});
+
+test("B13 export guards reject a dropped zero, reused row, reversed order or false gross", async () => {
+  for (const change of ["drop", "reuse", "assignment", "order", "gross", "delta"]) {
+    const a = source("id,n\nx,0\ny,0");
+    const run = compareSources({ a, b: a }, mapping, {});
+    if (run.status !== "READY") throw Error("expected complete run");
+    const { ledger } = run;
+    // Simulate a regression in the producer before serialization.
+    const entries = ledger.entries;
+    const [first, last] = entries;
+    if (!first || !last) throw Error("two entries required");
+    switch (change) {
+      case "drop":
+        Object.assign(ledger, { entries: [first] });
+        break;
+      case "reuse":
+        Object.assign(first, { b: [1, 1] });
+        break;
+      case "assignment":
+        Object.assign(ledger.a, { assignment: [2, 1] });
+        break;
+      case "order":
+        Object.assign(ledger, { entries: [last, first] });
+        Object.assign(ledger.a, { assignment: [2, 1] });
+        Object.assign(ledger.b, { assignment: [2, 1] });
+        break;
+      case "gross":
+        Object.assign(ledger, { gross: 1n });
+        break;
+      case "delta":
+        Object.assign(first, { delta: 1n });
+        break;
+    }
+    await expect(run.certificate(), change).rejects.toThrow();
+  }
+});

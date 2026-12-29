@@ -1290,3 +1290,19 @@ test("B13 pasted snapshots match CLI files and a retired certificate never downl
   assert.equal(JSON.parse(bytes.toString()).gap, "2");
   assert.deepEqual(downloads, ["gaptrace-a.txt", "gaptrace-b.txt", "certificate.json"]);
 });
+
+test("B13 keeps the mixed upload byte-exact on a short screen", async (t) => {
+  const page = await worksheet(t, 320);
+  await page.setViewportSize({ width: 320, height: 580 });
+  await page.context().setOffline(true);
+  const dir = "fixtures/certificate/v1/mixed";
+  await select(page, `${dir}/a.csv`, `${dir}/b.tsv`);
+  await page.getByLabel("Key column B").selectOption("2");
+  await page.getByLabel("Amount column B").selectOption("1");
+  await button(page, "Compare files").click();
+  await openCertificate(page);
+  await tabTo(page, button(page, "Download certificate"), 4);
+  await fitsPage(page);
+  const certificate = await downloadBytes(page, "Download certificate", "certificate.json");
+  assert.deepEqual(certificate, readFileSync(`${dir}/certificate.json`));
+});
