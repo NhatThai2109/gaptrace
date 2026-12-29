@@ -184,7 +184,15 @@ test("B13 a one-unit difference at scale 12 survives mixed files and one-sided z
 });
 
 test("B13 export guards reject a dropped zero, reused row, reversed order or false gross", async () => {
-  for (const change of ["drop", "reuse", "assignment", "order", "gross", "delta"]) {
+  for (const change of [
+    "drop",
+    "reuse",
+    "assignment",
+    "order",
+    "gross",
+    "delta",
+    "shifted totals",
+  ]) {
     const a = source("id,n\nx,0\ny,0");
     const run = compareSources({ a, b: a }, mapping, {});
     if (run.status !== "READY") throw Error("expected complete run");
@@ -208,6 +216,13 @@ test("B13 export guards reject a dropped zero, reused row, reversed order or fal
         Object.assign(ledger.a, { assignment: [2, 1] });
         Object.assign(ledger.b, { assignment: [2, 1] });
         break;
+      case "shifted totals":
+        // Matching false offsets preserve net and gross. Each side still has to sum correctly.
+        for (const side of ["a", "b"] as const) {
+          Object.assign(run.input[side], { sum: 1n });
+          Object.assign(ledger[side], { sum: 1n });
+        }
+        break;
       case "gross":
         Object.assign(ledger, { gross: 1n });
         break;
@@ -220,22 +235,37 @@ test("B13 export guards reject a dropped zero, reused row, reversed order or fal
 });
 
 test("B13 cannot leak unsupported fields through cause tokens or invalid profiles", async () => {
-  for(const change of ["cause","delimiter","decimal","group","keys","scale","width"]){
-    const a=source("id,n\nx,0");
-    const run=compareSources({a,b:a},mapping,{});
-    if(run.status!=="READY") throw Error("expected complete run");
-    const {input,ledger}=run;
-    const entry=ledger.entries[0];
-    if(!entry)throw Error("expected one entry");
-    switch(change){
-      case "cause": Object.assign(entry,{cause:"PRIVATE"});break;
-      case "delimiter": Object.assign(input.a,{delimiter:"PRIVATE"});break;
-      case "decimal": Object.assign(input.b.format,{decimal:"PRIVATE"});break;
-      case "group": Object.assign(input.a.format,{group:input.a.format.decimal});break;
-      case "keys": Object.assign(input.b.mapping,{keys:[1,1]});break;
-      case "width": Object.assign(input.a.mapping,{measure:3});break;
-      case "scale": Object.assign(ledger,{scale:13}); Object.assign(input,{scale:13});break;
+  for (const change of ["cause", "delimiter", "decimal", "group", "keys", "scale", "width"]) {
+    const a = source("id,n\nx,0");
+    const run = compareSources({ a, b: a }, mapping, {});
+    if (run.status !== "READY") throw Error("expected complete run");
+    const { input, ledger } = run;
+    const entry = ledger.entries[0];
+    if (!entry) throw Error("expected one entry");
+    switch (change) {
+      case "cause":
+        Object.assign(entry, { cause: "PRIVATE" });
+        break;
+      case "delimiter":
+        Object.assign(input.a, { delimiter: "PRIVATE" });
+        break;
+      case "decimal":
+        Object.assign(input.b.format, { decimal: "PRIVATE" });
+        break;
+      case "group":
+        Object.assign(input.a.format, { group: input.a.format.decimal });
+        break;
+      case "keys":
+        Object.assign(input.b.mapping, { keys: [1, 1] });
+        break;
+      case "width":
+        Object.assign(input.a.mapping, { measure: 3 });
+        break;
+      case "scale":
+        Object.assign(ledger, { scale: 13 });
+        Object.assign(input, { scale: 13 });
+        break;
     }
-    await expect(run.certificate(),change).rejects.toThrow();
+    await expect(run.certificate(), change).rejects.toThrow();
   }
 });
