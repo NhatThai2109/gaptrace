@@ -1,7 +1,7 @@
 import { check } from "./check.js";
 import { bytes, save } from "./files.js";
 import { ENGINE_VERSION } from "@gaptrace/engine";
-import { renderReport } from "@gaptrace/reports";
+import { renderReport, UnknownMask } from "@gaptrace/reports";
 import { compareSources } from "../../shared/compare.js";
 import { readInput } from "../../shared/input.js";
 import { argumentsForRun, Rejection, usage } from "./flags.js";
@@ -39,9 +39,11 @@ async function run(request: Request) {
       b: request.b.fields(b.table),
     },
     request.choices,
+    request.hidden,
   );
   if (comparison.status !== "READY")
     return reject(comparison.issues[0] ?? { code: "invalid_input" });
+  if (comparison.mask.measure) throw new Rejection("masked_measure · Financial output blocked.");
   const output =
     request.format === "certificate"
       ? await comparison.certificate(
@@ -68,7 +70,11 @@ else if (args[0] === "check") {
   } catch (err) {
     console.error(
       "INCONCLUSIVE ·",
-      err instanceof Rejection ? err.message : "Comparison failed. Check the files and retry.",
+      err instanceof UnknownMask
+        ? "missing_mask · Check the exact column names."
+        : err instanceof Rejection
+          ? err.message
+          : "Comparison failed. Check the files and retry.",
     );
     process.exitCode = 3;
   }

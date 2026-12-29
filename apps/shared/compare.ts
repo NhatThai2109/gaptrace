@@ -4,7 +4,7 @@ import {
   type AmountFormat,
   type LedgerOptions,
 } from "@gaptrace/engine";
-import { renderCertificate } from "@gaptrace/reports";
+import { renderCertificate, resolveMask } from "@gaptrace/reports";
 import { sha256, type AcceptedSource } from "./input.js";
 
 export interface Fields {
@@ -23,6 +23,13 @@ function mapping(fields: Fields) {
     ...(fields.category && { category: fields.category }),
   };
 }
+export function maskFor(
+  tables: Record<"a" | "b", { headers: readonly string[] }>,
+  fields: Record<"a" | "b", Fields>,
+  hidden: readonly string[],
+) {
+  return resolveMask(tables, { a: mapping(fields.a), b: mapping(fields.b) }, hidden);
+}
 function format(decimal: "dot" | "comma"): AmountFormat {
   return { decimal, group: decimal === "dot" ? "comma" : "dot" };
 }
@@ -33,8 +40,10 @@ export function compareSources<T extends LedgerOptions>(
   files: Record<"a" | "b", AcceptedSource>,
   { a, b }: Record<"a" | "b", Fields>,
   choices: T,
+  hidden: readonly string[] = [],
 ) {
   const { a: left, b: right } = files;
+  const mask = maskFor({ a: left.table, b: right.table }, { a, b }, hidden);
   const input = prepareTables(
     left.table,
     right.table,
@@ -55,6 +64,7 @@ export function compareSources<T extends LedgerOptions>(
     input,
     ledger,
     choices,
+    mask,
     async certificate(contract?: Uint8Array<ArrayBuffer>) {
       if (contract !== undefined && (!contract.length || contract.length > MAX_CONTRACT_BYTES))
         throw Error("Invalid contract size");
@@ -63,12 +73,17 @@ export function compareSources<T extends LedgerOptions>(
         right.digest(),
         sha256(contract ?? new Uint8Array([0x7b, 0x7d])),
       ]);
-      return renderCertificate(input, ledger, {
-        a: aHash,
-        b: bHash,
-        contract: contractHash,
-        mode: contract === undefined ? "adhoc" : "file",
-      });
+      return renderCertificate(
+        input,
+        ledger,
+        {
+          a: aHash,
+          b: bHash,
+          contract: contractHash,
+          mode: contract === undefined ? "adhoc" : "file",
+        },
+        mask,
+      );
     },
   };
 }

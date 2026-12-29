@@ -1,4 +1,5 @@
 import { ENGINE_VERSION, type Ledger, type PreparedTables } from "@gaptrace/engine";
+import { requireVisibleMeasure, type Mask } from "./masking.js";
 import schema from "../../../schemas/certificate-v1.schema.json";
 
 const units = new RegExp(schema.$defs.units.pattern);
@@ -109,7 +110,13 @@ function checkAssignments(input: Prepared, ledger: Ledger) {
   );
 }
 
-export function renderCertificate(input: Prepared, ledger: Ledger, hashes: Binding): string {
+export function renderCertificate(
+  input: Prepared,
+  ledger: Ledger,
+  hashes: Binding,
+  mask?: Mask,
+): string {
+  requireVisibleMeasure(mask);
   checkAssignments(input, ledger);
   requireValid(schema.properties.mode.enum.includes(hashes.mode));
   requireValid(new RegExp(schema.properties.engine.pattern).test(ENGINE_VERSION));

@@ -8,14 +8,18 @@ import {
   type ColumnMapping,
   type Table,
 } from "@gaptrace/engine";
-import { renderCertificate } from "@gaptrace/reports";
+import { renderCertificate, resolveMask, UnknownMask } from "@gaptrace/reports";
 import { readInput, sha256 } from "../../shared/input.js";
 import { ledgerOptions, parseContract, type Contract } from "./contract.js";
 import { save, snapshot } from "./files.js";
 import { Rejection } from "./flags.js";
 
 function request(args: string[]) {
-  const options = { "as-of": { type: "string" }, certificate: { type: "string" } } as const;
+  const options = {
+    mask: { type: "string", multiple: true },
+    "as-of": { type: "string" },
+    certificate: { type: "string" },
+  } as const;
   const { positionals, values, tokens } = parseArgs({
     args,
     options,
@@ -27,11 +31,16 @@ function request(args: string[]) {
   const seen = new Set<string>();
   for (const token of tokens) {
     if (token.kind !== "option") continue;
-    if (!token.value || seen.has(token.name)) return;
+    if (!token.value || (token.name !== "mask" && seen.has(token.name))) return;
     seen.add(token.name);
   }
   if (path && positionals.length === 1)
-    return { path, asOf: values["as-of"], certificate: values.certificate };
+    return {
+      path,
+      hidden: values.mask ?? [],
+      asOf: values["as-of"],
+      certificate: values.certificate,
+    };
   return;
 }
 
@@ -88,12 +97,14 @@ export async function check(args: string[]) {
       second = readInput(right.data, b.delimiter);
     if (first.status !== "READY") return incomplete(first.issue.code);
     if (second.status !== "READY") return incomplete(second.issue.code);
-    const input = prepareTables(
-      first.table,
-      second.table,
-      { a: mapping(first.table, a), b: mapping(second.table, b) },
-      { a, b, scale: contract.scale },
-    );
+    const columns = { a: mapping(first.table, a), b: mapping(second.table, b) };
+    const mask = resolveMask({ a: first.table, b: second.table }, columns, query.hidden);
+    if (mask.measure) return incomplete("masked_measure");
+    const input = prepareTables(first.table, second.table, columns, {
+      a,
+      b,
+      scale: contract.scale,
+    });
     if (input.status !== "READY") return incomplete(input.issues[0]?.code ?? "invalid_input");
 
     // Use the same original byte snapshots for exception binding and issuance.
@@ -112,12 +123,17 @@ export async function check(args: string[]) {
     if (certificate)
       save(
         certificate,
-        renderCertificate(input, ledger, {
-          a: hashA,
-          b: hashB,
-          contract: contractHash,
-          mode: "file",
-        }),
+        renderCertificate(
+          input,
+          ledger,
+          {
+            a: hashA,
+            b: hashB,
+            contract: contractHash,
+            mode: "file",
+          },
+          mask,
+        ),
       );
     return {
       status,
@@ -135,6 +151,7 @@ export async function check(args: string[]) {
       violations,
     };
   } catch (error) {
+    if (error instanceof UnknownMask) return incomplete("missing_mask");
     // Rejection messages in the CLI have a fixed code before any guidance.
     if (error instanceof Rejection)
       return incomplete(error.message.split(/[ .]/)[0] ?? "invalid_input");

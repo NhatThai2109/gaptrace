@@ -1,3 +1,5 @@
+import { masked, requireVisibleMeasure, type Mask } from "./masking.js";
+export { masked, resolveMask, UnknownMask, type Mask } from "./masking.js";
 import {
   ENGINE_VERSION,
   type PreparedTables,
@@ -11,6 +13,7 @@ export interface Run {
   input: Extract<PreparedTables, { status: "READY" }>;
   ledger: Ledger;
   choices: LedgerOptions;
+  mask?: Mask;
 }
 
 const sides = ["a", "b"] as const;
@@ -60,13 +63,18 @@ function json(run: Run) {
       grain: choices.grain ?? "posting",
       normalize: enabled(run),
       toleranceUnits,
-      windows: choices.windows ?? null,
+      windows: run.mask?.date ? null : (choices.windows ?? null),
     },
     totals: { a: ledger.a.sum, b: ledger.b.sum, net: gap, gross, located, explained, itemGross },
     unresolvedCount,
     repeatedCount,
     collisionCount,
-    entries: entries.map((entry, i) => ({ id: i + 1, ...entry })),
+    entries: entries.map((entry, i) => ({
+      id: i + 1,
+      ...entry,
+      ...(run.mask?.date && { shift: undefined }),
+      ...(run.mask?.category && { categorySupport: undefined }),
+    })),
     warnings,
   };
   return `${JSON.stringify(data, (_, v: unknown) => (typeof v === "bigint" ? String(v) : v))}\n`;
@@ -76,7 +84,7 @@ function record(run: Run, side: Side, ref: number) {
   const row = run.input[side].rows[ref - 1];
   if (!row || row.row !== ref || row.key.length !== 1 || row.key[0] === undefined)
     throw Error("Invalid report reference");
-  return { key: row.key[0], units: row.units };
+  return { key: run.mask?.key ? masked : row.key[0], units: row.units };
 }
 
 function notesByEntry(ledger: Ledger) {
@@ -137,7 +145,7 @@ function csv(run: Run) {
   return `${lines.join("\r\n")}\r\n`;
 }
 
-function describe(entry: LedgerEntry, notes: string[]) {
+function describe(entry: LedgerEntry, notes: string[], mask?: Mask) {
   const parts: string[] = [
     entry.cause === "date_cutoff" && entry.shift ? "time_shift" : entry.cause,
   ];
@@ -147,13 +155,14 @@ function describe(entry: LedgerEntry, notes: string[]) {
     parts.push(
       `B/A ${entry.factor.numerator}/${entry.factor.denominator} across ${entry.factor.support} keys`,
     );
-  if (entry.shift) {
+  if (entry.shift && !mask?.date) {
     parts.push(`time difference ${entry.shift.offsetNs} ns`);
     parts.push(
       `${entry.shift.support} changed timestamp pair${entry.shift.support === 1 ? "" : "s"} in the run`,
     );
   }
-  if (entry.categorySupport) parts.push(`category support ${entry.categorySupport}`);
+  if (entry.categorySupport && !mask?.category)
+    parts.push(`category support ${entry.categorySupport}`);
   if (notes.length) parts.push(`notes · ${notes.join(", ")}`);
   return parts.join(" · ");
 }
@@ -178,7 +187,7 @@ function markdown(run: Run) {
   ];
   for (const side of sides) {
     const { mapping, rows, delimiter, format } = input[side];
-    const period = choices.windows?.[side];
+    const period = run.mask?.date ? undefined : choices.windows?.[side];
     const columns = [`key ${mapping.keys[0]}`, `amount ${mapping.measure}`];
     if (mapping.date) columns.push(`time ${mapping.date}`);
     if (mapping.category) columns.push(`category ${mapping.category}`);
@@ -217,13 +226,14 @@ function markdown(run: Run) {
         })
         .join(", ") || "—";
     lines.push(
-      `| ${i + 1} | ${refs("a")} | ${refs("b")} | ${money(entry.delta)} | ${describe(entry, notes.get(i + 1) ?? [])} |`,
+      `| ${i + 1} | ${refs("a")} | ${refs("b")} | ${money(entry.delta)} | ${describe(entry, notes.get(i + 1) ?? [], run.mask)} |`,
     );
   });
   return `${lines.join("\n")}\n`;
 }
 
 export function renderReport(run: Run, format: Format) {
+  requireVisibleMeasure(run.mask);
   switch (format) {
     case "csv":
       return csv(run);

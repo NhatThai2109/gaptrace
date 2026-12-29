@@ -18,8 +18,12 @@ Columns use exact header names in both files. Use --key-b or --measure-b to over
   --format json|markdown|csv|certificate  --out NEW_FILE
   --contract FILE             Certificate only. Hash exact bytes, no policy evaluation.
 
+For run and check, repeat --mask HEADER to hide columns by exact name.
+Same names and mapped counterparts on both sides are linked. Unknown headers
+and masked amounts stop output with exit 3. Counts and file hashes can identify data.
+
 For run, only default JSON can go to stdout. Other formats require --out.
-Markdown and CSV include keys. Unsigned certificates contain amounts and row
+Markdown and CSV include unmasked keys. Unsigned certificates contain amounts and row
 positions. Keep them private. Exit 0 means output was produced, even with
 differences. Exit 3 means inconclusive.
 
@@ -33,6 +37,7 @@ export class Rejection extends Error {}
 const value = { type: "string" } as const;
 const flag = { type: "boolean" } as const;
 const options = {
+  mask: { ...value, multiple: true } as const,
   key: value,
   measure: value,
   "key-b": value,
@@ -86,7 +91,7 @@ export function argumentsForRun(args: string[]) {
   const seen = new Set<string>();
   for (const token of parsed.tokens) {
     if (token.kind !== "option") continue;
-    if (seen.has(token.name) || token.value === "") return invalid();
+    if ((token.name !== "mask" && seen.has(token.name)) || token.value === "") return invalid();
     seen.add(token.name);
   }
   const { values: v, positionals } = parsed;
@@ -156,6 +161,7 @@ export function argumentsForRun(args: string[]) {
     a: source("a", a),
     b: source("b", b),
     choices,
+    hidden: v.mask ?? [],
     format: format as Format | "certificate",
     out: v.out,
     contract: v.contract,

@@ -528,3 +528,94 @@ test("B15 validates each declared timestamp and category before accepting even i
     gate(code, config);
   }
 });
+
+const canary = [
+  "run",
+  "fixtures/masking/a.csv",
+  "fixtures/masking/b.csv",
+  "--key",
+  "id",
+  "--measure",
+  "amount",
+  "--trim",
+  "--ascii-case",
+];
+const textLeaks = /b17|public-credit|2037-06|=1\+1/i;
+test("B17 selected keys stay out of every CLI file, including a verifiable certificate", (t) => {
+  const file = scratch(t);
+  const flags = ["--mask", "id", "--mask", "note", "--mask", "category", "--mask", "when"];
+  const raw = runCli(...canary, "--format", "csv", "--out", file("raw"));
+  assert.equal(raw.status, 0);
+  assert.match(readFileSync(file("raw"), "utf8"), /MiXeD-B17-Orbit/);
+  for (const format of ["csv", "markdown", "json", "certificate"]) {
+    const out = file(format);
+    const result = runCli(...canary, ...flags, "--format", format, "--out", out);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout + result.stderr, "");
+    const text = readFileSync(out, "utf8");
+    assert.doesNotMatch(text, textLeaks);
+    if (["csv", "markdown"].includes(format)) assert.equal(text.match(/\[masked\]/g)?.length, 6);
+    if (format === "json") assert.equal(JSON.parse(text).totals.gross, "14638925706");
+    if (format === "certificate") assert.equal(verify(2, out, canary[1], canary[2]), "no_anchor");
+  }
+  assert.equal(runCli(...canary, ...flags).stdout, readFileSync(file("json"), "utf8"));
+});
+
+test("B17 hidden amounts refuse every CLI output before creation, including check", (t) => {
+  const file = scratch(t);
+  const blocked = (...args) => {
+    const result = runCli(...args);
+    assert.equal(result.status, 3);
+    assert.equal(result.stdout, "");
+    assert.match(result.stderr, /masked_measure/);
+    assert.doesNotMatch(result.stderr, /731946|146389|B17/i);
+  };
+  blocked(...canary, "--mask", "amount");
+  for (const format of ["csv", "markdown", "json", "certificate"]) {
+    blocked(...canary, "--mask", "amount", "--format", format, "--out", file(format));
+    assert.equal(existsSync(file(format)), false);
+  }
+  const contract = file("contract.yml");
+  writeFileSync(
+    contract,
+    readFileSync("fixtures/policy/v1/pass.yml", "utf8").replaceAll("event_id", "id"),
+  );
+  for (const side of ["a.csv", "b.csv"])
+    writeFileSync(file(side), readFileSync(`fixtures/masking/${side}`));
+  const check = (...args) => runCli("check", contract, ...args, "--certificate", file("policy"));
+  for (const [name, reason] of [
+    ["amount", "masked_measure"],
+    ["B17-HIDDEN", "missing_mask"],
+  ]) {
+    const denial = check("--mask", name);
+    assert.equal(denial.status, 3);
+    assert.deepEqual(JSON.parse(denial.stdout), { status: "INCONCLUSIVE", reason });
+    assert.equal(denial.stderr, "");
+    assert.equal(existsSync(file("policy")), false);
+  }
+  const permitted = check("--mask", "id", "--mask", "note");
+  assert.equal(permitted.status, 1, permitted.stdout);
+  assert.doesNotMatch(
+    permitted.stdout + permitted.stderr + readFileSync(file("policy"), "utf8"),
+    textLeaks,
+  );
+});
+
+test("B17 CLI mask errors and malformed synthetic cells never echo excerpts", (t) => {
+  const file = scratch(t);
+  const original = readFileSync(canary[1], "utf8");
+  for (const [change, flags, code] of [
+    [original.replace('=1+1"', "=1+1"), ["--mask", "note"], "unterminated_quote"],
+    [original.replace("73194628.53", "B17-BAD"), ["--mask", "id"], "syntax"],
+    [original, ["--mask", "B17-UNKNOWN"], "missing_mask"],
+    [original, ["--mask", ""], "invalid_arguments"],
+    [original, ["--mask"], "invalid_arguments"],
+  ]) {
+    writeFileSync(file("B17-private"), change);
+    const result = runCli("run", file("B17-private"), ...canary.slice(2), ...flags);
+    assert.equal(result.status, 3);
+    assert.equal(result.stdout, "");
+    assert.ok(result.stderr.includes(code), result.stderr);
+    assert.doesNotMatch(result.stderr, textLeaks);
+  }
+});
