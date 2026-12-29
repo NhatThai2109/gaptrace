@@ -1,8 +1,7 @@
 import { renderReport } from "@gaptrace/reports";
-import { prepare } from "../../shared/compare.js";
+import { compareSources, MAX_CONTRACT_BYTES } from "../../shared/compare.js";
 import { indexFindings, type Filter } from "./waterfall.js";
 import {
-  buildLedger,
   previewKeys,
   normalizeKey,
   ENGINE_VERSION,
@@ -13,7 +12,7 @@ import {
   type PreparedTables,
   type Table,
 } from "@gaptrace/engine";
-import { readInput } from "../../shared/input.js";
+import { readInput, type AcceptedSource } from "../../shared/input.js";
 import { diagnostic } from "./diagnostics.js";
 import type {
   Command,
@@ -35,12 +34,13 @@ type Prepared = Extract<PreparedTables, { status: "READY" }>;
 type Result = {
   input: Prepared;
   ledger: Ledger;
+  certificate: (contract?: Uint8Array<ArrayBuffer>) => Promise<string>;
   differences: number[];
   indices: ReturnType<typeof indexFindings>["indices"];
   choices: Choices;
   notes: Map<number, EntryNote[]>;
 };
-let tables: Pair<Table> | undefined;
+let sources: Pair<AcceptedSource> | undefined;
 let result: Result | undefined;
 
 async function read({ data, delimiter }: Source, side: Side) {
@@ -52,7 +52,7 @@ async function read({ data, delimiter }: Source, side: Side) {
   if (parsed.status === "INCONCLUSIVE") return diagnostic(parsed.issue, side);
   if (parsed.table.headers.length < 2)
     return `File ${side.toUpperCase()} needs at least two columns. Check the delimiter.`;
-  return parsed.table;
+  return parsed;
 }
 
 function profile(table: Table): Profile {
@@ -64,10 +64,10 @@ function profile(table: Table): Profile {
   };
 }
 
-function preview(files: Pair<Table>, cmd: Extract<Command, { type: "preview" }>) {
+function preview(files: Pair<AcceptedSource>, cmd: Extract<Command, { type: "preview" }>) {
   const column = (table: Table, key: number) => table.rows.map((row) => row.cells[key - 1] ?? "");
-  const a = column(files.a, cmd.a);
-  const b = column(files.b, cmd.b);
+  const a = column(files.a.table, cmd.a);
+  const b = column(files.b.table, cmd.b);
   const current = previewKeys(a, b, cmd.rules);
   // One NFC merge can enlarge an existing collision without increasing
   // the collision count. Compare distinct active keys on each side.
@@ -88,33 +88,33 @@ function preview(files: Pair<Table>, cmd: Extract<Command, { type: "preview" }>)
   send({ type: "preview", preview: { ...current, token: cmd.token, nfcRisk } });
 }
 
-function compare(files: Pair<Table>, { a, b }: Pair<Fields>, choices: Choices) {
-  const input = prepare(files, { a, b });
-  if (input.status === "INCONCLUSIVE") {
-    const issue = input.issues[0];
+function compare(files: Pair<AcceptedSource>, { a, b }: Pair<Fields>, choices: Choices) {
+  const run = compareSources(files, { a, b }, choices);
+  if (run.status === "INCONCLUSIVE" && run.stage === "input") {
+    const issue = run.issues[0];
     return send({
       type: "error",
       stage: "compare",
       message: issue ? diagnostic(issue) : "Review the selected columns.",
     });
   }
-  const ledger = buildLedger(input, choices);
-  if (ledger.status !== "READY") {
+  if (run.status !== "READY") {
     const precision =
-      input.scale === 0
+      run.scale === 0
         ? "Use a whole number."
-        : `Use a decimal point and at most ${input.scale} decimal ${input.scale === 1 ? "place" : "places"}.`;
+        : `Use a decimal point and at most ${run.scale} decimal ${run.scale === 1 ? "place" : "places"}.`;
     return send({
       type: "error",
       stage: "compare",
       message:
-        ledger.issues[0]?.code === "invalid_windows"
+        run.issues[0]?.code === "invalid_windows"
           ? "Check both reporting windows. Use valid dates with seconds and a UTC offset. Each end must follow its start."
-          : ledger.issues[0]?.code === "invalid_tolerance"
+          : run.issues[0]?.code === "invalid_tolerance"
             ? `Enter a nonnegative rounding tolerance without grouping or extra leading zeros. ${precision}`
             : "Could not verify the row assignments. Select the files again.",
     });
   }
+  const { ledger } = run;
   const notes = new Map<number, EntryNote[]>();
   for (const warning of ledger.warnings) {
     if ("entry" in warning) {
@@ -128,7 +128,7 @@ function compare(files: Pair<Table>, { a, b }: Pair<Fields>, choices: Choices) {
     if (entry.cause !== "matched" || notes.has(i + 1)) differences.push(i);
   });
   const { groups, indices } = indexFindings(ledger.entries);
-  result = { input, ledger, differences, choices, notes, indices };
+  result = { ...run, differences, notes, indices };
   const { gap, gross, located, explained, unresolvedCount, scale } = ledger;
   send({
     type: "result",
@@ -213,34 +213,50 @@ function evidence({ input, ledger }: Result, id: number, start: number): Page<Ev
   return { items, total, start };
 }
 
+async function download(
+  run: Result,
+  files: Pair<AcceptedSource>,
+  { format, contract }: Extract<Command, { type: "report" }>,
+) {
+  if (format === "source-a" || format === "source-b") {
+    const source = files[format === "source-a" ? "a" : "b"];
+    if (!source.fromText) return null;
+    return new Blob([source.bytes], { type: "text/plain;charset=utf-8" });
+  }
+  if (format === "certificate") {
+    if (contract && (!contract.size || contract.size > MAX_CONTRACT_BYTES)) return null;
+    const bytes = contract ? new Uint8Array(await contract.arrayBuffer()) : undefined;
+    const certificate = await run.certificate(bytes);
+    return new Blob([certificate], { type: "application/json;charset=utf-8" });
+  }
+  const mime = { json: "application/json", csv: "text/csv", markdown: "text/markdown" };
+  return new Blob([renderReport(run, format)], { type: `${mime[format]};charset=utf-8` });
+}
+
 async function handle(command: Command) {
   switch (command.type) {
     case "read": {
-      tables = undefined;
+      sources = undefined;
       result = undefined;
       const a = await read(command.sources.a, "a");
       if (typeof a === "string") return send({ type: "error", stage: "read", message: a });
       const b = await read(command.sources.b, "b");
       if (typeof b === "string") return send({ type: "error", stage: "read", message: b });
-      tables = { a, b };
-      return send({ type: "profiles", profiles: { a: profile(a), b: profile(b) } });
+      sources = { a, b };
+      return send({ type: "profiles", profiles: { a: profile(a.table), b: profile(b.table) } });
     }
     case "preview":
-      if (tables) return preview(tables, command);
+      if (sources) return preview(sources, command);
       break;
     case "compare":
       result = undefined;
-      if (tables) return compare(tables, command.fields, command.choices);
+      if (sources) return compare(sources, command.fields, command.choices);
       break;
     case "report": {
       const { request, format } = command;
-      const mime = { json: "application/json", csv: "text/csv", markdown: "text/markdown" };
       let file: Blob | null = null;
       try {
-        if (result)
-          file = new Blob([renderReport(result, format)], {
-            type: `${mime[format]};charset=utf-8`,
-          });
+        if (result && sources) file = await download(result, sources, command);
       } catch {
         // A failed download must never replace the ledger or fall back to raw cells.
       }
@@ -269,7 +285,7 @@ async function handle(command: Command) {
 
 self.onmessage = ({ data }: MessageEvent<Command>) => {
   handle(data).catch(() => {
-    tables = undefined;
+    sources = undefined;
     result = undefined;
     send({
       type: "error",

@@ -241,3 +241,5 @@ export function coverage(part: bigint, gross: bigint) {
   if (part < gross && tenths === 1000n) return ">99.9%";
   return `${tenths / 10n}${tenths % 10n ? `.${tenths % 10n}` : ""}%`;
 }
+
+export { renderCertificate } from "./certificate.js";

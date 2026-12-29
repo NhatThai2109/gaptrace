@@ -7,25 +7,27 @@ import {
   readSync,
   writeFileSync,
 } from "node:fs";
-import { buildLedger, ENGINE_VERSION, MAX_SOURCE_BYTES, type Table } from "@gaptrace/engine";
+import { ENGINE_VERSION, MAX_SOURCE_BYTES } from "@gaptrace/engine";
 import { renderReport } from "@gaptrace/reports";
-import { prepare } from "../../shared/compare.js";
+import { compareSources, MAX_CONTRACT_BYTES } from "../../shared/compare.js";
 import { readInput } from "../../shared/input.js";
 import { argumentsForRun, Rejection, usage } from "./flags.js";
 
 type Request = ReturnType<typeof argumentsForRun>;
 type Side = "a" | "b";
 
-function bytes(path: string, side: Side) {
-  const label = side.toUpperCase();
+function bytes(path: string, side: Side | "contract") {
+  const label = side === "contract" ? "contract" : side.toUpperCase();
+  const limit = side === "contract" ? MAX_CONTRACT_BYTES : MAX_SOURCE_BYTES;
   try {
     if (!lstatSync(path).isFile()) throw new Rejection(`regular_file_required · file ${label}`);
     const fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
     try {
       const stat = fstatSync(fd);
       if (!stat.isFile()) throw new Rejection(`regular_file_required · file ${label}`);
-      if (stat.size > MAX_SOURCE_BYTES)
-        throw new Rejection(`source_too_large · file ${label} · maximum 64 MiB`);
+      if (side === "contract" && !stat.size) throw new Rejection("empty_contract");
+      if (stat.size > limit)
+        throw new Rejection(`source_too_large · file ${label} · maximum ${limit / 1048576} MiB`);
       // Bound the allocation even if the source grows during the read.
       const data = new Uint8Array(stat.size + 1);
       let total = 0;
@@ -59,21 +61,32 @@ function reject(issue: { code: string; side?: Side; row?: number; column?: numbe
   throw new Rejection(fields.join(" · "));
 }
 
-function load(request: Request, side: Side): Table {
+function load(request: Request, side: Side) {
   const { path, delimiter } = request[side];
   const result = readInput(bytes(path, side), delimiter);
   if (result.status !== "READY") return reject({ ...result.issue, side });
-  return result.table;
+  return result;
 }
 
-function run(request: Request) {
+async function run(request: Request) {
   const a = load(request, "a"),
     b = load(request, "b");
-  const input = prepare({ a, b }, { a: request.a.fields(a), b: request.b.fields(b) });
-  if (input.status !== "READY") return reject(input.issues[0] ?? { code: "invalid_input" });
-  const ledger = buildLedger(input, request.choices);
-  if (ledger.status !== "READY") return reject(ledger.issues[0] ?? { code: "invalid_ledger" });
-  const output = renderReport({ ledger, input, choices: request.choices }, request.format);
+  const comparison = compareSources(
+    { a, b },
+    {
+      a: request.a.fields(a.table),
+      b: request.b.fields(b.table),
+    },
+    request.choices,
+  );
+  if (comparison.status !== "READY")
+    return reject(comparison.issues[0] ?? { code: "invalid_input" });
+  const output =
+    request.format === "certificate"
+      ? await comparison.certificate(
+          request.contract === undefined ? undefined : bytes(request.contract, "contract"),
+        )
+      : renderReport(comparison, request.format);
   if (!request.out) {
     process.stdout.write(output);
     return;
@@ -90,7 +103,7 @@ if (args.length === 1 && args[0] === "--version") console.log(`gaptrace ${ENGINE
 else if (args.length === 1 && args[0] === "--help") console.log(usage);
 else {
   try {
-    run(argumentsForRun(args));
+    await run(argumentsForRun(args));
   } catch (err) {
     console.error(
       "INCONCLUSIVE ·",

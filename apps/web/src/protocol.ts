@@ -62,15 +62,16 @@ export interface Page<T> {
   total: number;
 }
 export type Evidence = TableRow & { side: Side };
+export type ExportFormat = Format | "certificate" | "source-a" | "source-b";
 export type Command =
-  | { type: "report"; request: number; format: Format }
+  | { type: "report"; request: number; format: ExportFormat; contract?: File }
   | { type: "read"; sources: Pair<Source> }
   | { type: "preview"; a: number; b: number; rules: Choices["normalize"]; token: string }
   | { type: "compare"; fields: Pair<Fields>; choices: Choices }
   | { type: "entries"; start: number; filter: Filter; request: number }
   | { type: "rows"; id: number; start: number; request: number };
 export type Reply =
-  | { type: "report"; request: number; format: Format; file: Blob | null }
+  | { type: "report"; request: number; format: ExportFormat; file: Blob | null }
   | { type: "ready"; version: string }
   | { type: "preview"; preview: Preview }
   | { type: "profiles"; profiles: Pair<Profile> }

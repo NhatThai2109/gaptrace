@@ -392,14 +392,24 @@ function Worksheet() {
       {exports && summary && profiles && (
         <Exports
           state={exports}
+          textSources={{
+            a: typeof sources.a?.data === "string",
+            b: typeof sources.b?.data === "string",
+          }}
+          clearStatus={() => setExports({})}
           rows={profiles.a.count + profiles.b.count}
           close={() => {
             exportRequest.current++;
             setExports(undefined);
           }}
-          request={(format) => {
+          request={(format, contract) => {
             setExports({ pending: format });
-            send({ type: "report", format, request: ++exportRequest.current });
+            send({
+              type: "report",
+              format,
+              request: ++exportRequest.current,
+              ...(contract && { contract }),
+            });
           }}
         />
       )}

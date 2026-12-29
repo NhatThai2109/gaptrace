@@ -1,5 +1,8 @@
 import type { Format } from "@gaptrace/reports";
-import { Dialog } from "./common.js";
+import { useState } from "react";
+import { MAX_CONTRACT_BYTES } from "../../shared/compare.js";
+import type { ExportFormat, Pair } from "./protocol.js";
+import { Dialog, sides } from "./common.js";
 import { Icon } from "./icons.js";
 
 const choices = {
@@ -23,13 +26,19 @@ const choices = {
   },
 } satisfies Record<Format, { name: string; ext: string; file: string; help: string }>;
 
-export type ExportState = { pending?: Format; saved?: Format; failed?: boolean };
+export type ExportState = { pending?: ExportFormat; saved?: ExportFormat; failed?: boolean };
 
-export function saveReport(file: Blob | null, format: Format): ExportState {
+function filename(format: ExportFormat) {
+  if (format === "certificate") return "certificate.json";
+  if (format === "source-a" || format === "source-b") return `gaptrace-${format.at(-1)}.txt`;
+  return choices[format].file;
+}
+
+export function saveReport(file: Blob | null, format: ExportFormat): ExportState {
   if (!file) return { failed: true };
   try {
     const link = document.createElement("a");
-    link.download = choices[format].file;
+    link.download = filename(format);
     const url = URL.createObjectURL(file);
     try {
       link.href = url;
@@ -47,13 +56,23 @@ export function Exports({
   state,
   rows,
   request,
+  textSources,
+  clearStatus,
   close,
 }: {
   state: ExportState;
   rows: number;
-  request: (format: Format) => void;
+  request: (format: ExportFormat, contract?: File) => void;
+  textSources: Pair<boolean>;
+  clearStatus: () => void;
   close: () => void;
 }) {
+  const [contract, setContract] = useState<File>();
+  const invalid = !!contract && (!contract.size || contract.size > MAX_CONTRACT_BYTES);
+  function choose(file?: File) {
+    clearStatus();
+    setContract(file);
+  }
   return (
     <Dialog title="Export results" close={close}>
       <div className="export-panel">
@@ -88,6 +107,72 @@ export function Exports({
             );
           })}
         </div>
+        <details className="certificate">
+          <summary>Reconciliation certificate</summary>
+          <p>Unsigned JSON v1 includes file hashes, amounts and row positions. Keep it private.</p>
+          {(textSources.a || textSources.b) && (
+            <div className="source-copies">
+              <p>
+                Keep exact input text for later checks. It contains raw cells. Open as plain text
+                only.
+              </p>
+              {sides.map(
+                (side) =>
+                  textSources[side] && (
+                    <button
+                      type="button"
+                      className="plain"
+                      key={side}
+                      aria-disabled={!!state.pending}
+                      onClick={() => {
+                        if (!state.pending) request(`source-${side}`);
+                      }}
+                    >
+                      <Icon name="Download" /> Save source {side.toUpperCase()}
+                    </button>
+                  ),
+              )}
+            </div>
+          )}
+          <h3 className="contract-heading">Optional contract</h3>
+          <p id="contract-info">Only its hash is recorded. No rules are applied.</p>
+          {contract ? (
+            <div className="selected-contract">
+              <bdi>{contract.name}</bdi>
+              <button
+                type="button"
+                className="plain"
+                disabled={!!state.pending}
+                onClick={() => choose()}
+              >
+                Remove contract
+              </button>
+            </div>
+          ) : (
+            <input
+              type="file"
+              aria-label="Contract file"
+              aria-describedby="contract-info"
+              disabled={!!state.pending}
+              onChange={(event) => choose(event.target.files?.[0])}
+            />
+          )}
+          {invalid && (
+            <p role="alert">Remove this contract and choose a nonempty file up to 1 MiB.</p>
+          )}
+          <button
+            type="button"
+            className="primary"
+            disabled={invalid}
+            aria-disabled={invalid || !!state.pending}
+            onClick={() => {
+              if (!state.pending && !invalid) request("certificate", contract);
+            }}
+          >
+            <Icon name={state.pending === "certificate" ? "LoaderCircle" : "Download"} />
+            Download certificate
+          </button>
+        </details>
         <div className="export-privacy">
           <Icon name="LockKeyhole" />
           <p>Markdown and CSV include original keys. Check them before sharing.</p>
@@ -96,7 +181,7 @@ export function Exports({
           {state.pending
             ? "Preparing your file…"
             : state.saved
-              ? `Download requested for ${choices[state.saved].file}.`
+              ? `Download requested for ${filename(state.saved)}.`
               : ""}
         </p>
         {state.failed && (

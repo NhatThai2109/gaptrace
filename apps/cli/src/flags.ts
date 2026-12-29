@@ -13,11 +13,13 @@ Columns use exact header names in both files. Use --key-b or --measure-b to over
   --date COLUMN  --category COLUMN  [--date-b COLUMN] [--category-b COLUMN]
   --tolerance DECIMAL         Posting grain only
   --window-a START/END --window-b START/END   Posting grain with --date
-  --format json|markdown|csv  --out NEW_FILE
+  --format json|markdown|csv|certificate  --out NEW_FILE
+  --contract FILE             Certificate only. Hash exact bytes, no policy evaluation.
 
-Default JSON uses scaled integer strings and omits raw keys. Markdown and CSV
-include keys and require --out. Exit 0 means a report was produced, even with
-differences. Exit 3 means inconclusive. No policy decision or certificate.`;
+Only default JSON can go to stdout. Other formats require --out.
+Markdown and CSV include keys. Unsigned certificates contain amounts and row
+positions. Keep them private. Exit 0 means output was produced, even with
+differences. Exit 3 means inconclusive.`;
 
 export class Rejection extends Error {}
 
@@ -45,6 +47,7 @@ const options = {
   "window-a": value,
   "window-b": value,
   format: value,
+  contract: value,
   out: value,
 };
 
@@ -93,7 +96,8 @@ export function argumentsForRun(args: string[]) {
     (!v.category && v["category-b"]) ||
     (grain !== "posting" && grain !== "aggregate") ||
     (grain === "aggregate" && v.tolerance !== undefined) ||
-    (format !== "json" && format !== "markdown" && format !== "csv") ||
+    (format !== "json" && format !== "markdown" && format !== "csv" && format !== "certificate") ||
+    (v.contract !== undefined && format !== "certificate") ||
     (format !== "json" && !v.out)
   )
     return invalid();
@@ -141,5 +145,12 @@ export function argumentsForRun(args: string[]) {
     }
     return { path, delimiter: delimiter as Delimiter, fields };
   }
-  return { a: source("a", a), b: source("b", b), choices, format: format as Format, out: v.out };
+  return {
+    a: source("a", a),
+    b: source("b", b),
+    choices,
+    format: format as Format | "certificate",
+    out: v.out,
+    contract: v.contract,
+  };
 }
