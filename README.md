@@ -17,7 +17,7 @@ In the [synthetic TradePulse case](docs/promotion-claims.md), the two difference
 
 Open the [public worksheet](https://nhatthai2109.github.io/gaptrace/) and choose **Try a sample**. Follow the waterfall from 230 to 355 and back to 230. Select **Duplicate copy** or **Only in A** to filter the entries. Open a key with Enter and press Escape to return. **Show all entries** restores the full list, including the matched credit. The data is synthetic. One display unit represents 1,000 VND.
 
-The [signed-out check](docs/evidence/B12.md) covers the live sample, file imports and pasted data. It compares all three downloads with the CLI. To run the same build locally, follow the [installation instructions](#check-the-workspace) and use `npm run preview`.
+The [signed-out check](docs/evidence/B12.md) covers the live sample, file imports and pasted data. It compares all three downloads with the CLI. For the new [certificate export](#issue-a-certificate), use this branch locally. GitHub Pages remains on B12. To start the local worksheet, follow the [installation instructions](#check-the-workspace) and use `npm run preview`.
 
 ![The TradePulse waterfall adds a duplicate of 125 and subtracts a missing 125, leaving 230 on each side](docs/evidence/b12/sample.png)
 
@@ -56,7 +56,7 @@ After [building](#check-the-workspace), use the local executable from the reposi
 ./node_modules/.bin/gaptrace --help
 ```
 
-The default JSON uses integer strings. With `scale: 2`, `"25000"` represents 250.00. Net is B minus A. The sample returns a ready report with net zero and two differences. **Exit 0 means the report was produced.** Review the entries before accepting any batch. This command applies no policy and issues no certificate. Invalid inputs or arguments return exit 3 with an INCONCLUSIVE diagnostic on stderr and no report on stdout.
+The default JSON uses integer strings. With `scale: 2`, `"25000"` represents 250.00. Net is B minus A. The sample returns a ready report with net zero and two differences. **Exit 0 means the report was produced.** Review the entries before accepting any batch. Default ledger JSON includes no certificate. No policy is evaluated. Invalid inputs or arguments return exit 3 with an INCONCLUSIVE diagnostic on stderr and no report on stdout.
 
 Use `--format markdown` or `--format csv` with `--out` and a **new** destination. An existing file is never overwritten. This example creates a fresh directory on macOS or Linux.
 
@@ -79,8 +79,27 @@ printf 'Reports saved in %s\n' "$out"
 | `--date`, `--category` | Optional event time and category headers. Override B with `--date-b` or `--category-b`. |
 | `--window-a`, `--window-b` | Both required together with `--date` in posting mode. Use `START/END` with explicit offsets and an exclusive end. See the [November example](docs/evidence/B11.md#replay-the-comparisons). |
 | `--tolerance` | Nonnegative absolute decimal in display units, posting mode only. Defaults to zero. |
-| `--format`, `--out` | `json` by default to stdout or a new file. `markdown` and `csv` require an explicit destination. |
+| `--format`, `--out` | `json` by default to stdout or a new file. `markdown`, `csv` and `certificate` require a new file. |
+| `--contract FILE` | Optional with `--format certificate` only. Hash a nonempty regular file up to 1 MiB. The bytes remain opaque. |
 
+## Issue a certificate
+
+Use the local build for [B13](docs/evidence/B13.md). In **Export results**, open **Reconciliation certificate** and choose **Download certificate**. To reproduce the promotion claim example below, attach [gaptrace.yml](fixtures/certificate/v1/offset/gaptrace.yml) first. For sample and pasted data, save the exact source text from the same dialog. The text files can contain raw formulas. Open them as plain text only.
+
+Or run this example after [building](#check-the-workspace).
+
+```sh
+v=fixtures/certificate/v1/offset
+out=$(mktemp -d)
+./node_modules/.bin/gaptrace run "$v/a.csv" "$v/b.csv" --key event_id --measure amount \
+  --format certificate --contract "$v/gaptrace.yml" --out "$out/certificate.json"
+cmp "$v/certificate.json" "$out/certificate.json"
+shasum -a 256 "$out/certificate.json"
+```
+
+Expect an exact match with the [frozen specimen](fixtures/certificate/v1/offset/certificate.json). Omit `--contract` for an ad hoc run. The certificate binds source and contract bytes, resolved parsing choices and row assignments. The contract supplies a hash only. For saved tab-separated text with a `.txt` extension, pass `--delimiter-a tab` or `--delimiter-b tab` as needed.
+
+**Keep the original files and record the certificate’s SHA-256 separately.** The [equal-amount example](docs/evidence/B13.md#equal-amounts) shows why totals alone cannot detect every reassignment. This unsigned document exposes counts, amounts and positions. It omits source keys and notes. An exit of 0 indicates successful issuance. Independent verification and policy checks remain pending.
 
 ## Reproduce the ledger
 
@@ -139,6 +158,7 @@ The last command prints `gaptrace 0.0.0`. Run `./node_modules/.bin/gaptrace --he
 | `npm run build` | Bundle the two hosts using the same engine source |
 | `npm run smoke` | Check both built outputs after a build |
 | `node --test --test-name-pattern=B10 scripts/browser.test.mjs` | Run the nine B10 Chrome cases after building |
+| `node --test --test-name-pattern=B13 scripts/browser.test.mjs scripts/smoke.test.mjs` | Check certificate downloads, originals and CLI file rules after building |
 | `node --test --test-name-pattern=B12 scripts/browser.test.mjs` | Repeat the six comparisons on a local production build |
 | `npm run test:browser` | Exercise the built worksheet, offline operation and selected axe accessibility checks in Chrome |
 | `npm run check` | Run the full sequence above, using the whole Vitest suite once |
@@ -148,7 +168,7 @@ To check the public site, build the [published source revision](docs/evidence/B1
 ## Architecture
 
 - [Engine](packages/engine/src/) exposes pure TypeScript with ECMAScript library types only. It has no runtime package dependencies. Internal modules must use explicit relative imports, such as `./amount.js` for `amount.ts`.
-- [Reports](packages/reports/src/) projects the ledger into three formats for both hosts. The [shared adapter](apps/shared/) handles input and confirmed mappings.
+- [Reports](packages/reports/src/) projects the ledger into three report formats and an [unsigned certificate](packages/reports/src/certificate.ts) for both hosts. The [shared adapter](apps/shared/) handles input and confirmed mappings.
 - [CLI](apps/cli/src/) owns Node-specific code. [Worker](apps/web/src/) owns the browser worker boundary. Both use the private `@gaptrace/engine` workspace.
 - [CI](.github/workflows/ci.yml) runs on pull requests and pushes to main once merged. It uses read-only repository contents, a standard runner and a locked installation. The read-only check has no deployment step or application secrets. The owner separately approved the [initial publication](docs/evidence/B05.md) and the [Tier 1 update](docs/evidence/B12.md) on the [static branch](https://github.com/NhatThai2109/gaptrace/tree/gh-pages).
 

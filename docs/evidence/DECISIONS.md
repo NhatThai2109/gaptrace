@@ -114,3 +114,9 @@ The B11 report command exits 0 when it produces a report, including a valid comp
 The owner approved one update of the existing static site after successful testing. Publish only the web output of a clean checkout once the local suite and PR check pass. Keep the CI workflow read-only. Use the [same synthetic replay](../../scripts/tier1.mjs) locally and on Pages. Check the delivered files against the build before entering any data. A public run requires an explicit command so a stale deployment cannot block ordinary development.
 
 The [observations](B12.md) establish agreement between the browser and CLI, which share an engine and renderer. Independent verification, policy and repair remain Tier 2 work. Further publication, releases and merges remain with the owner.
+
+## 29 December 2026 · B13 issuance
+
+Keep one accepted byte snapshot per side with the parsed table. Send only a completed comparison to the [certificate projection](../../packages/reports/src/certificate.ts). Use the local Web Crypto implementation of SHA-256 in Node and the worker. Keep the engine free of host APIs. Close the output shape by construction and use pinned Ajv only in tests to check the [schema](../../schemas/certificate-v1.schema.json).
+
+Expose certificate export as its own CLI format with an explicit new file or through a separate section of the local download dialog. Bind optional contract bytes without reading settings from them. Keep the numeric profile actually used for the run. Do not infer policy success or trust from issuance. The [new mixed fixture](../../fixtures/certificate/v1/mixed/) stays outside the [existing handoff](PLAN_CHECKS.md#clean-room-handoff). The owner controls the next stage decision and further publication.

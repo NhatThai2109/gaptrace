@@ -60,7 +60,9 @@ The [Plan PR](https://github.com/NhatThai2109/gaptrace/pull/29) is open and has 
 
 **B12.** [PR #43](https://github.com/NhatThai2109/gaptrace/pull/43) adds the [Tier 1 replay](B12.md). The owner approved a Pages update after testing. The clean run passed 221 tests. A signed-out browser reached all six sample rows by keyboard, and 18 downloads from the published build matched the CLI byte for byte.
 
-**Gate pending.** [B13](https://github.com/NhatThai2109/gaptrace/issues/15) needs owner GO. Versioned certificates, independent verification, negative controls and the remaining Tier 2 decisions are still outstanding.
+**B13.** [PR #44](https://github.com/NhatThai2109/gaptrace/pull/44) adds [local certificate issuance](B13.md). All 236 clean tests passed. Three generated certificates matched their fixtures in both hosts. A balanced equal-amount reassignment demonstrates the need for an independently retained digest. The live site remains on B12.
+
+**Gate pending.** [B14](https://github.com/NhatThai2109/gaptrace/issues/16) requires owner GO and a fresh isolated verifier session. Independent verification, negative controls and remaining Tier 2 decisions are outstanding.
 
 ## Remaining stages
 
