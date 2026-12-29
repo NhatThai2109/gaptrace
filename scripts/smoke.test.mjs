@@ -482,7 +482,7 @@ test("B15 each YAML line break retains a collision rule after comments and binds
   for (const name of ["a.csv", "b.csv"]) writeFileSync(file(name), clean);
   const hashes = new Set();
   for (const [index, eol] of ["\n", "\r\n", "\r"].entries()) {
-    writeFileSync(config, fixtureText("pass.yml") + `# note${eol}normalize: [strip_zeros]\n`);
+    writeFileSync(config, `${fixtureText("pass.yml")}# note${eol}normalize: [strip_zeros]\n`);
     const out = file(`certificate-${index}.json`);
     const result = gate(1, config, "--certificate", out);
     assert.equal(result.unresolved, 1);

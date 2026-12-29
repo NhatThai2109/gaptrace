@@ -39,7 +39,27 @@ validator.addFormat("date", validPolicyDate);
 validator.addFormat("date-time", (value: string) => parseInstant(value) !== undefined);
 const matches = validator.compile<Contract>(schema);
 
-function yaml(text: string): unknown {
+// Check the complete stream, including comments, before YAML drops trivia.
+// Reject a second BOM after TextDecoder consumed an optional leading one.
+function printable(value: string) {
+  for (const char of value) {
+    const n = char.charCodeAt(0);
+    if (
+      (n < 32 && n !== 9 && n !== 10 && n !== 13) ||
+      (n >= 127 && n < 160 && n !== 133) ||
+      n === 0xfffe ||
+      n === 0xffff
+    )
+      return false;
+  }
+  return true;
+}
+
+function yaml(raw: string): unknown {
+  if (!printable(raw) || raw.startsWith("\ufeff")) return;
+  // YAML 1.2 treats CR, LF and CRLF alike. Normalize the parser view only.
+  // Otherwise a comment ending with a bare CR can swallow the next rule.
+  const text = raw.replace(/\r\n?/g, "\n");
   if (/^%/m.test(text)) return;
   const doc = parseDocument(text, {
     version: "1.2",
@@ -72,7 +92,7 @@ function yaml(text: string): unknown {
         if (
           typeof node.value === "string" &&
           (/[\uD800-\uDFFF]/u.test(node.value) ||
-            node.value.includes("\0") ||
+            !printable(node.value) ||
             (node.type === "PLAIN" && /^\d{4}-\d\d-\d\d(?:$|[Tt ])/u.test(node.value)))
         )
           throw Error("Invalid text or implicit date");
