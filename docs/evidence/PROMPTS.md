@@ -28,6 +28,7 @@ These are edited English summaries of the original requests. Personal fields, ac
 | 29 Dec 2026 | Go B14 using GPT-6.3-Astra High. Use the [isolated opening](PLAN_CHECKS.md#clean-room-handoff) from Plan. | [Handoff and failures](B14.md#independent-python-implementation), [session settings](MODEL_LOG.md#build-b14--29-december-2026) and [PR #45](https://github.com/NhatThai2109/gaptrace/pull/45). |
 | 29 Dec 2026 | Go B15 using GPT-6.3-Astra xHigh. | [Policy results and corrections](B15.md), [role settings](MODEL_LOG.md#build-b15--29-december-2026) and [PR #46](https://github.com/NhatThai2109/gaptrace/pull/46). |
 | 29 Dec 2026 | Go B16 using GPT-6.3-Astra xHigh. | [Predictions and measured reruns](B16.md), [role settings](MODEL_LOG.md#build-b16--30-december-2026) and [PR #47](https://github.com/NhatThai2109/gaptrace/pull/47). Work crossed midnight in Asia/Ho_Chi_Minh. |
+| 30 Dec 2026 | Go B17 using GPT-6.3-Astra xHigh. Update GitHub Pages after tests pass. | [Masked output and Build gate](B17.md), [model choices](MODEL_LOG.md#build-b17--30-december-2026) and [PR #48](https://github.com/NhatThai2109/gaptrace/pull/48). Owner approval pending. |
 
 ## Scoped instructions in brief
 

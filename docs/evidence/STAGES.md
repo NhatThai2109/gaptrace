@@ -60,7 +60,7 @@ The [Plan PR](https://github.com/NhatThai2109/gaptrace/pull/29) is open and has 
 
 **B12.** [PR #43](https://github.com/NhatThai2109/gaptrace/pull/43) adds the [Tier 1 replay](B12.md). The owner approved a Pages update after testing. The clean run passed 221 tests. A signed-out browser reached all six sample rows by keyboard, and 18 downloads from the published build matched the CLI byte for byte.
 
-**B13.** [PR #44](https://github.com/NhatThai2109/gaptrace/pull/44) adds [local certificate issuance](B13.md). All 236 clean tests passed. Three generated certificates matched their fixtures in both hosts. A balanced equal-amount reassignment demonstrates the need for an independently retained digest. The live site remains on B12.
+**B13.** [PR #44](https://github.com/NhatThai2109/gaptrace/pull/44) adds [local certificate issuance](B13.md). All 236 clean tests passed. Three generated certificates matched their fixtures in both hosts. A balanced equal-amount reassignment demonstrates the need for an independently retained digest. B12 remained live at that milestone.
 
 **B14.** [PR #45](https://github.com/NhatThai2109/gaptrace/pull/45) adds the [independent checker and browser drop targets](B14.md). All 312 clean tests passed. The verifier accepted newly issued certificates, including a mixed CSV/TSV sample kept outside its handoff, and rejected altered files, references and amounts. A balanced reassignment required a trusted digest for detection.
 
@@ -68,7 +68,9 @@ The [Plan PR](https://github.com/NhatThai2109/gaptrace/pull/29) is open and has 
 
 **B16.** [PR #47](https://github.com/NhatThai2109/gaptrace/pull/47) adds [repair simulation](B16.md) with a predicted gap and a fresh rerun. The TradePulse duplicate removal widened net from 0 to −125 while gross fell from 250 to 125. All 422 clean tests passed. Previews leave the original ledger and certificate intact.
 
-**Gate pending.** [B17](https://github.com/NhatThai2109/gaptrace/issues/19) requires owner GO. Masking and the Build decision remain outstanding. The [live site](B12.md) remains unchanged.
+**B17.** The owner requested column masking and authorized the public update after tests. [PR #48](https://github.com/NhatThai2109/gaptrace/pull/48) links [the live checks](B17.md), the two corrected privacy findings and the independent verification results. The clean check passed 434 tests. The public worksheet produced 22 downloads identical to CLI output. The independent checker accepted a fresh certificate with its retained digest and rejected an altered amount and repeated assignment without a digest.
+
+**Build awaits owner approval.** All scheduled Tier 1 and Tier 2 items have evidence. [Tier 3 remains outside the release](../adr/006-scope.md). [Test](https://github.com/NhatThai2109/gaptrace/issues/20) requires a new GO. Remaining allowance is unknown.
 
 ## Remaining stages
 

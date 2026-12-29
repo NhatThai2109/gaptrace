@@ -17,9 +17,9 @@ In the [synthetic TradePulse case](docs/promotion-claims.md), the two difference
 
 Open the [public worksheet](https://nhatthai2109.github.io/gaptrace/) and choose **Try a sample**. Follow the waterfall from 230 to 355 and back to 230. Select **Duplicate copy** or **Only in A** to filter the entries. Open a key with Enter and press Escape to return. **Show all entries** restores the full list, including the matched credit. The data is synthetic. One display unit represents 1,000 VND.
 
-The [signed-out check](docs/evidence/B12.md) covers the live sample, file imports and pasted data. It compares all three downloads with the CLI. Use this branch locally for [certificate export](#issue-a-certificate), [verification](#verify-a-certificate), [repair simulation](#simulate-repairs) and [policy checks](#check-a-reconciliation-policy). GitHub Pages remains on B12. To start the local worksheet, follow the [installation instructions](#check-the-workspace) and use `npm run preview`.
+The [signed-out check](docs/evidence/B17.md) covers the sample, file imports, paste, [masking](#mask-columns), [certificate export](#issue-a-certificate) and [verification](#verify-a-certificate). The worksheet can also [simulate repairs](#simulate-repairs) on a copy. Run [policy checks](#check-a-reconciliation-policy) with the CLI. For a local worksheet, follow the [installation instructions](#check-the-workspace) and use `npm run preview`.
 
-![The TradePulse waterfall adds a duplicate of 125 and subtracts a missing 125, leaving 230 on each side](docs/evidence/b12/sample.png)
+![The TradePulse waterfall adds a duplicate of 125 and subtracts a missing 125, leaving 230 on each side](docs/evidence/b17/sample.png)
 
 The table shows the signed change, grouped gross and running balance for each finding. A ring marks zero movement, even when differences within the finding cancel. Select **Edit columns** to change the mapping or grouping. See the [375 px view](docs/evidence/b12/mobile.png) and [E02 evidence](docs/evidence/b12/missing.png).
 
@@ -33,11 +33,32 @@ Select **Start over** to compare two UTF-8 CSV or TSV files or pasted tables. Ch
 - **Totals by key** groups legitimate repeated lines. Equal totals with different underlying amounts still need review.
 - **Key matching** preserves raw text by default. Preview trimming, Unicode NFC, ASCII case folding and removal of leading zeros. If two IDs from one file collapse into one key, every affected row stays unresolved. Choose **Use raw keys** and compare again to undo the change.
 
-The worksheet runs locally in a worker after startup. Source cells are visible in evidence. Cancel or start over to clear the comparison. See the [B07 comparison](docs/evidence/MODEL_COMPARISON.md), [B06 checks](docs/evidence/B06.md) and [local processing boundary](docs/adr/003-local-processing.md). The browser accepts one key, one amount and optional event time and category per file. The CLI accepts the same comparison settings. The local build also supports [certificate checks](#verify-a-certificate).
+The worksheet runs locally in a worker after startup. Unmasked source cells are visible in evidence. Cancel or start over to clear the comparison. See the [B07 comparison](docs/evidence/MODEL_COMPARISON.md), [B06 checks](docs/evidence/B06.md) and [local processing boundary](docs/adr/003-local-processing.md). The browser accepts one key, one amount and optional event time and category per file. The CLI accepts the same comparison settings. The local build also supports [certificate checks](#verify-a-certificate).
+
+## Mask columns
+
+In **Review columns**, open **Mask columns** before changing key rules. For the synthetic sample, choose **Edit columns** first. Select `event_id` and compare again. Entries still link to the six rows. Their numbers replace the keys on screen, and Markdown and CSV show `[masked]`. Select `amount` to show counts only. Amounts, totals, row details, repair simulations and all downloads are then unavailable.
+
+- Selecting a header hides its values in both files. Mapped counterparts follow automatically, even with different names. Check the selection after remapping. **Back to files** keeps the selection. If a chosen name disappears on reload, all columns start hidden. **Start over** clears the selection.
+- When any column is masked, raw sample and pasted-source downloads are off. Keep the originals separately. Unsigned certificates still include amounts, row positions and hashes when allowed.
+- Masking limits the output of this comparison. The inputs, headers in the picker and manually entered settings remain available locally. A value repeated in an unrelated unselected column stays visible. Counts, findings and amounts can identify people or transactions. Earlier downloads and clipboard contents remain unchanged.
+
+For `run` and `check`, repeat `--mask` with the exact header name as it appears in either file. Run this example after [building](#check-the-workspace).
+
+```sh
+out=$(mktemp -d)
+./node_modules/.bin/gaptrace run fixtures/masking/a.csv fixtures/masking/b.csv \
+  --key id --measure amount --trim --ascii-case \
+  --mask id --mask note --mask category --mask when \
+  --format markdown --out "$out/masked.md"
+cat "$out/masked.md"
+```
+
+Expect zero net, 146389257.06 grouped gross and one unresolved group. See the [synthetic pair](fixtures/masking/README.md). An unknown header or masked amount stops the financial output with exit 3. `check` emits an inconclusive status and reason. Neither command creates a report or certificate in this case.
 
 ## Simulate repairs
 
-**Removing the extra 125 exposes a missing 125.** After [building locally](#check-the-workspace), run `npm run preview`. Choose **Try a sample → Simulate repairs → Copy of B**. Select **Remove copy · B2** to keep B1. Check the prediction before choosing **Run on copy**.
+**Removing the extra 125 exposes a missing 125.** Open the [worksheet](https://nhatthai2109.github.io/gaptrace/). Choose **Try a sample → Simulate repairs → Copy of B**. Select **Remove copy · B2** to keep B1. Check the prediction before choosing **Run on copy**.
 
 | Measure | Original | Predicted | Rerun |
 |---|---:|---:|---:|
@@ -53,15 +74,15 @@ Try [three operations together](fixtures/repairs/README.md) to reverse a sign, c
 
 ## Export the comparison
 
-Select **Export results** after a successful comparison. The worker exports every entry and match, even when you filter the list or move to another page. Close the dialog to discard a pending download. Files already downloaded stay on your device.
+With amounts visible, select **Export results** after a successful comparison. The worker exports every entry and match, even when you filter the list or move to another page. Close the dialog to discard a pending download. Files already downloaded stay on your device.
 
 | Download | What the reviewer gets |
 |---|---|
-| [Markdown report](docs/evidence/b11/offset.md) | Exact totals, coverage, settings, warnings and one line per entry with source keys and row numbers |
-| Evidence CSV | One line per assigned source record with the original key, amount, signed contribution and any supporting copy reference |
+| [Markdown report](docs/evidence/b11/offset.md) | Exact totals, coverage, settings, warnings and one line per entry with original or masked keys and row numbers |
+| Evidence CSV | One line per assigned source record with the original or masked key, amount, signed contribution and any supporting copy reference |
 | [Ledger JSON](docs/evidence/b11/offset.json) | Versioned machine-readable settings, totals, entries and warnings without source keys, cell contents, paths or header names |
 
-Treat reports as sensitive. Markdown and CSV include the mapped keys. JSON still exposes amounts and row references. For the evidence CSV, import as UTF-8 with a comma delimiter and text columns to preserve long numbers. Keys carry a protective apostrophe. See the [encoding rules and limits](docs/adr/003-local-processing.md#b11--reports-and-local-files) and [cross-host checks](docs/evidence/B11.md).
+Treat reports as sensitive. Markdown and CSV include the mapped keys by default. JSON still exposes amounts and row references. For the evidence CSV, import as UTF-8 with a comma delimiter and text columns to preserve long numbers. Keys carry a protective apostrophe. See the [encoding rules and limits](docs/adr/003-local-processing.md#b11--reports-and-local-files) and [cross-host checks](docs/evidence/B11.md).
 
 ## Run the CLI
 
@@ -88,6 +109,7 @@ printf 'Reports saved in %s\n' "$out"
 | Option | Meaning |
 |---|---|
 | `--key`, `--measure` | Required exact header names for both sides. Override B with `--key-b` or `--measure-b`. |
+| `--mask HEADER` | Repeat to [hide columns](#mask-columns) on both sides in `run` or `check`. |
 | `--delimiter-a`, `--delimiter-b` | `comma` or `tab`. A `.tsv` suffix selects tabs by default. All other suffixes default to commas. |
 | `--decimal-a`, `--decimal-b` | `auto`, `dot` or `comma` per amount column. Ambiguity requires an explicit choice. |
 | `--grain` | `posting` by default or `aggregate` for totals by key. |
@@ -100,7 +122,7 @@ printf 'Reports saved in %s\n' "$out"
 
 ## Issue a certificate
 
-Use the local build for [B13](docs/evidence/B13.md). In **Export results**, open **Reconciliation certificate** and choose **Download certificate**. To reproduce the promotion claim example below, attach [gaptrace.yml](fixtures/certificate/v1/offset/gaptrace.yml) first. For sample and pasted data, save the exact source text from the same dialog. The text files can contain raw formulas. Open them as plain text only.
+In **Export results**, open **Reconciliation certificate** and choose **Download certificate**. To reproduce the promotion claim example below, attach [gaptrace.yml](fixtures/certificate/v1/offset/gaptrace.yml) first. For unmasked sample and pasted data, save the exact source text from the same dialog. The text files can contain raw formulas. Open them as plain text only.
 
 Or run this example after [building](#check-the-workspace).
 
@@ -119,7 +141,7 @@ Expect an exact match with the [frozen specimen](fixtures/certificate/v1/offset/
 
 ## Verify a certificate
 
-Select **Verify certificate** in the [local worksheet](#check-the-workspace). Drop the certificate JSON and the original A and B files into their rows. Include the exact contract only if one was attached at export. **Check locally** runs a TypeScript worker. It shares the worksheet’s table and amount readers and recounts the submitted entries without running the matcher.
+Select **Verify certificate** in the [worksheet](https://nhatthai2109.github.io/gaptrace/). Drop the certificate JSON and the original A and B files into their rows. Include the exact contract only if one was attached at export. **Check locally** runs a TypeScript worker. It shares the worksheet’s table and amount readers and recounts the submitted entries without running the matcher.
 
 For an independent check, run [gaptrace-verify](verifier/gaptrace-verify) with [gaptrace_verify.py](verifier/gaptrace_verify.py) alongside it. Only Python 3.11+ and its standard library are needed. This example runs from the repository root without Node or a build.
 
@@ -226,7 +248,7 @@ The last command prints `gaptrace 0.0.0`. Run `./node_modules/.bin/gaptrace --he
 | `npm run smoke` | Check both built outputs after a build |
 | `node --test --test-name-pattern=B10 scripts/browser.test.mjs` | Run the nine B10 Chrome cases after building |
 | `node --test --test-name-pattern=B13 scripts/browser.test.mjs scripts/smoke.test.mjs` | Check certificate downloads, originals and CLI file rules after building |
-| `node --test --test-name-pattern=B12 scripts/browser.test.mjs` | Repeat the six comparisons on a local production build |
+| `node --test --test-name-pattern=B12 scripts/browser.test.mjs` | Repeat the six Tier 1 comparisons and the masked Build checks locally |
 | `npm run test:verifier` | Rebuild the 12-file handoff in a temporary directory and replay the independent Python tests |
 | `npm test -- tests/verify.test.ts` | Exercise the TypeScript certificate checker |
 | `node --test --test-name-pattern=B14 scripts/browser.test.mjs scripts/smoke.test.mjs` | Verify the built issuer with Python, then exercise local file selection, trust and cancellation in Chrome |
@@ -235,10 +257,12 @@ The last command prints `gaptrace 0.0.0`. Run `./node_modules/.bin/gaptrace --he
 | `npm run test:action` | Exercise the prepared composite Action decision step against synthetic local inputs |
 | `npm test -- tests/repairs.test.ts tests/repair-session.test.ts` | Exercise exact predictions, fresh copies, overlapping and foreign edits, cutoff and page state |
 | `node --test --test-name-pattern=B16 scripts/browser.test.mjs` | Check offline repair controls, SQL examples, original exports and stale reruns after building |
+| `npm test -- tests/masking.test.ts` | Check linked headers, hidden time offsets and blocked financial renderers |
+| `node --test --test-name-pattern=B17 scripts/browser.test.mjs scripts/smoke.test.mjs` | Check visible and hidden values on both built hosts |
 | `npm run test:browser` | Exercise the built worksheet, offline operation and selected axe accessibility checks in Chrome |
 | `npm run check` | Run the full sequence above, using the whole Vitest suite once |
 
-To check the public site, build the [published source revision](docs/evidence/B12.md#replay) and run `node scripts/verify-pages.mjs`. This opt-in check fetches the worksheet from GitHub Pages. It stops on a build mismatch. A successful run prints a temporary directory containing synthetic screenshots and measurements. CI uses only the local preview.
+To check the public site, build the [published source revision](docs/evidence/B17.md#replay) and run `node scripts/verify-pages.mjs`. This opt-in check fetches the worksheet from GitHub Pages. It stops on a build mismatch. A successful run prints a temporary directory containing synthetic screenshots and measurements. CI uses only the local preview.
 
 ## Architecture
 
@@ -246,6 +270,6 @@ To check the public site, build the [published source revision](docs/evidence/B1
 - [Reports](packages/reports/src/) projects the ledger into three report formats and an [unsigned certificate](packages/reports/src/certificate.ts) for both hosts. The [shared adapter](apps/shared/) handles input and confirmed mappings.
 - [CLI](apps/cli/src/) owns Node-specific code. [Worker](apps/web/src/) owns the browser worker boundary. Both use the private `@gaptrace/engine` workspace.
 - The [independent verifier](verifier/) uses the Python standard library. The [browser checker](apps/web/src/verify.ts) shares the TypeScript input readers and runs in its own worker.
-- [CI](.github/workflows/ci.yml) runs on pull requests and pushes to main once merged. It uses read-only repository contents, a standard runner and a locked installation. The read-only check has no deployment step or application secrets. The owner separately approved the [initial publication](docs/evidence/B05.md) and the [Tier 1 update](docs/evidence/B12.md) on the [static branch](https://github.com/NhatThai2109/gaptrace/tree/gh-pages).
+- [CI](.github/workflows/ci.yml) runs on pull requests and pushes to main once merged. It uses read-only repository contents, a standard runner and a locked installation. The read-only check has no deployment step or application secrets. The owner separately approved the [initial publication](docs/evidence/B05.md), the [Tier 1 update](docs/evidence/B12.md) and the [Build update](docs/evidence/B17.md) on the [static branch](https://github.com/NhatThai2109/gaptrace/tree/gh-pages).
 
 Use synthetic fixtures in this public repository. Keep real exports outside the checkout. Review the [plan](docs/02-plan.md), [evidence index](docs/evidence/README.md) and [current task](docs/evidence/STATUS.md) for scope and known limitations.

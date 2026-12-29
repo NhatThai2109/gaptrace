@@ -144,3 +144,11 @@ The owner approved [issue #18](https://github.com/NhatThai2109/gaptrace/issues/1
 Use [one copy direction per plan](../adr/001-assignment.md#repairs-and-invariants). B opens first for the TradePulse staging example. The reviewer can switch to A. No edit is preselected. A proposal references its original side, logical row and ledger entry. A retained matched posting always remains available for each surplus removal. Convert using the supported reduced ratio in the required direction and reject a fractional minor unit. No correction can rely on an absent row.
 
 Separate prediction from replay. [The engine](../../packages/engine/src/repairs.ts) snapshots the effective comparison settings, totals the signed changes and exposes a rerun bound to that selection. Require the fresh gap and both side totals to agree. Report measured gross and remaining differences from the rerun. A correct prediction gives no authority to change a source. [The worksheet](../repairs.md) presents read-only SQL examples, retires stale plans and continues to issue the original evidence. The CLI retains its existing commands. The owner has authorized no new publication for B16.
+
+## 30 December 2026 · B17 disclosure controls
+
+The owner approved [B17](https://github.com/NhatThai2109/gaptrace/issues/19), requested GPT-6.3-Astra xHigh and authorized a GitHub Pages update after testing. [The publication record](B17.md#published-revision) identifies the source, CI run and static build. The owner retains the Build decision, PR merges and release authority.
+
+The lead chose [linked masks](../adr/003-local-processing.md#b17--output-masking). Hide both mapped counterparts and any matching column names. Keep the original arithmetic and verification inputs. A hidden measure leaves only counts in the worksheet and stops the CLI financial outputs, including the policy report. Suppress downloads of source text whenever masking is active. Preserve the selection when returning to files. The independent review prompted a dedicated preview reply channel and a stale-request test.
+
+Retain all Tier 1 and Tier 2 commitments in the [plan](../02-plan.md#tier-2--implement-in-order). Keep [Tier 3 deferred](../adr/006-scope.md) to protect the review period. Do not infer the remaining allowance or permission to begin Stage 4 from passing tests.
