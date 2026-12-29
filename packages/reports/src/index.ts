@@ -243,3 +243,4 @@ export function coverage(part: bigint, gross: bigint) {
 }
 
 export { renderCertificate } from "./certificate.js";
+export { repairTemplates } from "./repair-templates.js";

@@ -1,3 +1,4 @@
+import { repairSession } from "./repair-session.js";
 import { renderReport } from "@gaptrace/reports";
 import { compareSources, MAX_CONTRACT_BYTES } from "../../shared/compare.js";
 import { indexFindings, type Filter } from "./waterfall.js";
@@ -42,6 +43,7 @@ type Result = {
 };
 let sources: Pair<AcceptedSource> | undefined;
 let result: Result | undefined;
+let session: ReturnType<typeof repairSession>;
 
 async function read({ data, delimiter }: Source, side: Side) {
   if (typeof data !== "string" && data.size > MAX_SOURCE_BYTES) {
@@ -238,6 +240,7 @@ async function handle(command: Command) {
     case "read": {
       sources = undefined;
       result = undefined;
+      session = undefined;
       const a = await read(command.sources.a, "a");
       if (typeof a === "string") return send({ type: "error", stage: "read", message: a });
       const b = await read(command.sources.b, "b");
@@ -250,8 +253,27 @@ async function handle(command: Command) {
       break;
     case "compare":
       result = undefined;
+      session = undefined;
       if (sources) return compare(sources, command.fields, command.choices);
       break;
+    case "repairs": {
+      const { change, request } = command;
+      if (change.action === "close") {
+        session = undefined;
+        return;
+      }
+      try {
+        if (change.action === "open") {
+          session = result && repairSession(result.input, result.choices, change.side);
+        }
+        const view = session?.(change);
+        if (view) return send({ type: "repairs", request, view });
+      } catch {
+        // A failed simulation cannot replace the original comparison or enable export of a copy.
+      }
+      session = undefined;
+      return send({ type: "repairs", request, view: null });
+    }
     case "report": {
       const { request, format } = command;
       let file: Blob | null = null;
@@ -287,6 +309,7 @@ self.onmessage = ({ data }: MessageEvent<Command>) => {
   handle(data).catch(() => {
     sources = undefined;
     result = undefined;
+    session = undefined;
     send({
       type: "error",
       stage: "read",

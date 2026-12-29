@@ -27,6 +27,8 @@ import type {
 } from "./protocol.js";
 import { Results, RowEvidence } from "./Results.js";
 import { VerifyButton } from "./VerifyDialog.js";
+import { Repairs, type RepairState } from "./Repairs.js";
+import type { RepairAction } from "./repair-session.js";
 import { Review } from "./Review.js";
 import ComparisonWorker from "./worker.ts?worker&inline";
 
@@ -57,6 +59,8 @@ function Worksheet() {
   const [filter, setFilter] = useState<Filter>("all");
   const [cancelled, setCancelled] = useState(false);
   const [exports, setExports] = useState<ExportState>();
+  const [repairs, setRepairs] = useState<RepairState>();
+  const repairRequest = useRef(0);
   const exportRequest = useRef(0);
   const entryRequest = useRef(0);
   const [loadingEntries, setLoadingEntries] = useState(false);
@@ -80,6 +84,8 @@ function Worksheet() {
     requested.current = null;
     setDetail(undefined);
     setSummary(undefined);
+    repairRequest.current++;
+    setRepairs(undefined);
     exportRequest.current++;
     setExports(undefined);
     setEntries(undefined);
@@ -171,6 +177,11 @@ function Worksheet() {
           setSummary(data.summary);
           setStage("result");
           break;
+        case "repairs":
+          if (data.request === repairRequest.current) {
+            setRepairs({ busy: false, view: data.view });
+          }
+          break;
         case "report":
           if (data.request === exportRequest.current) {
             exportRequest.current++;
@@ -212,6 +223,27 @@ function Worksheet() {
     return () => clearTimeout(timer);
   }, [stage, keyA, keyB, rules, previewToken, send]);
 
+  function simulate(change: RepairAction) {
+    if (change.action === "close") setRepairs(undefined);
+    else {
+      if (repairs?.busy) return;
+      let view = repairs?.view ?? null;
+      if (change.action === "select" && view) {
+        // Reflect the input synchronously. Only the worker supplies financial results.
+        const index = change.index - view.start;
+        view = {
+          ...view,
+          prediction: null,
+          measured: null,
+          items: view.items.map((item, i) =>
+            i === index ? { ...item, checked: !item.checked } : item,
+          ),
+        };
+      }
+      setRepairs({ busy: true, view });
+    }
+    send({ type: "repairs", request: ++repairRequest.current, change });
+  }
   function read(files: Pair<Source>, isSample = false) {
     setSources(files);
     setCancelled(false);
@@ -265,6 +297,17 @@ function Worksheet() {
                 <Icon name="RotateCcw" />
                 Start over
               </button>
+              {stage === "result" && summary && (
+                <button
+                  type="button"
+                  className="secondary simulate"
+                  aria-haspopup="dialog"
+                  onClick={() => simulate({ action: "open", side: "b" })}
+                >
+                  <Icon name="Play" />
+                  Simulate repairs
+                </button>
+              )}
               {stage === "result" && summary && (
                 <button
                   type="button"
@@ -391,6 +434,14 @@ function Worksheet() {
           />
         )}
       </main>
+      {repairs && summary && (
+        <Repairs
+          summary={summary}
+          state={repairs}
+          change={simulate}
+          close={() => simulate({ action: "close" })}
+        />
+      )}
       {exports && summary && profiles && (
         <Exports
           state={exports}

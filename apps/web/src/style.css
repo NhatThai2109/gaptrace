@@ -950,7 +950,8 @@ body:has(dialog[open]) {
   .entry-table tbody {
     display: block;
   }
-  thead {
+  .entry-table thead,
+  .waterfall thead {
     position: absolute;
     clip-path: inset(50%);
     width: 1px;

@@ -1,3 +1,4 @@
+import type { RepairAction, RepairView } from "./repair-session.js";
 import type { Format } from "@gaptrace/reports";
 import type { Fields } from "../../shared/compare.js";
 import type { Filter, Group } from "./waterfall.js";
@@ -64,6 +65,7 @@ export interface Page<T> {
 export type Evidence = TableRow & { side: Side };
 export type ExportFormat = Format | "certificate" | "source-a" | "source-b";
 export type Command =
+  | { type: "repairs"; request: number; change: RepairAction }
   | { type: "report"; request: number; format: ExportFormat; contract?: File }
   | { type: "read"; sources: Pair<Source> }
   | { type: "preview"; a: number; b: number; rules: Choices["normalize"]; token: string }
@@ -71,6 +73,7 @@ export type Command =
   | { type: "entries"; start: number; filter: Filter; request: number }
   | { type: "rows"; id: number; start: number; request: number };
 export type Reply =
+  | { type: "repairs"; request: number; view: RepairView | null }
   | { type: "report"; request: number; format: ExportFormat; file: Blob | null }
   | { type: "ready"; version: string }
   | { type: "preview"; preview: Preview }

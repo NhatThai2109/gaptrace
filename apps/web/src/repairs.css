@@ -1,0 +1,246 @@
+.result-actions .simulate {
+  padding-inline: 15px;
+  gap: 8px;
+}
+.intro:has(.simulate) {
+  flex-wrap: wrap;
+}
+.intro:has(.simulate) > :first-child {
+  flex: 1 1 350px;
+}
+dialog:has(.repair-body) {
+  width: min(94vw, 666px);
+  scroll-padding-top: 68px;
+}
+dialog:has(.repair-body) .dialog-head {
+  z-index: 1;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+.repair-body {
+  padding-top: 6px;
+}
+.repair-body p {
+  font-size: 0.9rem;
+}
+.repair-toolbar,
+.repair-page,
+.repair-page > div,
+.repair-side,
+.repair-outcome strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.repair-toolbar,
+.repair-page {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 630;
+}
+.repair-toolbar {
+  margin: 17px 0 12px;
+  gap: 10px;
+}
+.repair-side {
+  margin: 0;
+  border: 1px solid #8493aa;
+  padding: 3px;
+  gap: 3px;
+  border-radius: 10px;
+}
+.repair-side button {
+  min-height: 35px;
+  border-radius: 7px;
+  padding: 0 15px;
+  font-size: 0.89rem;
+}
+.repair-side button[aria-pressed="true"] {
+  background: #193c86;
+  color: white;
+}
+.repair-line small {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.82rem;
+  font-weight: 530;
+}
+.repair-list {
+  border-block: 1px solid var(--line);
+}
+.repair-body .repair-line {
+  cursor: pointer;
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 42%);
+  gap: 12px;
+  padding: 13px 11px;
+  line-height: 1.5;
+}
+.repair-line:has(:checked) {
+  background: #eff5ff;
+}
+.repair-line + .repair-line {
+  border-top: 1px solid var(--line);
+}
+.repair-amount {
+  text-align: right;
+  font-weight: 540;
+}
+.repair-amount b,
+.repair-page .plain {
+  color: #174dc6;
+}
+.repair-page {
+  margin-top: 4px;
+}
+.repair-review {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 14px 16px;
+  margin: 18px 0 14px;
+}
+.repair-comparison {
+  grid-column: 1 / -1;
+}
+.repair-comparison :is(th, td) {
+  padding: 9px 10px;
+}
+.repair-comparison :is(th, td):not(:first-child) {
+  text-align: right;
+}
+.repair-comparison tbody tr:nth-child(2) {
+  color: #193c86;
+  font-weight: 750;
+  background: #f0f5ff;
+}
+.repair-comparison td:nth-child(3) {
+  font-weight: 740;
+}
+.repair-outcome {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.repair-outcome strong {
+  color: #07634e;
+  font-size: 1rem;
+}
+.repair-outcome p {
+  margin-top: 3px;
+}
+.repair-body .repair-note,
+.repair-body .repair-empty {
+  padding: 10px 13px;
+  background: #f5f8fc;
+  border-left: 3px solid #6985b4;
+  margin-top: 14px;
+}
+.repair-body .repair-note {
+  background: #fff7e8;
+  color: #774609;
+  border-color: #d2902e;
+}
+.repair-sql {
+  margin-top: 15px;
+  border-top: 1px solid var(--line);
+}
+.repair-sql summary {
+  cursor: pointer;
+  padding: 13px 0 3px;
+  color: var(--blue);
+  font-weight: 680;
+  font-size: 0.95rem;
+}
+.repair-sql summary:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+.repair-sql h3 {
+  font-size: 0.95rem;
+  margin-top: 16px;
+}
+.repair-sql pre {
+  padding: 14px 16px;
+  background: #15243e;
+  color: #f2f6ff;
+  white-space: pre-wrap;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+@media (max-width: 970px) {
+  .intro:has(.simulate) {
+    display: block;
+  }
+  .result-actions:has(.simulate) {
+    margin-top: 15px;
+    gap: 13px;
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 610px) {
+  .result-actions:has(.simulate) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .result-actions:has(.simulate) :where(button) {
+    margin: 0;
+    padding-inline: 7px;
+    gap: 5px;
+    font-size: 0.86rem;
+  }
+  .result-actions:has(.simulate) .plain {
+    grid-column: 1 / -1;
+    justify-self: start;
+    padding-left: 0;
+  }
+  .result-actions .simulate svg {
+    display: none;
+  }
+  .repair-toolbar {
+    margin: 12px 0;
+  }
+  .repair-review {
+    margin-block: 12px;
+  }
+  .repair-body .repair-line {
+    grid-template-columns: auto 1fr;
+    gap: 6px 12px;
+  }
+  .repair-line .repair-amount {
+    grid-column: 2;
+    text-align: left;
+  }
+  .repair-review {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .repair-side button {
+    padding-inline: 7px;
+  }
+  .repair-toolbar {
+    font-size: 0.8rem;
+  }
+  .repair-comparison :is(th, td) {
+    padding: 8px 3px;
+    font-size: 0.81rem;
+  }
+  .repair-comparison thead th {
+    font-size: 0.77rem;
+  }
+  .repair-comparison thead th:first-child {
+    width: 21%;
+  }
+}
+@media (max-width: 355px) {
+  .result-actions:has(.simulate) {
+    grid-template-columns: 1fr;
+  }
+  .repair-comparison :is(th, td) {
+    font-size: 0.74rem;
+  }
+}

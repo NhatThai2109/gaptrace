@@ -1438,3 +1438,200 @@ test("B14 cancels an in-flight worker and ignores its late message", async (t) =
   await button(page, "Check locally").waitFor();
   assert.equal(await page.getByText("VERIFIED", { exact: true }).count(), 0);
 });
+
+const simulator = (page) => page.getByRole("dialog", { name: "Simulate repairs" });
+const simulationRows = (page) =>
+  simulator(page)
+    .locator("tbody tr")
+    .evaluateAll((rows) => rows.map((row) => Array.from(row.cells, (cell) => cell.textContent)));
+
+for (const width of [1280, 375]) {
+  test(`B16 TradePulse predicts before replay, preserves exports and works offline at ${width}px`, async (t) => {
+    const page = await worksheet(t, width);
+    await page.context().setOffline(true);
+    await button(page, "Try a sample").click();
+    const open = button(page, "Simulate repairs");
+    await tabTo(page, open);
+    await page.keyboard.press("Enter");
+    const dialog = simulator(page);
+    const edit = dialog.getByRole("checkbox", { name: /Remove copy/ });
+    await edit.waitFor();
+    await tabTo(page, edit);
+    await page.keyboard.press("Space");
+    const run = button(page, "Run on copy");
+    await dialog.getByText("−125.00", { exact: true }).waitFor();
+    assert.deepEqual(await simulationRows(page), [
+      ["B total", "230.00", "105.00", "—"],
+      ["Net gap", "0.00", "−125.00", "—"],
+      ["Gross", "250.00", "—", "—"],
+    ]);
+    await tabTo(page, run);
+    await page.keyboard.press("Enter");
+    await see(page, "Prediction matched");
+    assert.deepEqual(await simulationRows(page), [
+      ["B total", "230.00", "105.00", "105.00"],
+      ["Net gap", "0.00", "−125.00", "−125.00"],
+      ["Gross", "250.00", "—", "125.00"],
+    ]);
+    assert.match(await dialog.innerText(), /1 difference remains/);
+    assert.match(await dialog.innerText(), /re-export/i);
+    await fitsPage(page);
+    await accessible(page);
+    await dialog.getByText("SQL templates", { exact: true }).click();
+    await dialog.locator("pre").first().waitFor();
+    assert.match(await dialog.locator("pre").first().textContent(), /row_id <> :target_id/);
+    assert.ok(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth));
+    await edit.uncheck();
+    await dialog.getByText("Prediction matched").waitFor({ state: "hidden" });
+    assert.ok(await run.isDisabled());
+    await page.keyboard.press("Escape");
+    assert.ok(await open.evaluate((el) => el === document.activeElement));
+    await button(page, "Export results").click();
+    const report = await downloadReport(page, "Ledger JSON", "gaptrace-ledger.json");
+    assert.equal(
+      report,
+      cliReport(
+        ["fixtures/understand/offset/a.csv", "fixtures/understand/offset/b.csv"],
+        "event_id",
+        [],
+      ),
+    );
+    await page.keyboard.press("Escape");
+    await openCertificate(page);
+    const original = "fixtures/certificate/v1/offset";
+    await page
+      .getByLabel("Contract file", { exact: true })
+      .setInputFiles(`${original}/gaptrace.yml`);
+    assert.equal(
+      await downloadReport(page, "Download certificate", "certificate.json"),
+      readFileSync(`${original}/certificate.json`, "utf8"),
+    );
+    await page.keyboard.press("Escape");
+    await open.click();
+    await edit.waitFor();
+    assert.equal(await edit.isChecked(), false);
+  });
+}
+
+test("B16 mixed edits, switching sides and SQL templates stay bound to the displayed plan", async (t) => {
+  const page = await worksheet(t);
+  await select(page, "fixtures/repairs/a.csv", "fixtures/repairs/b.csv");
+  await button(page, "Compare files").click();
+  await button(page, "Simulate repairs").click();
+  const dialog = simulator(page);
+  await dialog
+    .getByText(/Multiply by 2\/3/)
+    .first()
+    .waitFor();
+  assert.equal(await dialog.getByRole("checkbox").count(), 5);
+  await button(page, "Select all").click();
+  await button(page, "Run on copy").click();
+  await see(page, "Prediction matched");
+  assert.deepEqual(await simulationRows(page), [
+    ["B total", "114", "97", "97"],
+    ["Net gap", "0", "−17", "−17"],
+    ["Gross", "94", "—", "17"],
+  ]);
+  await dialog.getByText("SQL templates", { exact: true }).click();
+  const examples = await dialog.locator("pre").allTextContents();
+  assert.equal(examples.length, 3);
+  assert.match(examples.join(" "), /THEN -amount_units/);
+  assert.match(examples.join(" "), /:denominator/);
+  await button(page, "Copy of A").click();
+  await dialog
+    .getByText(/Multiply by 3\/2/)
+    .first()
+    .waitFor();
+  assert.equal(await dialog.getByRole("checkbox").count(), 4);
+  assert.equal(await dialog.getByText("Prediction matched").count(), 0);
+  assert.ok(await button(page, "Run on copy").isDisabled());
+  await button(page, "Select all").click();
+  await button(page, "Run on copy").click();
+  await see(page, "Prediction matched");
+  assert.deepEqual(await simulationRows(page), [
+    ["A total", "114", "119", "119"],
+    ["Net gap", "0", "−5", "−5"],
+    ["Gross", "94", "—", "29"],
+  ]);
+  await button(page, "Clear all").click();
+  await see(page, "0 of 4 selected");
+  assert.equal(await dialog.getByText("Prediction matched").count(), 0);
+});
+
+test("B16 a reporting cutoff offers source guidance and no fabricated replacement", async (t) => {
+  const page = await worksheet(t, 375);
+  await select(page, "fixtures/understand/cutoff/a.csv", "fixtures/understand/cutoff/b.csv");
+  await contextFields(page, "2");
+  await november(page);
+  await button(page, "Compare files").click();
+  await button(page, "Simulate repairs").click();
+  const dialog = simulator(page);
+  await dialog.getByText(/Re-export both sources/).waitFor();
+  assert.equal(await dialog.getByRole("checkbox").count(), 0);
+  assert.equal(await button(page, "Run on copy").count(), 0);
+  await accessible(page);
+});
+
+test("B16 a late rerun cannot leak across dialog close, a fresh comparison or a reset", async (t) => {
+  const page = await worksheet(t, 1280, delayReplies);
+  await button(page, "Try a sample").click();
+  const open = button(page, "Simulate repairs");
+  await open.click();
+  await simulator(page).getByRole("checkbox").check();
+  await see(page, "1 of 1 selected");
+  await page.evaluate(() => {
+    window.hold = "repairs";
+  });
+  await button(page, "Run on copy").click();
+  await page.waitForFunction(() => window.delayed.length === 1);
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => {
+    window.hold = "";
+  });
+  await button(page, "Edit columns").click();
+  await button(page, "Compare files").click();
+  await open.click();
+  await see(page, "0 of 1 selected");
+  await page.evaluate(() => window.delayed.shift()());
+  await page.evaluate(
+    () =>
+      new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
+  );
+  assert.equal(await page.getByText("Prediction matched").count(), 0);
+  assert.ok(await button(page, "Run on copy").isDisabled());
+  await page.keyboard.press("Escape");
+  await button(page, "Start over").click();
+  assert.equal(await open.count(), 0);
+});
+
+test("B16 mobile pages keep visible comparison headers, focus and original row targets", async (t) => {
+  const page = await worksheet(t, 375);
+  const source = (side, sign) =>
+    fixture(
+      `${side}.csv`,
+      `id,amount\n${Array.from({ length: 7 }, (_, i) => `code${i},${sign * (i + 1)}`).join("\n")}`,
+    );
+  await select(page, source("a", 1), source("b", -1));
+  await button(page, "Compare files").click();
+  await button(page, "Simulate repairs").click();
+  const dialog = simulator(page);
+  await button(page, "Next repairs").click();
+  const target = dialog.getByRole("checkbox", { name: /Reverse sign · B6/ });
+  await target.waitFor();
+  assert.equal(await target.evaluate((el) => el === document.activeElement), true);
+  await target.check();
+  await button(page, "Run on copy").click();
+  await see(page, "Prediction matched");
+  assert.deepEqual((await simulationRows(page))[1], ["Net gap", "−56", "−44", "−44"]);
+  const headers = dialog.getByRole("columnheader");
+  assert.deepEqual(await headers.allTextContents(), ["Amount", "Original", "Predicted", "Rerun"]);
+  assert.ok(
+    await dialog
+      .locator("thead")
+      .evaluate((el) => getComputedStyle(el).clipPath === "none" && el.clientWidth > 200),
+    "comparison column names must be visible",
+  );
+  await button(page, "Previous repairs").click();
+  await see(page, "1–5 of 7");
+  await see(page, "Prediction matched");
+});
