@@ -3,7 +3,8 @@ import type { Delimiter, LedgerOptions, ReportingWindow, Table } from "@gaptrace
 import type { Format } from "@gaptrace/reports";
 import type { Fields } from "../../shared/compare.js";
 
-export const usage = `Usage: gaptrace run A.csv B.csv --key COLUMN --measure COLUMN [options]
+const runUsage = "Usage: gaptrace run A.csv B.csv --key COLUMN --measure COLUMN [options]";
+export const usage = `${runUsage}
        gaptrace check CONTRACT.yml [--as-of YYYY-MM-DD] [--certificate NEW_FILE]
        gaptrace --help | --version
 
@@ -58,7 +59,7 @@ const options = {
 };
 
 function invalid(): never {
-  throw new Rejection(`invalid_arguments\n${usage}`);
+  throw new Rejection(`invalid_arguments\n${runUsage}\nSee gaptrace --help for options.`);
 }
 function windowOf(text: string): ReportingWindow {
   const parts = text.split("/");
