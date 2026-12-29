@@ -1306,3 +1306,135 @@ test("B13 keeps the mixed upload byte-exact on a short screen", async (t) => {
   const certificate = await downloadBytes(page, "Download certificate", "certificate.json");
   assert.deepEqual(certificate, readFileSync(`${dir}/certificate.json`));
 });
+
+const original = (name, file) => `fixtures/certificate/v1/${name}/${file}`;
+async function loadBundle(page, name) {
+  const file = (label, filename) =>
+    page
+      .getByRole("dialog")
+      .getByLabel(label, { exact: true })
+      .setInputFiles(original(name, filename));
+  await file("Certificate JSON", "certificate.json");
+  await file("Source A", "a.csv");
+  await file("Source B", name === "mixed" ? "b.tsv" : "b.csv");
+  if (name === "offset") await file("Contract", "gaptrace.yml");
+}
+const digest = (name) => readFileSync(original(name, "trusted.sha256"), "utf8").trim();
+
+test("B14 checks files offline, separates trust and rejects a balanced drop", async (t) => {
+  const page = await worksheet(t, 320);
+  await page.context().setOffline(true);
+  const open = button(page, "Verify certificate");
+  await tabTo(page, open);
+  await page.keyboard.press("Enter");
+  const dialog = page.getByRole("dialog", { name: "Verify certificate" });
+  await dialog.waitFor();
+  const run = button(page, "Check locally");
+  assert.ok(await run.isDisabled());
+  const anchor = page.getByLabel("Trusted SHA-256", { exact: true });
+  await loadBundle(page, "equal");
+  await run.click();
+  await see(page, "CONSISTENT");
+  await accessible(page);
+  await anchor.fill(digest("equal"));
+  assert.equal(await page.getByText("CONSISTENT", { exact: true }).count(), 0);
+  await run.click();
+  await see(page, "VERIFIED");
+  const dataTransfer = await page.evaluateHandle(
+    (text) => {
+      const transfer = new DataTransfer();
+      transfer.items.add(new File([text], "reassigned.json", { type: "application/json" }));
+      return transfer;
+    },
+    readFileSync(original("equal", "reassigned.json"), "utf8"),
+  );
+  await page
+    .getByLabel("Certificate JSON", { exact: true })
+    .dispatchEvent("drop", { dataTransfer });
+  await see(page, "reassigned.json");
+  assert.equal(await page.getByText("VERIFIED", { exact: true }).count(), 0);
+  await run.click();
+  await see(page, "INVALID");
+  await see(page, "The certificate differs from your trusted SHA-256.");
+  await accessible(page);
+  assert.equal(
+    await dialog.evaluate(
+      (el) =>
+        el.scrollWidth <= el.clientWidth && document.documentElement.scrollWidth <= innerWidth,
+    ),
+    true,
+  );
+  await anchor.fill("");
+  await run.click();
+  await see(page, "CONSISTENT");
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
+  assert.ok(await open.evaluate((el) => document.activeElement === el));
+  await open.click();
+  assert.ok(await run.isDisabled());
+  assert.equal(await anchor.inputValue(), "");
+});
+
+test("B14 requires the original contract and keeps the comparison after closing", async (t) => {
+  const page = await worksheet(t);
+  await button(page, "Try a sample").click();
+  await see(page, "Comparison results");
+  await button(page, "Verify certificate").click();
+  const run = button(page, "Check locally");
+  await loadBundle(page, "offset");
+  await page.getByLabel("Trusted SHA-256", { exact: true }).fill(digest("offset"));
+  await run.click();
+  await see(page, "VERIFIED");
+  await accessible(page);
+  await button(page, "Remove contract").click();
+  await run.click();
+  await see(page, "ERROR");
+  await page
+    .getByLabel("Contract", { exact: true })
+    .setInputFiles(fixture("new.yml", "secret field"));
+  await run.click();
+  await see(page, "INVALID");
+  assert.equal(await page.getByText("secret field").count(), 0);
+  await button(page, "Close").click();
+  await see(page, "Comparison results");
+  await button(page, "Export results").click();
+  await page.getByText("Reconciliation certificate", { exact: true }).first().waitFor();
+});
+
+test("B14 cancels an in-flight worker and ignores its late message", async (t) => {
+  const page = await worksheet(t, 375, () => {
+    const NativeWorker = window.Worker;
+    window.Worker = class extends NativeWorker {
+      constructor(script, options) {
+        super(script, options);
+        if (options?.name === "gaptrace-verification") {
+          this.postMessage = () => {
+            window.deliverLate = () =>
+              this.onmessage({ data: { result: "VERIFIED", reason: "ok" } });
+          };
+        }
+      }
+    };
+  });
+  await button(page, "Verify certificate").click();
+  await loadBundle(page, "mixed");
+  const anchor = page.getByLabel("Trusted SHA-256", { exact: true });
+  await anchor.fill(`${digest("mixed")} `);
+  await button(page, "Check locally").click();
+  await see(page, "Enter 64 lowercase hex digits or leave the trusted SHA-256 blank.");
+  await anchor.fill(digest("mixed"));
+  assert.ok(
+    await anchor.evaluate(
+      (el) => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight,
+    ),
+  );
+  await button(page, "Check locally").click();
+  await button(page, "Cancel check").click();
+  await page.evaluate(() => window.deliverLate());
+  await button(page, "Check locally").click();
+  await button(page, "Cancel check").waitFor();
+  await anchor.fill("");
+  await page.evaluate(() => window.deliverLate());
+  await button(page, "Check locally").waitFor();
+  assert.equal(await page.getByText("VERIFIED", { exact: true }).count(), 0);
+});

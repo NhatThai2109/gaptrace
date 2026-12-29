@@ -26,6 +26,7 @@ import type {
   Summary,
 } from "./protocol.js";
 import { Results, RowEvidence } from "./Results.js";
+import { VerifyButton } from "./VerifyDialog.js";
 import { Review } from "./Review.js";
 import ComparisonWorker from "./worker.ts?worker&inline";
 
@@ -243,6 +244,7 @@ function Worksheet() {
             <Icon name="ShieldCheck" />
             Local processing
           </div>
+          <VerifyButton />
           <button type="button" className="plain" onClick={() => setGuide(true)}>
             <Icon name="CircleHelp" />
             How it works
