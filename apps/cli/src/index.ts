@@ -1,52 +1,13 @@
-import {
-  closeSync,
-  constants,
-  fstatSync,
-  lstatSync,
-  openSync,
-  readSync,
-  writeFileSync,
-} from "node:fs";
-import { ENGINE_VERSION, MAX_SOURCE_BYTES } from "@gaptrace/engine";
+import { check } from "./check.js";
+import { bytes, save } from "./files.js";
+import { ENGINE_VERSION } from "@gaptrace/engine";
 import { renderReport } from "@gaptrace/reports";
-import { compareSources, MAX_CONTRACT_BYTES } from "../../shared/compare.js";
+import { compareSources } from "../../shared/compare.js";
 import { readInput } from "../../shared/input.js";
 import { argumentsForRun, Rejection, usage } from "./flags.js";
 
 type Request = ReturnType<typeof argumentsForRun>;
 type Side = "a" | "b";
-
-function bytes(path: string, side: Side | "contract") {
-  const label = side === "contract" ? "contract" : side.toUpperCase();
-  const limit = side === "contract" ? MAX_CONTRACT_BYTES : MAX_SOURCE_BYTES;
-  try {
-    if (!lstatSync(path).isFile()) throw new Rejection(`regular_file_required · file ${label}`);
-    const fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
-    try {
-      const stat = fstatSync(fd);
-      if (!stat.isFile()) throw new Rejection(`regular_file_required · file ${label}`);
-      if (side === "contract" && !stat.size) throw new Rejection("empty_contract");
-      if (stat.size > limit)
-        throw new Rejection(`source_too_large · file ${label} · maximum ${limit / 1048576} MiB`);
-      // Bound the allocation even if the source grows during the read.
-      const data = new Uint8Array(stat.size + 1);
-      let total = 0;
-      while (total < data.length) {
-        const n = readSync(fd, data, total, data.length - total, null);
-        if (!n) break;
-        total += n;
-      }
-      if (total !== stat.size || fstatSync(fd).mtimeMs !== stat.mtimeMs)
-        throw new Rejection(`source_changed · file ${label}. Retry with a stable export.`);
-      return data.subarray(0, total);
-    } finally {
-      closeSync(fd);
-    }
-  } catch (err) {
-    if (err instanceof Rejection) throw err;
-    throw new Rejection(`read_failed · file ${label}. Check the path and access rights.`);
-  }
-}
 
 function reject(issue: { code: string; side?: Side; row?: number; column?: number }): never {
   const fields = [issue.code];
@@ -91,17 +52,17 @@ async function run(request: Request) {
     process.stdout.write(output);
     return;
   }
-  try {
-    writeFileSync(request.out, output, { flag: "wx", mode: 0o600 });
-  } catch {
-    throw new Rejection("write_failed. Choose a new file in a writable directory.");
-  }
+  save(request.out, output);
 }
 
 const args = process.argv.slice(2);
 if (args.length === 1 && args[0] === "--version") console.log(`gaptrace ${ENGINE_VERSION}`);
 else if (args.length === 1 && args[0] === "--help") console.log(usage);
-else {
+else if (args[0] === "check") {
+  const report = await check(args.slice(1));
+  process.stdout.write(`${JSON.stringify(report)}\n`);
+  process.exitCode = { PASS: 0, FAIL: 1, PASS_WITH_EXCEPTIONS: 2, INCONCLUSIVE: 3 }[report.status];
+} else {
   try {
     await run(argumentsForRun(args));
   } catch (err) {

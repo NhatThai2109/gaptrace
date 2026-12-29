@@ -325,3 +325,152 @@ test("B15 checks the real contract, uses four distinct exits and keeps policy se
     }
   }
 });
+
+function gate(expected, ...args) {
+  const result = runCli("check", ...args);
+  assert.equal(result.status, expected, result.stdout);
+  assert.equal(result.stderr, "");
+  assert.doesNotMatch(result.stdout, /PRIVATE|example-reviewers|customer|\.csv|A01/);
+  assert.match(result.stdout, /^\{[^\n]*\}\n$/);
+  const report = JSON.parse(result.stdout);
+  assert.equal(report.status, ["PASS", "FAIL", "PASS_WITH_EXCEPTIONS", "INCONCLUSIVE"][expected]);
+  return report;
+}
+const fixtureText = (name) => readFileSync(`fixtures/policy/v1/${name}`, "utf8");
+
+test("B15 no missing column, input, stale exception or unreadable value passes", (t) => {
+  const file = scratch(t);
+  const config = file("PRIVATE.yml"),
+    left = file("a.csv"),
+    right = file("b.csv");
+  const asOf = ["--as-of", "2027-01-15"];
+  const clean = fixtureText("a.csv");
+  writeFileSync(config, fixtureText("exception.yml"));
+  writeFileSync(right, fixtureText("b.csv"));
+  gate(3, config, ...asOf);
+  for (const text of [
+    "",
+    "event_id,amount\n",
+    "event_id,amount\nx,\n",
+    "event_id,wrong\nx,1\n",
+    "event_id,amount\n,0\n",
+    "event_id,amount\nx,PRIVATE\n",
+    clean.replace("13.00", "13.000"),
+  ]) {
+    writeFileSync(left, text);
+    gate(3, config, ...asOf);
+  }
+  writeFileSync(left, clean.replace("13.00", "12.99"));
+  assert.equal(gate(1, config, ...asOf).violations[0].code, "source_mismatch");
+  writeFileSync(left, clean.replaceAll("\n", "\r\n"));
+  assert.equal(gate(1, config, ...asOf).violations[0].code, "source_mismatch");
+  writeFileSync(left, clean);
+  gate(2, config, ...asOf);
+  for (const args of [
+    [],
+    [config, "extra"],
+    [config, "--bad"],
+    [config, ...asOf, ...asOf],
+    [config, "--as-of", "2027-02-29"],
+    [config, "--as-of", ""],
+    [config, "--as-of", "bad"],
+  ])
+    gate(3, ...args);
+  for (const doc of [
+    "",
+    "owner: [PRIVATE",
+    `${fixtureText("pass.yml")}---\n`,
+    fixtureText("pass.yml").replace("owner", "other"),
+    fixtureText("pass.yml").replace("a.csv", "../a.csv"),
+    "x".repeat(1048577),
+  ]) {
+    writeFileSync(config, doc);
+    gate(3, config, ...asOf);
+  }
+  writeFileSync(config, fixtureText("pass.yml"));
+  rmSync(left);
+  symlinkSync(right, left);
+  gate(3, config);
+});
+
+test("B15 limits apply after exact source bindings, expiry and the per-entry cap", (t) => {
+  const file = scratch(t),
+    config = file("gate.yml");
+  for (const side of ["a.csv", "b.csv"]) writeFileSync(file(side), fixtureText(side));
+  const original = fixtureText("exception.yml");
+  const onDate = ["--as-of", "2027-01-15"];
+  const at = original.indexOf("  - owner:");
+  for (const [doc, reason] of [
+    [original + original.slice(at), "overlap"],
+    [original.replace('maxAmount: "5.00"', 'maxAmount: "4.99"'), "over_cap"],
+    [original.replace("entry: 1", "entry: 99"), "missing_target"],
+    [original.replace("entry: 1", "entry: 3"), "cause_mismatch"],
+  ]) {
+    writeFileSync(config, doc);
+    const fail = gate(1, config, ...onDate);
+    assert.equal(fail.violations[0].code, reason);
+    assert.deepEqual(fail.applied, []);
+  }
+  writeFileSync(config, original);
+  const output = file("certificate.json");
+  const result = gate(2, config, ...onDate, "--certificate", output);
+  assert.deepEqual(result.applied, [1]);
+  assert.deepEqual(result.remaining, [{ cause: "changed", entries: 1, gross: "500" }]);
+  assert.equal(verify(2, output, file("a.csv"), file("b.csv"), "--contract", config), "no_anchor");
+  gate(3, config, ...onDate, "--certificate", output);
+  gate(3, config, ...onDate, "--certificate", config);
+  assert.equal(readFileSync(config, "utf8"), original);
+  const doc = JSON.parse(readFileSync(output, "utf8"));
+  assert.equal(doc.entries.length, 3);
+  assert.equal(doc.gross, "1000");
+  assert.equal(doc.entries[0].delta, "500");
+});
+
+test("B15 the strict zero-net TradePulse failure still issues the original verifiable certificate", (t) => {
+  const file = scratch(t);
+  const dir = `${vectors}/offset`;
+  const result = gate(1, `${dir}/gaptrace.yml`, "--certificate", file("failed"));
+  assert.deepEqual(result.remaining, [
+    { cause: "duplicate", entries: 1, gross: "12500" },
+    { cause: "only_a", entries: 1, gross: "12500" },
+  ]);
+  assert.deepEqual(readFileSync(file("failed")), readFileSync(`${dir}/certificate.json`));
+  assert.equal(
+    verify(
+      0,
+      file("failed"),
+      `${dir}/a.csv`,
+      `${dir}/b.csv`,
+      "--contract",
+      `${dir}/gaptrace.yml`,
+      "--expected-sha256",
+      readFileSync(`${dir}/trusted.sha256`, "ascii").trim(),
+    ),
+    "ok",
+  );
+});
+
+test("B15 maps composite keys and explicit number conventions without guessing", (t) => {
+  const file = scratch(t);
+  const config = file("contract.yml");
+  const contract = fixtureText("pass.yml")
+    .replace('limits:\n  - cause: changed\n    maxGross: "10.00"\n    maxEntries: 2', "limits: []")
+    .replace("keys: [event_id]", "keys: [event_id, store]")
+    .replace("keys: [event_id]", "keys: [id, branch]")
+    .replace(
+      "b.csv, delimiter: comma, decimal: dot, group: none",
+      "b.tsv, delimiter: tab, decimal: comma, group: dot",
+    );
+  writeFileSync(config, contract);
+  writeFileSync(file("a.csv"), "event_id,store,amount\n01,x,1000\n01,y,2000");
+  const right = file("b.tsv");
+  writeFileSync(right, "branch\tid\tamount\ny\t1\t2.000,00\nx\t1\t1.000,00");
+  gate(1, config);
+  writeFileSync(config, `${contract}normalize: [strip_zeros]\n`);
+  const formatted = gate(1, config);
+  assert.deepEqual(formatted.violations, [{ cause: "key_format", code: "count_limit" }]);
+  writeFileSync(right, "branch\tid\tamount\ny\t01\t2.000,00\nx\t01\t1.000,00");
+  assert.equal(gate(0, config).entries, 2);
+  writeFileSync(config, contract.replace("group: dot", "group: none"));
+  gate(3, config);
+});

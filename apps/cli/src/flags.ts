@@ -4,6 +4,7 @@ import type { Format } from "@gaptrace/reports";
 import type { Fields } from "../../shared/compare.js";
 
 export const usage = `Usage: gaptrace run A.csv B.csv --key COLUMN --measure COLUMN [options]
+       gaptrace check CONTRACT.yml [--as-of YYYY-MM-DD] [--certificate NEW_FILE]
        gaptrace --help | --version
 
 Columns use exact header names in both files. Use --key-b or --measure-b to override B.
@@ -16,10 +17,15 @@ Columns use exact header names in both files. Use --key-b or --measure-b to over
   --format json|markdown|csv|certificate  --out NEW_FILE
   --contract FILE             Certificate only. Hash exact bytes, no policy evaluation.
 
-Only default JSON can go to stdout. Other formats require --out.
+For run, only default JSON can go to stdout. Other formats require --out.
 Markdown and CSV include keys. Unsigned certificates contain amounts and row
 positions. Keep them private. Exit 0 means output was produced, even with
-differences. Exit 3 means inconclusive.`;
+differences. Exit 3 means inconclusive.
+
+Check reads the two named files beside the contract. Exceptions require a UTC
+--as-of date. Policy JSON goes to stdout. Exits are PASS 0, FAIL 1,
+PASS_WITH_EXCEPTIONS 2 and INCONCLUSIVE 3. An optional certificate records
+the complete comparison, including differences on FAIL.`;
 
 export class Rejection extends Error {}
 
