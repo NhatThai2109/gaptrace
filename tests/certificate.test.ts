@@ -218,3 +218,24 @@ test("B13 export guards reject a dropped zero, reused row, reversed order or fal
     await expect(run.certificate(), change).rejects.toThrow();
   }
 });
+
+test("B13 cannot leak unsupported fields through cause tokens or invalid profiles", async () => {
+  for(const change of ["cause","delimiter","decimal","group","keys","scale","width"]){
+    const a=source("id,n\nx,0");
+    const run=compareSources({a,b:a},mapping,{});
+    if(run.status!=="READY") throw Error("expected complete run");
+    const {input,ledger}=run;
+    const entry=ledger.entries[0];
+    if(!entry)throw Error("expected one entry");
+    switch(change){
+      case "cause": Object.assign(entry,{cause:"PRIVATE"});break;
+      case "delimiter": Object.assign(input.a,{delimiter:"PRIVATE"});break;
+      case "decimal": Object.assign(input.b.format,{decimal:"PRIVATE"});break;
+      case "group": Object.assign(input.a.format,{group:input.a.format.decimal});break;
+      case "keys": Object.assign(input.b.mapping,{keys:[1,1]});break;
+      case "width": Object.assign(input.a.mapping,{measure:3});break;
+      case "scale": Object.assign(ledger,{scale:13}); Object.assign(input,{scale:13});break;
+    }
+    await expect(run.certificate(),change).rejects.toThrow();
+  }
+});
