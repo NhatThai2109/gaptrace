@@ -68,14 +68,15 @@ export function convertUnitsExactly(units: bigint, numerator: bigint, denominato
 }
 
 function snapshot(table: PreparedTable) {
+  const { keys, measure, date, category } = table.mapping;
   const rows = new Array<TableRow>(table.rows.length);
   for (const { row, cells } of table.rows) rows[row - 1] = { row, cells: [...cells] };
   return {
     headers: [...table.headers],
     delimiter: table.delimiter,
     rows,
-    mapping: { ...table.mapping, keys: [...table.mapping.keys] },
-    format: { ...table.format },
+    mapping: { keys: [...keys], measure, ...(date && { date }), ...(category && { category }) },
+    format: { decimal: table.format.decimal, group: table.format.group },
   };
 }
 type Snapshot = ReturnType<typeof snapshot>;
@@ -162,7 +163,7 @@ function measure(
  * this snapshot can be selected. A caller cannot supply edits or a ledger. */
 export function planRepairs(
   input: PreparedTables,
-  options: LedgerOptions,
+  options: LedgerOptions = {},
   side: Side,
 ): RepairPlan | Refusal {
   const ledger = buildLedger(input, options);
@@ -174,11 +175,22 @@ export function planRepairs(
   const original = { a: ledger.a.sum, b: ledger.b.sum, gap: ledger.gap };
   const a = snapshot(input.a);
   const b = snapshot(input.b);
+  // Capture effective values, including non-enumerable properties on typed inputs.
+  const { normalize, windows } = options;
   const settings: LedgerOptions = {
-    ...options,
-    normalize: { ...options.normalize },
-    ...(options.windows && {
-      windows: { a: { ...options.windows.a }, b: { ...options.windows.b } },
+    grain: options.grain ?? "posting",
+    tolerance: options.tolerance ?? "0",
+    normalize: {
+      trim: normalize?.trim ?? false,
+      nfc: normalize?.nfc ?? false,
+      asciiCase: normalize?.asciiCase ?? false,
+      leadingZeros: normalize?.leadingZeros ?? false,
+    },
+    ...(windows && {
+      windows: {
+        a: { start: windows.a.start, end: windows.a.end },
+        b: { start: windows.b.start, end: windows.b.end },
+      },
     }),
   };
   return {
