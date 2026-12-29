@@ -64,7 +64,9 @@ The [Plan PR](https://github.com/NhatThai2109/gaptrace/pull/29) is open and has 
 
 **B14.** [PR #45](https://github.com/NhatThai2109/gaptrace/pull/45) adds the [independent checker and browser drop targets](B14.md). All 312 clean tests passed. The verifier accepted newly issued certificates, including a mixed CSV/TSV sample kept outside its handoff, and rejected altered files, references and amounts. A balanced reassignment required a trusted digest for detection.
 
-**Gate pending.** [B15](https://github.com/NhatThai2109/gaptrace/issues/17) requires owner GO. Policy, exceptions and remaining Tier 2 decisions are outstanding. The [live site](B12.md) remains unchanged.
+**B15.** [PR #46](https://github.com/NhatThai2109/gaptrace/pull/46) adds a [closed YAML contract, four policy exits and expiring exceptions](B15.md). All 403 clean tests passed. The promotion batch failed on gross despite a verified certificate. The local Action blocked exit 2 until explicitly allowed.
+
+**Gate pending.** [B16](https://github.com/NhatThai2109/gaptrace/issues/18) requires owner GO. Repair prediction and replay remain outstanding. The [live site](B12.md) remains unchanged.
 
 ## Remaining stages
 

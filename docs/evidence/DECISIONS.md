@@ -128,3 +128,11 @@ The [standalone Python checker](../../verifier/gaptrace_verify.py) was built fro
 The [browser check](../../apps/web/src/verify.ts) reuses strict table and amount readers and checks the proposed partition directly. Do not invoke the matcher or imply independence from the TypeScript parser. A trusted digest is a reviewer input. Never extract it from neighboring files. An unanchored success is CONSISTENT, even if the bytes happen to match a known public specimen. An internally valid assignment can change gross movement while preserving net.
 
 The [specification](../certificate-spec.md#2-invocation-and-outcome) reserves ERROR for resource limits and invocation errors. Apply it to actual table bounds, JSON depth and malformed expected digests. Incorrect declared values and well-formed digest mismatches are INVALID. The web and Python paths reject altered evidence even when failure reason precedence differs. See [B14](B14.md) for measured coverage and limits.
+
+## 29 December 2026 · B15 policy
+
+The owner approved issue #17 and requested GPT-6.3-Astra xHigh. [Model records](MODEL_LOG.md#build-b15--29-december-2026) distinguish helper settings and unknown lead execution metadata.
+
+Keep the [schema](../../schemas/contract-v1.schema.json) fixed and compile it in the CLI with Ajv 8.21.0. Lock YAML 2.9.1 for document parsing. Check stream characters before parsing, retain errors for multiple documents and normalize line endings in the parser view. Only original bytes feed hashes. The engine receives typed rules, confirmed inputs and a supplied decision date. Rebuild the ledger and evaluate gross and count limits on unapproved differences. Keep every difference in the certificate. [The replay](B15.md) shows the same batch failing policy and verifying independently.
+
+Use [ADR 005](../adr/005-governance.md) for inclusive expiry, one-entry approvals and outcome precedence. Preserve `run --contract` as a byte binding. Use `check` for decisions. Require explicit caller permission to accept `PASS_WITH_EXCEPTIONS` through the prepared Action. The [Git review procedure](../policy.md#review-through-git) treats actor identity, approval and the UTC date as external controls. The existing PR checks include local Action tests. GitHub reported the base branch as unprotected. B15 enabled no integration, publication or enforcement setting.

@@ -17,7 +17,7 @@ In the [synthetic TradePulse case](docs/promotion-claims.md), the two difference
 
 Open the [public worksheet](https://nhatthai2109.github.io/gaptrace/) and choose **Try a sample**. Follow the waterfall from 230 to 355 and back to 230. Select **Duplicate copy** or **Only in A** to filter the entries. Open a key with Enter and press Escape to return. **Show all entries** restores the full list, including the matched credit. The data is synthetic. One display unit represents 1,000 VND.
 
-The [signed-out check](docs/evidence/B12.md) covers the live sample, file imports and pasted data. It compares all three downloads with the CLI. Use this branch locally for [certificate export](#issue-a-certificate) and [verification](#verify-a-certificate). GitHub Pages remains on B12. To start the local worksheet, follow the [installation instructions](#check-the-workspace) and use `npm run preview`.
+The [signed-out check](docs/evidence/B12.md) covers the live sample, file imports and pasted data. It compares all three downloads with the CLI. Use this branch locally for [certificate export](#issue-a-certificate), [verification](#verify-a-certificate) and [policy checks](#check-a-reconciliation-policy). GitHub Pages remains on B12. To start the local worksheet, follow the [installation instructions](#check-the-workspace) and use `npm run preview`.
 
 ![The TradePulse waterfall adds a duplicate of 125 and subtracts a missing 125, leaving 230 on each side](docs/evidence/b12/sample.png)
 
@@ -56,7 +56,7 @@ After [building](#check-the-workspace), use the local executable from the reposi
 ./node_modules/.bin/gaptrace --help
 ```
 
-The default JSON uses integer strings. With `scale: 2`, `"25000"` represents 250.00. Net is B minus A. The sample returns a ready report with net zero and two differences. **Exit 0 means the report was produced.** Review the entries before accepting any batch. Default ledger JSON includes no certificate. No policy is evaluated. Invalid inputs or arguments return exit 3 with an INCONCLUSIVE diagnostic on stderr and no report on stdout.
+The default JSON uses integer strings. With `scale: 2`, `"25000"` represents 250.00. Net is B minus A. The sample returns a ready report with net zero and two differences. **Exit 0 means the report was produced.** Review the entries before accepting any batch. Default ledger JSON includes no certificate. Use `check` for a policy decision. Invalid inputs or arguments return exit 3 with an INCONCLUSIVE diagnostic on stderr and no report on stdout.
 
 Use `--format markdown` or `--format csv` with `--out` and a **new** destination. An existing file is never overwritten. This example creates a fresh directory on macOS or Linux.
 
@@ -99,7 +99,7 @@ shasum -a 256 "$out/certificate.json"
 
 Expect an exact match with the [frozen specimen](fixtures/certificate/v1/offset/certificate.json). Omit `--contract` for an ad hoc run. The certificate binds source and contract bytes, resolved parsing choices and row assignments. The contract supplies a hash only. For saved tab-separated text with a `.txt` extension, pass `--delimiter-a tab` or `--delimiter-b tab` as needed.
 
-**Keep the original files and record the certificate’s SHA-256 separately.** The [equal-amount example](docs/evidence/B13.md#equal-amounts) shows why totals alone cannot detect every reassignment. This unsigned document exposes counts, amounts and positions. It omits source keys and notes. An exit of 0 indicates successful issuance. Use the checks below before reviewing the matching decisions. Policy evaluation remains pending.
+**Keep the original files and record the certificate’s SHA-256 separately.** The [equal-amount example](docs/evidence/B13.md#equal-amounts) shows why totals alone cannot detect every reassignment. This unsigned document exposes counts, amounts and positions. It omits source keys and notes. An exit of 0 indicates successful issuance. Use the checks below before reviewing the matching decisions. The [policy command](#check-a-reconciliation-policy) can issue a certificate for the same run.
 
 ## Verify a certificate
 
@@ -130,6 +130,27 @@ python3 verifier/gaptrace-verify "$v/reassigned.json" "$v/a.csv" "$v/b.csv"
 python3 verifier/gaptrace-verify "$v/reassigned.json" "$v/a.csv" "$v/b.csv" \
   --expected-sha256 "$(cat "$v/trusted.sha256")"
 ```
+
+## Check a reconciliation policy
+
+Two files can total **79.00 each** while a 5.00 increase and a 5.00 decrease move 10.00 in opposite directions. Try these [synthetic files](fixtures/policy/v1/README.md) after [building](#check-the-workspace). Run each command separately to observe its exit status.
+
+```sh
+v=fixtures/policy/v1
+./node_modules/.bin/gaptrace check "$v/pass.yml"
+./node_modules/.bin/gaptrace check "$v/fail.yml"
+./node_modules/.bin/gaptrace check "$v/exception.yml" --as-of 2027-01-15
+./node_modules/.bin/gaptrace check "$v/exception.yml"
+```
+
+| Contract and decision | CLI exit | Evidence |
+|---|---:|---|
+| `pass.yml` · PASS | 0 | 2 changed entries and 10.00 gross meet both limits. |
+| `fail.yml` · FAIL | 1 | Gross exceeds 9.99 despite zero net. |
+| `exception.yml` dated January 15 · PASS_WITH_EXCEPTIONS | 2 | Entry 1 is within its 5.00 cap on its final valid day. Entry 2 still counts against the limit. |
+| `exception.yml` without a date · INCONCLUSIVE | 3 | No machine clock is used to infer the review date. |
+
+On January 16 the exception is expired and the same inputs fail. In the JSON report, `scale` is 2, `gap` is `"0"` and `gross` is `"1000"` for all three conclusive decisions. The exception changes only the exposure left for policy checks. The [contract guide](docs/policy.md) explains the four exits, Git review, the local Action and how to verify a failed batch independently. These checks run on the CLI. The public worksheet remains at B12.
 
 ## Reproduce the ledger
 
@@ -193,6 +214,9 @@ The last command prints `gaptrace 0.0.0`. Run `./node_modules/.bin/gaptrace --he
 | `npm run test:verifier` | Rebuild the 12-file handoff in a temporary directory and replay the independent Python tests |
 | `npm test -- tests/verify.test.ts` | Exercise the TypeScript certificate checker |
 | `node --test --test-name-pattern=B14 scripts/browser.test.mjs scripts/smoke.test.mjs` | Verify the built issuer with Python, then exercise local file selection, trust and cancellation in Chrome |
+| `npm test -- tests/policy.test.ts tests/contract.test.ts` | Check strict YAML, calendar dates, gross limits and scoped exceptions |
+| `node --test --test-name-pattern=B15 scripts/smoke.test.mjs` | Exercise four CLI exits and an independently verified policy failure after building |
+| `npm run test:action` | Exercise the prepared composite Action decision step against synthetic local inputs |
 | `npm run test:browser` | Exercise the built worksheet, offline operation and selected axe accessibility checks in Chrome |
 | `npm run check` | Run the full sequence above, using the whole Vitest suite once |
 
