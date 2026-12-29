@@ -1,0 +1,5 @@
+claim_id,amount,channel,submitted_at
+CL-101,42,Direct,2026-11-10T00:00:00Z
+CL-102,9,Retail,2026-10-31T17:00:00Z
+CL-103,2,Retail,2026-10-31T18:00:00Z
+CL-104,-11,Retail,2026-10-31T19:00:00Z

@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gaptrace:certificate:1",
+  "title": "GapTrace reconciliation certificate v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version","engine","mode","contractHash","scale","a","b","entries","gap","gross"],
+  "properties": {
+    "version": {"const": 1},
+    "engine": {"type": "string", "pattern": "^(0|[1-9][0-9]{0,5})[.](0|[1-9][0-9]{0,5})[.](0|[1-9][0-9]{0,5})$"},
+    "mode": {"enum": ["adhoc","file"]},
+    "contractHash": {"$ref": "#/$defs/hash"},
+    "scale": {"type": "integer","minimum": 0,"maximum": 12},
+    "a": {"$ref": "#/$defs/side"},
+    "b": {"$ref": "#/$defs/side"},
+    "entries": {"type": "array","minItems": 1,"maxItems": 400000,"items": {"$ref": "#/$defs/entry"}},
+    "gap": {"$ref": "#/$defs/units"},
+    "gross": {"type": "string","pattern": "^(0|[1-9][0-9]{0,55})$"}
+  },
+  "$defs": {
+    "hash": {"type": "string","pattern": "^[0-9a-f]{64}$","minLength": 64,"maxLength": 64},
+    "units": {"type": "string","pattern": "^(0|-?[1-9][0-9]{0,55})$"},
+    "column": {"type": "integer","minimum": 1,"maximum": 512},
+    "row": {"type": "integer","minimum": 1,"maximum": 200000},
+    "rowList": {"type": "array","maxItems": 200000,"items": {"$ref": "#/$defs/row"}},
+    "side": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hash","delimiter","decimal","group","measure","keys","count","sum","assignment"],
+      "properties": {
+        "hash": {"$ref": "#/$defs/hash"},
+        "delimiter": {"enum": ["comma","tab"]},
+        "decimal": {"enum": ["dot","comma"]},
+        "group": {"enum": ["none","dot","comma"]},
+        "measure": {"$ref": "#/$defs/column"},
+        "keys": {"type": "array","minItems": 1,"maxItems": 511,"uniqueItems": true,"items": {"$ref": "#/$defs/column"}},
+        "count": {"$ref": "#/$defs/row"},
+        "sum": {"$ref": "#/$defs/units"},
+        "assignment": {"type": "array","minItems": 1,"maxItems": 200000,"items": {"type": "integer","minimum": 1,"maximum": 400000}}
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["a","b","cause","delta"],
+      "properties": {
+        "a": {"$ref": "#/$defs/rowList"},
+        "b": {"$ref": "#/$defs/rowList"},
+        "cause": {"enum": ["matched","duplicate","key_format","category_filter","date_cutoff","factor","sign","rounding","changed","only_a","only_b","unexplained"]},
+        "delta": {"$ref": "#/$defs/units"}
+      },
+      "anyOf": [{"properties": {"a": {"minItems": 1}}},{"properties": {"b": {"minItems": 1}}}]
+    }
+  }
+}

@@ -1,0 +1,30 @@
+name: GapTrace policy
+description: Check two local tables against a reviewed GapTrace v1 contract
+inputs:
+  contract:
+    description: Path to the contract relative to the checked-out workspace
+    required: true
+  as-of:
+    description: Explicit UTC decision date in YYYY-MM-DD form, required for exceptions
+    required: false
+    default: ""
+  allow-exceptions:
+    description: Allow PASS_WITH_EXCEPTIONS only when explicitly set to true
+    required: false
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - name: Build the CLI from the action checkout
+      shell: bash
+      run: |
+        cd "$GITHUB_ACTION_PATH"
+        npm ci --ignore-scripts --no-audit --no-fund
+        npm run build --workspace @gaptrace/cli
+    - name: Enforce the policy decision
+      shell: bash
+      env:
+        GAPTRACE_CONTRACT: ${{ inputs.contract }}
+        GAPTRACE_AS_OF: ${{ inputs.as-of }}
+        GAPTRACE_ALLOW_EXCEPTIONS: ${{ inputs.allow-exceptions }}
+      run: node "$GITHUB_ACTION_PATH/scripts/policy-action.mjs"
