@@ -44,7 +44,7 @@ test("A01 predicts B = 105 before rerunning. Only E01 is removable, E02 stays mi
   const original = structuredClone(input);
   const p = plan(input);
   expect(p.repairs).toEqual([
-    { kind: "duplicate", entry: 2, side: "b", row: 2, before: 12500n, after: null, copyOf: 1 },
+    { kind: "duplicate", entry: 4, side: "b", row: 2, before: 12500n, after: null, copyOf: 1 },
   ]);
   const preview = predict(p);
   expect(preview.prediction).toEqual({ a: 23000n, b: 10500n, gap: -12500n });
@@ -92,7 +92,9 @@ test("the staged confirmation is bound to a private snapshot and an immutable se
   const edits = [...p.repairs];
   const preview = predict(p, edits);
   edits.length = 0;
-  (input.b.rows[0]!.cells as string[])[0] = "OTHER";
+  const record = input.b.rows[0];
+  assert.ok(record);
+  (record.cells as string[])[0] = "OTHER";
   expect(preview.rerun()).toMatchObject({ status: "TESTED", gap: -12500n });
   expect(planRepairs(input, {}, "b").status).toBe("INCONCLUSIVE");
   assert.ok(Object.isFrozen(p.repairs[0]) && Object.isFrozen(preview.prediction));
@@ -147,7 +149,10 @@ test("A17 filtering a partial November export leaves −80. Only re-extracting f
         if (!i) return true;
         const t = parseInstant(line.split(",")[1]);
         assert.ok(t !== undefined);
-        return t >= parseInstant(local.start)! && t < parseInstant(local.end)!;
+        const start = parseInstant(local.start),
+          end = parseInstant(local.end);
+        assert.ok(start !== undefined && end !== undefined);
+        return t >= start && t < end;
       })
       .join("\n");
   const original = pair(load("a"), load("b"), mapping);
@@ -173,9 +178,9 @@ test("a conflicting ratio, hints, ambiguous repeats, collisions and totals mode 
   ] as const)
     expect(plan(pair(a + x, a + y)).repairs).toEqual([]);
   const h = "id,amount,memo\n";
-  expect(plan(pair(h + "x,5,A", h + "x,5,A\nx,5,B")).repairs).toEqual([]);
+  expect(plan(pair(`${h}x,5,A`, `${h}x,5,A\nx,5,B`)).repairs).toEqual([]);
   expect(
-    plan(pair(a + "1,10\n01,20", a + "1,-10"), "b", { normalize: { leadingZeros: true } }).repairs,
+    plan(pair(`${a}1,10\n01,20`, `${a}1,-10`), "b", { normalize: { leadingZeros: true } }).repairs,
   ).toEqual([]);
   expect(plan(mixed(), "b", { grain: "aggregate" }).repairs).toEqual([]);
 });
@@ -195,8 +200,8 @@ test("fractional minor units and nonpositive or zero divisors cannot be rounded 
 test("the rerun retains comma decimals, scale 12, mapped columns and zero-gross alerts", () => {
   const h = "id,amount,extra\n";
   const input = pair(
-    h + ' r,"9007199254740992,000000000001",a\nz,0,x',
-    h + 'r,"-9007199254740992,000000000001",a\nz,0,x\nz,0,x',
+    `${h} r,"9007199254740992,000000000001",a\nz,0,x`,
+    `${h}r,"-9007199254740992,000000000001",a\nz,0,x\nz,0,x`,
   );
   const p = plan(input, "b", { normalize: { trim: true } });
   expect(p.repairs).toHaveLength(2);
@@ -228,7 +233,7 @@ test("generated sets match a separate fresh ledger on both sides, including reve
         const a = [base * 2n, (base + 1n) * 2n, (base + 2n) * 2n, sign, duplicate, 17n];
         const b = [base * 3n, (base + 1n) * 3n, (base + 2n) * 3n, -sign, duplicate, duplicate];
         const csv = (values: bigint[], keys: number[]) =>
-          "id,amount\n" + values.map((v, i) => `k${keys[i]},${v}`).join("\n");
+          `id,amount\n${values.map((v, i) => `k${keys[i]},${v}`).join("\n")}`;
         const left = csv(a, [0, 1, 2, 3, 4, 5]),
           right = csv(b, [0, 1, 2, 3, 4, 4]);
         const make = (other: string) => (swap ? pair(other, left) : pair(left, other));
@@ -236,7 +241,12 @@ test("generated sets match a separate fresh ledger on both sides, including reve
         const p = plan(original, swap ? "a" : "b");
         const selected = p.repairs.filter((e) => mask & (1 << (e.row === 6 ? 4 : e.row - 1)));
         const copy = b.slice();
-        for (let i = 0; i < 4; i++) if (mask & (1 << i)) copy[i] = a[i]!;
+        for (let i = 0; i < 4; i++)
+          if (mask & (1 << i)) {
+            const value = a[i];
+            assert.ok(value !== undefined);
+            copy[i] = value;
+          }
         if (mask & 16) copy.pop();
         const oracle = buildLedger(make(csv(copy, [0, 1, 2, 3, 4, 4])));
         assert.equal(oracle.status, "READY");

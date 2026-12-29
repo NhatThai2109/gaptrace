@@ -56,3 +56,12 @@ export {
 } from "./identity.js";
 export { evaluatePolicy, validPolicyDate, type Decision, type PolicyRules } from "./policy.js";
 export { instant as parseInstant } from "./instant.js";
+export {
+  convertUnitsExactly,
+  planRepairs,
+  type Repair,
+  type RepairPlan,
+  type RepairPreview,
+  type RepairTotals,
+  type RepairMeasurement,
+} from "./repairs.js";
