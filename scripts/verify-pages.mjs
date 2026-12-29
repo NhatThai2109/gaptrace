@@ -15,7 +15,7 @@ try {
     `${JSON.stringify({ url, ...report }, null, 2)}\n`,
   );
   console.log(
-    `Verified ${url} with ${report.comparisons.length} comparisons. Evidence in ${output}`,
+    `Verified ${url} with ${report.comparisons.length} Tier 1 comparisons and the masked Build checks. Evidence in ${output}`,
   );
 } finally {
   await browser.close();

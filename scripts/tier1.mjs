@@ -1,5 +1,6 @@
 // Run exactly the same synthetic review against the local build and the public page.
 // Only the explicit verify-pages entry point supplies the public URL.
+import { verifyBuild } from "./build-gate.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -78,7 +79,13 @@ async function load(context, page, url) {
     loaded[path] = { bytes: bytes.length, sha256: hash(bytes) };
   }
   ready = true;
-  return { initialCookies: cookies, httpStatus: document.status(), startupRequests, loaded, network };
+  return {
+    initialCookies: cookies,
+    httpStatus: document.status(),
+    startupRequests,
+    loaded,
+    network,
+  };
 }
 
 export async function verifyTier1(browser, url, capture) {
@@ -286,6 +293,7 @@ export async function verifyTier1(browser, url, capture) {
     assert.match(pasted.markdown, /Đỏ/);
     assert.doesNotMatch(pasted.json, /Đỏ|=1\+1/);
     await reset();
+    result.build = await verifyBuild(page, scratch, check);
     assert.deepEqual(result.network, {
       requestsAfterStartup: 0,
       unexpectedRequests: 0,
