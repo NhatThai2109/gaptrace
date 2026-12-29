@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -362,6 +363,14 @@ test("B15 no missing column, input, stale exception or unreadable value passes",
   }
   writeFileSync(left, clean.replace("13.00", "12.99"));
   assert.equal(gate(1, config, ...asOf).violations[0].code, "source_mismatch");
+  // A24: approve the changed bytes, but retain the original 5.00 cap.
+  const actualHash = createHash("sha256").update(readFileSync(left)).digest("hex");
+  writeFileSync(
+    config,
+    fixtureText("exception.yml").replace(/hashA: "[a-f0-9]+"/, `hashA: "${actualHash}"`),
+  );
+  assert.equal(gate(1, config, ...asOf).violations[0].code, "over_cap");
+  writeFileSync(config, fixtureText("exception.yml"));
   writeFileSync(left, clean.replaceAll("\n", "\r\n"));
   assert.equal(gate(1, config, ...asOf).violations[0].code, "source_mismatch");
   writeFileSync(left, clean);
@@ -491,4 +500,31 @@ test("B15 each YAML line break retains a collision rule after comments and binds
     hashes.add(result.contractHash);
   }
   assert.equal(hashes.size, 3);
+});
+
+test("B15 validates each declared timestamp and category before accepting even identical rows", (t) => {
+  const file = scratch(t),
+    config = file("contract.yml");
+  const start = "2028-02-29T00:00:00+07:00";
+  const end = "2028-03-01T00:00:00+07:00";
+  writeFileSync(
+    config,
+    fixtureText("pass.yml").replaceAll(
+      "measure: amount",
+      `measure: amount, category: region, date: posted, windowStart: "${start}", windowEnd: "${end}"`,
+    ),
+  );
+  for (const [time, region, code] of [
+    [start, "north", 0],
+    ["2028-02-29T16:59:59.999999999Z", "north", 0],
+    [end, "north", 3],
+    ["2028-02-28T16:59:59.999999999Z", "north", 3],
+    ["2027-02-29T00:00:00Z", "north", 3],
+    ["2028-02-29T01:00:00", "north", 3],
+    [start, " ", 3],
+  ]) {
+    for (const side of ["a.csv", "b.csv"])
+      writeFileSync(file(side), `event_id,amount,region,posted\nx,1,${region},${time}\n`);
+    gate(code, config);
+  }
 });

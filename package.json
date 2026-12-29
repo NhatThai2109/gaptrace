@@ -16,9 +16,10 @@
     "typecheck": "tsc -p packages/engine && tsc -p apps/cli && tsc -p apps/web/tsconfig.worker.json && tsc -p apps/web && tsc -p tests",
     "test": "vitest run",
     "test:verifier": "node scripts/test-verifier.mjs",
+    "test:action": "node --test scripts/policy-action.test.mjs",
     "test:boundary": "node --test scripts/check-engine.test.mjs",
     "build": "npm run build -w @gaptrace/cli && npm run build -w @gaptrace/web",
-    "check": "npm run lint && npm run typecheck && npm run test:boundary && npm test && npm run test:verifier && npm run build && npm run smoke && npm run test:browser",
+    "check": "npm run lint && npm run typecheck && npm run test:boundary && npm test && npm run test:verifier && npm run build && npm run smoke && npm run test:action && npm run test:browser",
     "smoke": "node --test scripts/smoke.test.mjs",
     "test:browser": "node --test scripts/browser.test.mjs",
     "preview": "npm run preview -w @gaptrace/web"
