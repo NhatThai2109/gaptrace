@@ -185,3 +185,17 @@ The owner gave GO after a proposal of GPT-6.3-Astra xHigh for integration and re
 | Clean check at 2ed72f8 | QA runner | gpt-6.1-sol · high | Run the complete suite on a fresh installation, including headless Chrome. | Install and check exited 0. All 236 tests passed without skips. The lead checked the clean tree, compared both builds and reran nine targeted unit cases and six built-host cases. | [Replay](B13.md#replay) and [CI](https://github.com/NhatThai2109/gaptrace/actions/runs/52414119690) |
 
 No helper implemented the independent verifier. The lead checked that the twelve original handoff files still match their pinned content.
+
+## Build B14 · 29 December 2026
+
+The owner requested GPT-6.3-Astra High. The two standalone sessions identified the selected model and effort in the CLI banner. The helper settings below reflect accepted role configurations. Actual lead settings, aggregate usage and remaining allowance are unknown.
+
+| Task | Role | Model · effort | Why this fit | Result, corrections and value | Related evidence |
+|---|---|---|---|---|---|
+| Browser recount, integration and evidence | Lead | unknown · unknown | Maintain the worksheet boundary and compare the independent work to the specification. | Fixed the JSON depth classification, checked all transferred bytes and exercised keyboard selection at two widths. Used orca-cli guidance to inspect session options, frontend-design for the dialog and record-evidence for the record. | [Browser commit](https://github.com/NhatThai2109/gaptrace/commit/95b36e77c98ef41b405bcb288825750910c84831) |
+| Map existing worksheet and browser checks | Scout | gpt-6.2-sol · medium | Find worker, testing and focus constraints in a detached B13 checkout. | Identified separate worker typing, the modal and the request monitor. The lead checked the clean checkout, chose a compact header trigger, and tested both widths. No helper edits or retries. | [Browser checks](B14.md#browser-checks) |
+| Independent implementation | Fresh standalone Codex CLI | gpt-6.3-astra · high | Start from the specification, schema and samples with no issuer context. | CLI reported 39,661 tokens. First read failed, then succeeded. Wrote tests before implementation. Passed 21 tests via shell or Python, leaving a direct invocation fault. | [Handoff](b14-handoff.sha256) |
+| Correct direct process invocation | Fresh standalone Codex CLI | gpt-6.3-astra · high | Isolate a launcher correction without exposing the issuer. | CLI reported 23,021 tokens. Reproduced errno 8 with spaces in argument paths and passed 22 tests after the interpreter directive. Checker bytes unchanged. | [Imported files](https://github.com/NhatThai2109/gaptrace/commit/73ee9924a23a38405bf57e7116310c1911090ba2) |
+| Clean check at 73ee992 | QA runner | gpt-6.1-sol · high | Keep the complete install, check and headless Chrome output in a detached worktree. | Install and check exited 0. All 312 tests passed, none skipped. No edits or retries. Lead compared both build trees, checked the worktree and repeated 50 unit and four built cases. | [QA record](B14.md#workspace-verification) |
+
+No subagent implemented the independent checker. The CLI token readings are per-session figures. They do not measure remaining account allowance.

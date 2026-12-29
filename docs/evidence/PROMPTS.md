@@ -25,6 +25,7 @@ These are edited English summaries of the original requests. Personal fields, ac
 | 29 Dec 2026 | Go B11 on issue #13. Continue with the same models after an interruption. | [CLI and export checks](B11.md), [role log](MODEL_LOG.md#build-b11--29-december-2026) and [PR #42](https://github.com/NhatThai2109/gaptrace/pull/42). |
 | 29 Dec 2026 | Go B12 on issue #14. Update GitHub Pages after successful testing. | [Public replay and limits](B12.md), [role log](MODEL_LOG.md#build-b12--29-december-2026) and [PR #43](https://github.com/NhatThai2109/gaptrace/pull/43). |
 | 29 Dec 2026 | Go B13 on issue #15. Resume with the same models, including helpers, after interruption. | [Issuance evidence](B13.md), [role log](MODEL_LOG.md#build-b13--29-december-2026) and [PR #44](https://github.com/NhatThai2109/gaptrace/pull/44). |
+| 29 Dec 2026 | Go B14 using GPT-6.3-Astra High. Use the [isolated opening](PLAN_CHECKS.md#clean-room-handoff) from Plan. | [Handoff and failures](B14.md#independent-python-implementation), [session settings](MODEL_LOG.md#build-b14--29-december-2026) and [PR #45](https://github.com/NhatThai2109/gaptrace/pull/45). |
 
 ## Scoped instructions in brief
 

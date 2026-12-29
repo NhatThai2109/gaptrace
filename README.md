@@ -17,7 +17,7 @@ In the [synthetic TradePulse case](docs/promotion-claims.md), the two difference
 
 Open the [public worksheet](https://nhatthai2109.github.io/gaptrace/) and choose **Try a sample**. Follow the waterfall from 230 to 355 and back to 230. Select **Duplicate copy** or **Only in A** to filter the entries. Open a key with Enter and press Escape to return. **Show all entries** restores the full list, including the matched credit. The data is synthetic. One display unit represents 1,000 VND.
 
-The [signed-out check](docs/evidence/B12.md) covers the live sample, file imports and pasted data. It compares all three downloads with the CLI. For the new [certificate export](#issue-a-certificate), use this branch locally. GitHub Pages remains on B12. To start the local worksheet, follow the [installation instructions](#check-the-workspace) and use `npm run preview`.
+The [signed-out check](docs/evidence/B12.md) covers the live sample, file imports and pasted data. It compares all three downloads with the CLI. Use this branch locally for [certificate export](#issue-a-certificate) and [verification](#verify-a-certificate). GitHub Pages remains on B12. To start the local worksheet, follow the [installation instructions](#check-the-workspace) and use `npm run preview`.
 
 ![The TradePulse waterfall adds a duplicate of 125 and subtracts a missing 125, leaving 230 on each side](docs/evidence/b12/sample.png)
 
@@ -33,7 +33,7 @@ Select **Start over** to compare two UTF-8 CSV or TSV files or pasted tables. Ch
 - **Totals by key** groups legitimate repeated lines. Equal totals with different underlying amounts still need review.
 - **Key matching** preserves raw text by default. Preview trimming, Unicode NFC, ASCII case folding and removal of leading zeros. If two IDs from one file collapse into one key, every affected row stays unresolved. Choose **Use raw keys** and compare again to undo the change.
 
-The worksheet runs locally in a worker after startup. Source cells are visible in evidence. Cancel or start over to clear the comparison. See the [B07 comparison](docs/evidence/MODEL_COMPARISON.md), [B06 checks](docs/evidence/B06.md) and [local processing boundary](docs/adr/003-local-processing.md). The browser accepts one key, one amount and optional event time and category per file. The CLI accepts the same comparison settings. Repairs and independent verification remain pending.
+The worksheet runs locally in a worker after startup. Source cells are visible in evidence. Cancel or start over to clear the comparison. See the [B07 comparison](docs/evidence/MODEL_COMPARISON.md), [B06 checks](docs/evidence/B06.md) and [local processing boundary](docs/adr/003-local-processing.md). The browser accepts one key, one amount and optional event time and category per file. The CLI accepts the same comparison settings. The local build also supports [certificate checks](#verify-a-certificate). Repairs remain pending.
 
 ## Export the comparison
 
@@ -99,7 +99,37 @@ shasum -a 256 "$out/certificate.json"
 
 Expect an exact match with the [frozen specimen](fixtures/certificate/v1/offset/certificate.json). Omit `--contract` for an ad hoc run. The certificate binds source and contract bytes, resolved parsing choices and row assignments. The contract supplies a hash only. For saved tab-separated text with a `.txt` extension, pass `--delimiter-a tab` or `--delimiter-b tab` as needed.
 
-**Keep the original files and record the certificate’s SHA-256 separately.** The [equal-amount example](docs/evidence/B13.md#equal-amounts) shows why totals alone cannot detect every reassignment. This unsigned document exposes counts, amounts and positions. It omits source keys and notes. An exit of 0 indicates successful issuance. Independent verification and policy checks remain pending.
+**Keep the original files and record the certificate’s SHA-256 separately.** The [equal-amount example](docs/evidence/B13.md#equal-amounts) shows why totals alone cannot detect every reassignment. This unsigned document exposes counts, amounts and positions. It omits source keys and notes. An exit of 0 indicates successful issuance. Use the checks below before reviewing the matching decisions. Policy evaluation remains pending.
+
+## Verify a certificate
+
+Select **Verify certificate** in the [local worksheet](#check-the-workspace). Drop the certificate JSON and the original A and B files into their rows. Include the exact contract only if one was attached at export. **Check locally** runs a TypeScript worker. It shares the worksheet’s table and amount readers and recounts the submitted entries without running the matcher.
+
+For an independent check, run [gaptrace-verify](verifier/gaptrace-verify) with [gaptrace_verify.py](verifier/gaptrace_verify.py) alongside it. Only Python 3.11+ and its standard library are needed. This example runs from the repository root without Node or a build.
+
+```sh
+v=fixtures/certificate/v1/offset
+python3 verifier/gaptrace-verify "$v/certificate.json" "$v/a.csv" "$v/b.csv" \
+  --contract "$v/gaptrace.yml" --expected-sha256 "$(cat "$v/trusted.sha256")"
+```
+
+The public hash above is a **test vector only**. In real reviews, supply a certificate SHA-256 you retained separately or received through a trusted channel. A digest delivered with an untrusted file can be replaced along with it. Keep the certificate and sources private.
+
+| Result | Python exit | What to do |
+|---|---:|---|
+| VERIFIED | 0 | Files, row coverage and amounts check out against the supplied digest. Review the pairing, causes and business policy separately. |
+| INVALID | 1 | Inspect the reason and obtain the original bytes again. |
+| CONSISTENT | 2 | Internal checks passed without an external digest. Obtain one before relying on the exact assignments. |
+| ERROR | 3 | Check the arguments, required files, access and [limits](docs/certificate-spec.md#3-certificate-bytes-and-structure). |
+
+**Try a balanced substitution.** The two B rows in [this example](fixtures/certificate/v1/equal/) have equal amounts. Swapping their assignments preserves every total. The first command returns `CONSISTENT`. The second returns `INVALID` with reason `anchor`. Both nonzero exit codes are intentional. See the [B14 record](docs/evidence/B14.md) for the original, the substitution and the independent tests.
+
+```sh
+v=fixtures/certificate/v1/equal
+python3 verifier/gaptrace-verify "$v/reassigned.json" "$v/a.csv" "$v/b.csv"
+python3 verifier/gaptrace-verify "$v/reassigned.json" "$v/a.csv" "$v/b.csv" \
+  --expected-sha256 "$(cat "$v/trusted.sha256")"
+```
 
 ## Reproduce the ledger
 
@@ -135,7 +165,7 @@ See the [amount API and format rules](docs/adr/002-exact-arithmetic.md) and [B02
 
 ## Check the workspace
 
-Use Node.js 22.17.1 (see [.nvmrc](.nvmrc)) and npm 10.9 or later. The browser tests use an installed Google Chrome in a temporary profile. The lockfile was generated with npm 11.10.1. From the repository root, run the following commands.
+Use Node.js 22.17.1 (see [.nvmrc](.nvmrc)) and npm 10.9 or later. The full check also needs Python 3.11+ on PATH as `python3`. The browser tests use an installed Google Chrome in a temporary profile. The lockfile was generated with npm 11.10.1. From the repository root, run the following commands.
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
@@ -160,6 +190,9 @@ The last command prints `gaptrace 0.0.0`. Run `./node_modules/.bin/gaptrace --he
 | `node --test --test-name-pattern=B10 scripts/browser.test.mjs` | Run the nine B10 Chrome cases after building |
 | `node --test --test-name-pattern=B13 scripts/browser.test.mjs scripts/smoke.test.mjs` | Check certificate downloads, originals and CLI file rules after building |
 | `node --test --test-name-pattern=B12 scripts/browser.test.mjs` | Repeat the six comparisons on a local production build |
+| `npm run test:verifier` | Rebuild the 12-file handoff in a temporary directory and replay the independent Python tests |
+| `npm test -- tests/verify.test.ts` | Exercise the TypeScript certificate checker |
+| `node --test --test-name-pattern=B14 scripts/browser.test.mjs scripts/smoke.test.mjs` | Verify the built issuer with Python, then exercise local file selection, trust and cancellation in Chrome |
 | `npm run test:browser` | Exercise the built worksheet, offline operation and selected axe accessibility checks in Chrome |
 | `npm run check` | Run the full sequence above, using the whole Vitest suite once |
 
@@ -170,6 +203,7 @@ To check the public site, build the [published source revision](docs/evidence/B1
 - [Engine](packages/engine/src/) exposes pure TypeScript with ECMAScript library types only. It has no runtime package dependencies. Internal modules must use explicit relative imports, such as `./amount.js` for `amount.ts`.
 - [Reports](packages/reports/src/) projects the ledger into three report formats and an [unsigned certificate](packages/reports/src/certificate.ts) for both hosts. The [shared adapter](apps/shared/) handles input and confirmed mappings.
 - [CLI](apps/cli/src/) owns Node-specific code. [Worker](apps/web/src/) owns the browser worker boundary. Both use the private `@gaptrace/engine` workspace.
+- The [independent verifier](verifier/) uses the Python standard library. The [browser checker](apps/web/src/verify.ts) shares the TypeScript input readers and runs in its own worker.
 - [CI](.github/workflows/ci.yml) runs on pull requests and pushes to main once merged. It uses read-only repository contents, a standard runner and a locked installation. The read-only check has no deployment step or application secrets. The owner separately approved the [initial publication](docs/evidence/B05.md) and the [Tier 1 update](docs/evidence/B12.md) on the [static branch](https://github.com/NhatThai2109/gaptrace/tree/gh-pages).
 
 Use synthetic fixtures in this public repository. Keep real exports outside the checkout. Review the [plan](docs/02-plan.md), [evidence index](docs/evidence/README.md) and [current task](docs/evidence/STATUS.md) for scope and known limitations.

@@ -62,7 +62,9 @@ The [Plan PR](https://github.com/NhatThai2109/gaptrace/pull/29) is open and has 
 
 **B13.** [PR #44](https://github.com/NhatThai2109/gaptrace/pull/44) adds [local certificate issuance](B13.md). All 236 clean tests passed. Three generated certificates matched their fixtures in both hosts. A balanced equal-amount reassignment demonstrates the need for an independently retained digest. The live site remains on B12.
 
-**Gate pending.** [B14](https://github.com/NhatThai2109/gaptrace/issues/16) requires owner GO and a fresh isolated verifier session. Independent verification, negative controls and remaining Tier 2 decisions are outstanding.
+**B14.** [PR #45](https://github.com/NhatThai2109/gaptrace/pull/45) adds the [independent checker and browser drop targets](B14.md). All 312 clean tests passed. The verifier accepted newly issued certificates, including a mixed CSV/TSV sample kept outside its handoff, and rejected altered files, references and amounts. A balanced reassignment required a trusted digest for detection.
+
+**Gate pending.** [B15](https://github.com/NhatThai2109/gaptrace/issues/17) requires owner GO. Policy, exceptions and remaining Tier 2 decisions are outstanding. The [live site](B12.md) remains unchanged.
 
 ## Remaining stages
 
