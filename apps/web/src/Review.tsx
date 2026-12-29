@@ -1,3 +1,5 @@
+import { MaskColumns } from "./Masking.js";
+import type { Mask } from "@gaptrace/reports";
 import { ContextFields, contextError } from "./ContextFields.js";
 import { Identity } from "./Identity.js";
 import { Icon } from "./icons.js";
@@ -6,6 +8,8 @@ import type { Choices, Preview, Fields, Pair, Profile } from "./protocol.js";
 
 export function Review({
   choices,
+  mask,
+  setHidden,
   setChoices,
   preview,
   profiles,
@@ -16,6 +20,8 @@ export function Review({
   compare,
 }: {
   choices: Choices;
+  mask: Mask;
+  setHidden: (names: string[]) => void;
   setChoices: (value: Choices) => void;
   preview: Preview | undefined;
   profiles: Pair<Profile>;
@@ -91,6 +97,7 @@ export function Review({
         })}
       </div>
       <ContextFields {...{ choices, setChoices, profiles, fields, change, error }} />
+      <MaskColumns {...{ mask, profiles, fields, setHidden }} />
       <Identity
         choices={choices}
         setChoices={setChoices}

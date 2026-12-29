@@ -1,5 +1,5 @@
 import { repairSession } from "./repair-session.js";
-import { renderReport } from "@gaptrace/reports";
+import { masked, renderReport, type Mask } from "@gaptrace/reports";
 import { compareSources, MAX_CONTRACT_BYTES } from "../../shared/compare.js";
 import { indexFindings, type Filter } from "./waterfall.js";
 import {
@@ -34,6 +34,7 @@ const send = (message: Reply) => postMessage(message);
 type Prepared = Extract<PreparedTables, { status: "READY" }>;
 type Result = {
   input: Prepared;
+  mask: Mask;
   ledger: Ledger;
   certificate: (contract?: Uint8Array<ArrayBuffer>) => Promise<string>;
   differences: number[];
@@ -87,11 +88,17 @@ function preview(files: Pair<AcceptedSource>, cmd: Extract<Command, { type: "pre
       }
       return false;
     });
+  if (cmd.hideKey) current.examples = [];
   send({ type: "preview", preview: { ...current, token: cmd.token, nfcRisk } });
 }
 
-function compare(files: Pair<AcceptedSource>, { a, b }: Pair<Fields>, choices: Choices) {
-  const run = compareSources(files, { a, b }, choices);
+function compare(
+  files: Pair<AcceptedSource>,
+  fields: Pair<Fields>,
+  choices: Choices,
+  hidden: string[],
+) {
+  const run = compareSources(files, fields, choices, hidden);
   if (run.status === "INCONCLUSIVE" && run.stage === "input") {
     const issue = run.issues[0];
     return send({
@@ -130,13 +137,28 @@ function compare(files: Pair<AcceptedSource>, { a, b }: Pair<Fields>, choices: C
     if (entry.cause !== "matched" || notes.has(i + 1)) differences.push(i);
   });
   const { groups, indices } = indexFindings(ledger.entries);
+  // Leave no financial result or repair session available for follow-up requests.
+  if (run.mask.measure) {
+    return send({
+      type: "counts",
+      counts: {
+        groups: groups.map(({ finding, count, rows }) => ({ finding, count, rows })),
+        differences: differences.length,
+        unresolvedCount: ledger.unresolvedCount,
+      },
+    });
+  }
   result = { ...run, differences, notes, indices };
+  const period = { start: masked, end: masked };
   const { gap, gross, located, explained, unresolvedCount, scale } = ledger;
   send({
     type: "result",
     summary: {
       groups,
-      choices,
+      choices:
+        run.mask.date && choices.windows
+          ? { ...choices, windows: { a: period, b: period } }
+          : choices,
       toleranceUnits: ledger.toleranceUnits,
       repeatedCount: ledger.repeatedCount,
       collisionCount: ledger.collisionCount,
@@ -169,7 +191,7 @@ function amount(input: Prepared, entry: LedgerEntry, side: Side) {
 }
 
 function entries(
-  { input, ledger, differences, indices, choices, notes }: Result,
+  { input, ledger, differences, indices, choices, notes, mask }: Result,
   start: number,
   filter: Filter,
 ): Page<Item> {
@@ -187,12 +209,12 @@ function entries(
     if (key === undefined) throw Error("Missing key");
     items.push({
       id: index + 1,
-      key: normalizeKey(key, choices.normalize),
+      key: mask.key ? null : normalizeKey(key, choices.normalize),
       notes: notes.get(index + 1) ?? [],
       copyOf: entry.copyOf,
       factor: entry.factor,
-      shift: entry.shift,
-      categorySupport: entry.categorySupport,
+      shift: mask.date && entry.shift ? "masked" : entry.shift,
+      categorySupport: mask.category ? undefined : entry.categorySupport,
       cause: entry.cause,
       delta: entry.delta,
       amounts: { a: amount(input, entry, "a"), b: amount(input, entry, "b") },
@@ -201,7 +223,7 @@ function entries(
   return { items, total, start };
 }
 
-function evidence({ input, ledger }: Result, id: number, start: number): Page<Evidence> {
+function evidence({ input, ledger, mask }: Result, id: number, start: number): Page<Evidence> {
   const entry = ledger.entries[id - 1];
   if (!entry) throw Error("Invalid entry");
   const items: Evidence[] = [];
@@ -210,7 +232,10 @@ function evidence({ input, ledger }: Result, id: number, start: number): Page<Ev
     const side = i < entry.a.length ? "a" : "b";
     const ref = side === "a" ? entry.a[i] : entry.b[i - entry.a.length];
     if (ref === undefined) throw Error("Missing reference");
-    items.push({ side, row: ref, cells: row(input, side, ref).cells });
+    const cells = row(input, side, ref).cells.map((value, i) =>
+      mask.hidden.has(input[side].headers[i] ?? "") ? masked : value,
+    );
+    items.push({ side, row: ref, cells });
   }
   return { items, total, start };
 }
@@ -222,7 +247,7 @@ async function download(
 ) {
   if (format === "source-a" || format === "source-b") {
     const source = files[format === "source-a" ? "a" : "b"];
-    if (!source.fromText) return null;
+    if (run.mask.hidden.size || !source.fromText) return null;
     return new Blob([source.bytes], { type: "text/plain;charset=utf-8" });
   }
   if (format === "certificate") {
@@ -251,10 +276,14 @@ async function handle(command: Command) {
     case "preview":
       if (sources) return preview(sources, command);
       break;
+    case "discard":
+      result = undefined;
+      session = undefined;
+      return;
     case "compare":
       result = undefined;
       session = undefined;
-      if (sources) return compare(sources, command.fields, command.choices);
+      if (sources) return compare(sources, command.fields, command.choices, command.hidden);
       break;
     case "repairs": {
       const { change, request } = command;

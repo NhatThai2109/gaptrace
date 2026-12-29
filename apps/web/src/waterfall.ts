@@ -28,7 +28,7 @@ export interface Group {
 }
 
 export function findingOf(
-  entry: Pick<LedgerEntry, "cause"> & { shift?: LedgerEntry["shift"] },
+  entry: Pick<LedgerEntry, "cause"> & { shift?: LedgerEntry["shift"] | "masked" },
 ): Finding {
   return entry.cause === "date_cutoff" && entry.shift ? "time_shift" : entry.cause;
 }

@@ -119,7 +119,7 @@ export function RowEvidence({
   return (
     <Dialog title="Row evidence" close={close}>
       <h3 className="key">
-        <bdi>{visibleKey(item.key)}</bdi>
+        <bdi>{item.key === null ? `Entry ${item.id}` : visibleKey(item.key)}</bdi>
       </h3>
       {!item.notes.includes("context_conflict") && (
         <p>{describeEntry(item, summary.choices.grain === "aggregate")}</p>
@@ -245,6 +245,7 @@ export function Results({
     if (previous.current !== entries) heading.current?.focus();
     previous.current = entries;
   }, [entries]);
+  const hiddenKeys = entries.items[0]?.key === null;
   const selected = filter === "all" || filter === "review" ? undefined : filter;
   return (
     <div className="sheet results">
@@ -336,7 +337,8 @@ export function Results({
       </div>
       <div className="toolbar">
         <h2 id="entries" tabIndex={-1} ref={heading}>
-          Key breakdown{selected && ` · ${labels[selected]}`}
+          {hiddenKeys ? "Entry breakdown" : "Key breakdown"}
+          {selected && ` · ${labels[selected]}`}
         </h2>
         {selected && !loading && (
           <button type="button" className="plain" onClick={() => load(0, "all")}>
@@ -356,7 +358,7 @@ export function Results({
             Needs review only ({s.differences})
           </label>
         )}
-        <span>Select a key to inspect rows</span>
+        <span>Select {hiddenKeys ? "an entry" : "a key"} to inspect rows</span>
       </div>
       {loading ? (
         <p role="status">Loading entries…</p>
@@ -365,7 +367,7 @@ export function Results({
           <table className="entry-table" aria-label="Amounts by comparison entry">
             <thead>
               <tr>
-                <th scope="col">Key</th>
+                <th scope="col">{hiddenKeys ? "Entry" : "Key"}</th>
                 <th scope="col">Finding</th>
                 <th scope="col">Amount A</th>
                 <th scope="col">Amount B</th>
@@ -374,14 +376,18 @@ export function Results({
             </thead>
             <tbody>
               {entries.items.map((item) => {
-                const key = visibleKey(item.key);
+                const key = item.key === null ? `Entry ${item.id}` : visibleKey(item.key);
                 return (
                   <tr key={item.id}>
                     <th scope="row">
                       <button
                         type="button"
                         className="plain key"
-                        aria-label={`Inspect ${key}${item.notes.includes("repeated_key") ? `, entry ${item.id}` : ""}`}
+                        aria-label={
+                          item.key === null
+                            ? `Inspect entry ${item.id}`
+                            : `Inspect ${key}${item.notes.includes("repeated_key") ? `, entry ${item.id}` : ""}`
+                        }
                         onClick={() => inspect(item)}
                       >
                         <bdi>{key}</bdi>

@@ -27,6 +27,11 @@ export interface Profile {
 export type Choices = Required<Omit<LedgerOptions, "windows">> & Pick<LedgerOptions, "windows">;
 export type Preview = KeyPreview & { nfcRisk: boolean; token: string };
 export type EntryNote = Extract<LedgerWarning, { entry: number }>["code"];
+export interface Counts {
+  groups: Pick<Group, "finding" | "count" | "rows">[];
+  differences: number;
+  unresolvedCount: number;
+}
 export interface Summary {
   groups: Group[];
   choices: Choices;
@@ -47,13 +52,13 @@ export interface Summary {
 }
 export interface Item {
   id: number;
-  key: string;
+  key: string | null;
   amounts: Pair<bigint | null>;
   cause: LedgerCause;
   notes: EntryNote[];
   copyOf: LedgerEntry["copyOf"];
   factor: LedgerEntry["factor"];
-  shift: LedgerEntry["shift"];
+  shift: LedgerEntry["shift"] | "masked";
   categorySupport: LedgerEntry["categorySupport"];
   delta: bigint;
 }
@@ -68,8 +73,16 @@ export type Command =
   | { type: "repairs"; request: number; change: RepairAction }
   | { type: "report"; request: number; format: ExportFormat; contract?: File }
   | { type: "read"; sources: Pair<Source> }
-  | { type: "preview"; a: number; b: number; rules: Choices["normalize"]; token: string }
-  | { type: "compare"; fields: Pair<Fields>; choices: Choices }
+  | { type: "discard" }
+  | {
+      type: "preview";
+      a: number;
+      b: number;
+      hideKey: boolean;
+      rules: Choices["normalize"];
+      token: string;
+    }
+  | { type: "compare"; fields: Pair<Fields>; choices: Choices; hidden: string[] }
   | { type: "entries"; start: number; filter: Filter; request: number }
   | { type: "rows"; id: number; start: number; request: number };
 export type Reply =
@@ -78,6 +91,7 @@ export type Reply =
   | { type: "ready"; version: string }
   | { type: "preview"; preview: Preview }
   | { type: "profiles"; profiles: Pair<Profile> }
+  | { type: "counts"; counts: Counts }
   | { type: "result"; summary: Summary; entries: Page<Item> }
   | { type: "entries"; request: number; entries: Page<Item> }
   | { type: "rows"; id: number; request: number; rows: Page<Evidence> }

@@ -24,7 +24,7 @@ export function ContextNotes({ item }: { item: Item }) {
       {notes.includes("category_hint") && <small>Category hint</small>}
       {notes.includes("window_mismatch") && <small>Check reporting windows</small>}
       {notes.includes("date_unverified") && <small>Check event time</small>}
-      {shift && item.cause !== "date_cutoff" && (
+      {shift && shift !== "masked" && item.cause !== "date_cutoff" && (
         <small>
           {notes.includes("shift_hint") ? "Shift hint" : "Time shift"} · {offset(shift.offsetNs)}
         </small>
@@ -52,7 +52,8 @@ export function ContextEvidence({ item, summary }: { item: Item; summary: Summar
             cannot explain a change in amount.
           </p>
         )}
-      {shift && (
+      {shift === "masked" && <p>Time offset hidden.</p>}
+      {shift && shift !== "masked" && (
         <div className="rule-detail">
           <strong>
             B − A = {offset(shift.offsetNs)} · {shift.support} comparable{" "}

@@ -1,4 +1,4 @@
-import type { Format } from "@gaptrace/reports";
+import type { Format, Mask } from "@gaptrace/reports";
 import { useRef, useState } from "react";
 import { MAX_CONTRACT_BYTES } from "../../shared/compare.js";
 import type { ExportFormat, Pair } from "./protocol.js";
@@ -54,6 +54,7 @@ export function saveReport(file: Blob | null, format: ExportFormat): ExportState
 
 export function Exports({
   state,
+  mask,
   rows,
   request,
   textSources,
@@ -61,6 +62,7 @@ export function Exports({
   close,
 }: {
   state: ExportState;
+  mask: Mask;
   rows: number;
   request: (format: ExportFormat, contract?: File) => void;
   textSources: Pair<boolean>;
@@ -97,7 +99,11 @@ export function Exports({
                 </span>
                 <span>
                   {name}
-                  <small id={`about-${format}`}>{help}</small>
+                  <small id={`about-${format}`}>
+                    {mask.key && format !== "json"
+                      ? "Includes amounts and row numbers. Keys hidden."
+                      : help}
+                  </small>
                 </span>
                 {state.pending === format ? (
                   <Icon name="LoaderCircle" className="spin" />
@@ -111,7 +117,7 @@ export function Exports({
         <details className="certificate">
           <summary>Reconciliation certificate</summary>
           <p>Unsigned JSON v1 includes file hashes, amounts and row positions. Keep it private.</p>
-          {(textSources.a || textSources.b) && (
+          {!mask.hidden.size && (textSources.a || textSources.b) && (
             <div className="source-copies">
               <p>
                 Keep exact input text for later checks. It contains raw cells. Open as plain text
@@ -180,7 +186,11 @@ export function Exports({
         </details>
         <div className="export-privacy">
           <Icon name="LockKeyhole" />
-          <p>Markdown and CSV include original keys. Check them before sharing.</p>
+          <p>
+            {mask.hidden.size
+              ? `Raw source downloads are off. ${mask.key ? "Keys are hidden." : "Markdown and CSV include keys."} Amounts and row numbers remain visible.`
+              : "Markdown and CSV include original keys. Check them before sharing."}
+          </p>
         </div>
         <p role="status">
           {state.pending

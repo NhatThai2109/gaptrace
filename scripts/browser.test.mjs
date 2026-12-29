@@ -1635,3 +1635,183 @@ test("B16 mobile pages keep visible comparison headers, focus and original row t
   await see(page, "1–5 of 7");
   await see(page, "Prediction matched");
 });
+
+// Probe real worker messages, including requests unavailable through the masked UI.
+function watchMask() {
+  window.replies = [];
+  window.Worker = class extends Worker {
+    constructor(...args) {
+      super(...args);
+      window.probe = (data) => this.postMessage(data);
+      this.addEventListener("message", ({ data }) => window.replies.push(data));
+    }
+  };
+}
+const leaks = /b17|public-credit|2037-06|=1\+1/i;
+const moneyLeak = /73,?194,?628|146,?389,?(237|257)|7319462853|1463892[35]706/;
+const maskBox = (page, name) => page.getByRole("checkbox", { name: `Mask ${name}`, exact: true });
+async function privateSurface(page, pattern = leaks) {
+  assert.doesNotMatch(await page.content(), pattern);
+  assert.doesNotMatch(await page.locator("body").ariaSnapshot(), pattern);
+  const messages = await page.evaluate(() =>
+    JSON.stringify(window.replies, (_, v) => (typeof v === "bigint" ? String(v) : v)),
+  );
+  assert.doesNotMatch(messages, pattern);
+}
+async function refuseDownloads(page, formats) {
+  await page.evaluate((list) => {
+    for (const format of list) window.probe({ type: "report", format, request: -1 });
+  }, formats);
+  await page.waitForFunction(
+    (n) => window.replies.filter((r) => r.type === "report" && r.request === -1).length === n,
+    formats.length,
+  );
+  assert.ok(
+    await page.evaluate(() =>
+      window.replies.filter((r) => r.request === -1).every((r) => r.file === null),
+    ),
+  );
+}
+
+test("B17 masked previews, row evidence, native copy and the repair view stay local", async (t) => {
+  const page = await worksheet(t, 375, watchMask);
+  const logs = [];
+  page.on("console", (m) => logs.push(m.text()));
+  await select(
+    page,
+    ...["a", "b"].map((side) =>
+      fixture(`B17-hidden-${side}.csv`, readFileSync(`fixtures/masking/${side}.csv`)),
+    ),
+  );
+  await page.getByLabel("Trim spaces and tabs").check();
+  await page.locator(".preview li").first().waitFor();
+  assert.match(await page.locator(".preview").innerText(), leaks);
+  await button(page, "Mask columns").press("Enter");
+  await maskBox(page, "id").press("Space");
+  assert.equal(await page.locator(".preview li").count(), 0);
+  await page.evaluate(() => {
+    window.replies = [];
+  });
+  for (const name of ["note", "when", "category"]) await maskBox(page, name).check();
+  await page.getByLabel("Ignore ASCII case").check();
+  await see(page, "4 rows change");
+  await privateSurface(page);
+  await fitsPage(page);
+  await accessible(page);
+  await button(page, "Compare files").click();
+  await see(page, "146,389,257.06");
+  for (const n of [1, 2, 3]) {
+    await button(page, `Inspect entry ${n}`).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByText("[masked]", { exact: true }).first().waitFor();
+    await privateSurface(page);
+    // Inspect both text and HTML of the selection used by native Copy. Leave
+    // the system clipboard untouched.
+    const copied = await dialog.evaluate((node) => {
+      const selection = getSelection();
+      selection.selectAllChildren(node);
+      const div = document.createElement("div");
+      div.append(selection.getRangeAt(0).cloneContents());
+      const value = [selection.toString(), div.innerHTML];
+      selection.removeAllRanges();
+      return value;
+    });
+    for (const content of copied) {
+      assert.match(content, /\[masked\]/);
+      assert.doesNotMatch(content, leaks);
+    }
+    await page.keyboard.press("Escape");
+  }
+  await button(page, "Simulate repairs").click();
+  await page.getByText(/No eligible changes in B/).waitFor();
+  await privateSurface(page);
+  await page.keyboard.press("Escape");
+  await button(page, "Edit columns").click();
+  await button(page, "Mask columns").click();
+  assert.ok(await maskBox(page, "id").isChecked());
+  await maskBox(page, "id").uncheck();
+  await page.locator(".preview li").first().waitFor();
+  assert.match(await page.locator(".preview").innerText(), leaks);
+  assert.doesNotMatch(logs.join(" "), leaks);
+});
+
+test("B17 masking the measure retires every previous file and financial projection", async (t) => {
+  const page = await worksheet(t, 375, watchMask);
+  for (const side of ["A", "B"]) await paste(page, side, "id,amount,note\nB17,73194628.53,PRIVATE");
+  await button(page, "Review columns").click();
+  await button(page, "Mask columns").click();
+  await maskBox(page, "id").check();
+  await button(page, "Compare files").click();
+  await openCertificate(page);
+  assert.equal(await page.getByRole("button", { name: /Save source/ }).count(), 0);
+  await refuseDownloads(page, ["source-a", "source-b"]);
+  await page.keyboard.press("Escape");
+  await button(page, "Edit columns").click();
+  await button(page, "Mask columns").click();
+  await maskBox(page, "amount").check();
+  await page.evaluate(() => {
+    window.replies = [];
+  });
+  await button(page, "Compare files").click();
+  await see(page, "Amounts hidden");
+  await privateSurface(page, moneyLeak);
+  assert.equal(await page.locator("dl.metrics, .entry-table, .bridge").count(), 0);
+  assert.equal(await button(page, "Export results").count(), 0);
+  assert.equal(await button(page, "Simulate repairs").count(), 0);
+  await refuseDownloads(page, ["source-a", "source-b", "markdown", "csv", "json", "certificate"]);
+  await page.evaluate(() =>
+    window.probe({ type: "repairs", request: -2, change: { action: "open", side: "b" } }),
+  );
+  await page.waitForFunction(() =>
+    window.replies.some((r) => r.type === "repairs" && r.view === null),
+  );
+  await privateSurface(page, moneyLeak);
+  await fitsPage(page);
+  await accessible(page);
+  await button(page, "Start over").click();
+  await button(page, "Try a sample").click();
+  await button(page, "Inspect E02").waitFor();
+});
+
+test("B17 sample labels, aliases and invalid input cannot reveal a masked value", async (t) => {
+  const page = await worksheet(t, 1280, watchMask);
+  await button(page, "Try a sample").click();
+  await button(page, "Edit columns").click();
+  await button(page, "Mask columns").click();
+  await maskBox(page, "event_id").check();
+  await page.evaluate(() => {
+    window.replies = [];
+  });
+  await button(page, "Compare files").click();
+  await button(page, "Simulate repairs").click();
+  await page.getByRole("checkbox", { name: /Remove copy/ }).check();
+  await button(page, "Run on copy").click();
+  await see(page, "Prediction matched");
+  const sampleLabels = /E01|E02|R03|Distributor submission|Staging export|TradePulse/i;
+  await privateSurface(page, sampleLabels);
+  await page.keyboard.press("Escape");
+  await openCertificate(page);
+  await privateSurface(page, sampleLabels);
+  await page.getByText("Reconciliation certificate", { exact: true }).press("Enter");
+  assert.doesNotMatch(
+    await downloadReport(page, "Evidence CSV", "gaptrace-evidence.csv"),
+    /E01|E02|R03/,
+  );
+  await page.keyboard.press("Escape");
+  await button(page, "Start over").click();
+  const file = (text) => fixture("a.csv", text);
+  await select(page, file("id,amount\nB17-KEY,B17-BAD"), file("code,total\nB17-ALIAS,12"));
+  await page.getByLabel("Amount column A").selectOption("2");
+  await button(page, "Mask columns").click();
+  await maskBox(page, "id").check();
+  assert.ok(await maskBox(page, "code").isChecked());
+  await maskBox(page, "total").check();
+  assert.ok(await maskBox(page, "amount").isChecked());
+  await button(page, "Compare files").click();
+  await page.getByRole("alert").waitFor();
+  await privateSurface(page);
+  await button(page, "Start over").click();
+  await select(page, file('id,amount\n"B17-SECRET,12'), file("code,total\nB17-ALIAS,12"));
+  await page.getByRole("alert").waitFor();
+  await privateSurface(page);
+});

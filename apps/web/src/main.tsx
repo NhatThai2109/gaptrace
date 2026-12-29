@@ -1,3 +1,5 @@
+import { maskFor } from "../../shared/compare.js";
+import { CountsOnly, visibleProfiles } from "./Masking.js";
 import type { Filter } from "./waterfall.js";
 import "@fontsource-variable/plus-jakarta-sans";
 import "./style.css";
@@ -13,6 +15,7 @@ import { Inputs, nameOf, type Selection } from "./Inputs.js";
 import mark from "./mark.svg";
 import type {
   Command,
+  Counts,
   Choices,
   Preview,
   Evidence,
@@ -54,6 +57,8 @@ function Worksheet() {
   const [fields, setFields] = useState<Pair<Fields>>();
   const [choices, setChoices] = useState<Choices>(defaults);
   const [preview, setPreview] = useState<Preview>();
+  const [hidden, setHidden] = useState<string[]>([]);
+  const [counts, setCounts] = useState<Counts>();
   const [summary, setSummary] = useState<Summary>();
   const [entries, setEntries] = useState<Page<Item>>();
   const [filter, setFilter] = useState<Filter>("all");
@@ -84,6 +89,7 @@ function Worksheet() {
     requested.current = null;
     setDetail(undefined);
     setSummary(undefined);
+    setCounts(undefined);
     repairRequest.current++;
     setRepairs(undefined);
     exportRequest.current++;
@@ -103,6 +109,7 @@ function Worksheet() {
     setSources(next);
     sample.current = false;
     setChoices(defaults);
+    setHidden([]);
     setPreview(undefined);
     setProfiles(undefined);
     setFields(undefined);
@@ -120,6 +127,7 @@ function Worksheet() {
     setProfiles(undefined);
     sample.current = false;
     setChoices(defaults);
+    setHidden([]);
     setPreview(undefined);
     clearResult();
     setCancelled(false);
@@ -165,13 +173,17 @@ function Worksheet() {
             const selected = { a: sampleFields, b: sampleFields };
             setStage("comparing");
             setFields(selected);
-            send({ type: "compare", fields: selected, choices: defaults });
+            send({ type: "compare", fields: selected, choices: defaults, hidden: [] });
           } else {
             setFields({ a: data.profiles.a.suggestion, b: data.profiles.b.suggestion });
             setStage("review");
           }
           break;
         }
+        case "counts":
+          setCounts(data.counts);
+          setStage("result");
+          break;
         case "result":
           setEntries(data.entries);
           setSummary(data.summary);
@@ -212,16 +224,18 @@ function Worksheet() {
   const keyA = fields?.a.key;
   const keyB = fields?.b.key;
   const rules = choices.normalize;
-  const previewToken = JSON.stringify([keyA, keyB, rules]);
+  const mask = profiles && fields ? maskFor(profiles, fields, hidden) : undefined;
+  const hideKey = !!mask?.key;
+  const previewToken = JSON.stringify([keyA, keyB, rules, hideKey]);
   useEffect(() => {
     if (stage !== "review" || !keyA || !keyB) return;
     // Ignore older previews while changing columns or toggling transformations.
     const timer = setTimeout(
-      () => send({ type: "preview", a: keyA, b: keyB, rules, token: previewToken }),
+      () => send({ type: "preview", a: keyA, b: keyB, hideKey, rules, token: previewToken }),
       80,
     );
     return () => clearTimeout(timer);
-  }, [stage, keyA, keyB, rules, previewToken, send]);
+  }, [stage, keyA, keyB, hideKey, rules, previewToken, send]);
 
   function simulate(change: RepairAction) {
     if (change.action === "close") setRepairs(undefined);
@@ -252,18 +266,30 @@ function Worksheet() {
     setError("");
     send({ type: "read", sources: files });
   }
-  const names = sample.current
-    ? { a: "Distributor submission", b: "Staging export" }
-    : { a: sources.a ? nameOf(sources.a) : "", b: sources.b ? nameOf(sources.b) : "" };
+  function edit() {
+    clearResult();
+    send({ type: "discard" });
+    setStage("review");
+  }
+  const shown = profiles && mask && visibleProfiles(profiles, mask);
+  const names = hidden.length
+    ? { a: "File A", b: "File B" }
+    : sample.current
+      ? { a: "Distributor submission", b: "Staging export" }
+      : { a: sources.a ? nameOf(sources.a) : "", b: sources.b ? nameOf(sources.b) : "" };
   const busy = stage === "reading" || stage === "comparing";
   const intro =
     stage === "files"
       ? "Find missing rows and changed amounts, even when totals match."
       : stage === "review"
         ? "Confirm the columns and how to compare repeated keys. Raw keys are the default."
-        : sample.current
-          ? "TradePulse sample · Synthetic promotion claims in thousands of VND."
-          : "Select any key to check the source rows and the evidence behind its finding.";
+        : counts
+          ? "Only counts are shown because an amount column is masked."
+          : hidden.length
+            ? "Masking is on. Check visible fields and totals before sharing."
+            : sample.current
+              ? "TradePulse sample · Synthetic promotion claims in thousands of VND."
+              : "Select any key to check the source rows and the evidence behind its finding.";
   return (
     <>
       <header>
@@ -365,8 +391,10 @@ function Worksheet() {
             }
           />
         )}
-        {stage === "review" && profiles && fields && (
+        {stage === "review" && profiles && fields && mask && (
           <Review
+            mask={mask}
+            setHidden={setHidden}
             choices={choices}
             setChoices={(next) => {
               setChoices(next);
@@ -389,21 +417,19 @@ function Worksheet() {
                 choices.grain === "posting"
                   ? choices
                   : { grain: choices.grain, normalize: choices.normalize, tolerance: "0" };
-              send({ type: "compare", fields, choices: active });
+              send({ type: "compare", fields, choices: active, hidden });
             }}
           />
         )}
-        {stage === "result" && profiles && fields && entries && summary && (
+        {stage === "result" && counts && <CountsOnly counts={counts} edit={edit} />}
+        {stage === "result" && shown && fields && entries && summary && (
           <Results
             summary={summary}
             entries={entries}
             names={names}
-            profiles={profiles}
+            profiles={shown}
             fields={fields}
-            edit={() => {
-              clearResult();
-              setStage("review");
-            }}
+            edit={edit}
             loading={loadingEntries}
             filter={filter}
             load={(start, next) => {
@@ -418,12 +444,12 @@ function Worksheet() {
             }}
           />
         )}
-        {detail && profiles && fields && summary && (
+        {detail && shown && fields && summary && (
           <RowEvidence
             fields={fields}
             summary={summary}
             {...detail}
-            profiles={profiles}
+            profiles={shown}
             load={(start) =>
               send({ type: "rows", id: detail.item.id, start, request: ++rowRequest.current })
             }
@@ -442,8 +468,9 @@ function Worksheet() {
           close={() => simulate({ action: "close" })}
         />
       )}
-      {exports && summary && profiles && (
+      {exports && summary && profiles && mask && (
         <Exports
+          mask={mask}
           state={exports}
           textSources={{
             a: typeof sources.a?.data === "string",
