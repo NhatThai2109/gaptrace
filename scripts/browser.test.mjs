@@ -1639,10 +1639,25 @@ test("B16 mobile pages keep visible comparison headers, focus and original row t
 // Probe real worker messages, including requests unavailable through the masked UI.
 function watchMask() {
   window.replies = [];
+  window.MessageChannel = class extends MessageChannel {
+    constructor() {
+      super();
+      this.port1.addEventListener("message", ({ data }) => {
+        if (data?.token) window.replies.push({ type: "preview", preview: data });
+      });
+    }
+  };
   window.Worker = class extends Worker {
+    postMessage(command, transfer) {
+      if (window.pausePreview && command.type === "preview" && !command.hideKey) {
+        window.releasePreview = () => super.postMessage(command, transfer);
+        return;
+      }
+      super.postMessage(command, transfer);
+    }
     constructor(...args) {
       super(...args);
-      window.probe = (data) => this.postMessage(data);
+      window.probe = (data) => this.postMessage(data, data.reply ? [data.reply] : []);
       this.addEventListener("message", ({ data }) => window.replies.push(data));
     }
   };
@@ -1710,13 +1725,27 @@ test("B17 masked previews, row evidence, native copy and the repair view stay lo
     const copied = await dialog.evaluate((node) => {
       const selection = getSelection();
       selection.selectAllChildren(node);
-      const div = document.createElement("div");
-      div.append(selection.getRangeAt(0).cloneContents());
-      const value = [selection.toString(), div.innerHTML];
+      let value;
+      window.addEventListener(
+        "copy",
+        (event) => {
+          const div = document.createElement("div");
+          div.append(selection.getRangeAt(0).cloneContents());
+          const data = event.clipboardData;
+          value = {
+            selection: [selection.toString(), div.innerHTML],
+            fields: Array.from(data.types, (type) => data.getData(type)),
+          };
+          event.preventDefault();
+        },
+        { once: true },
+      );
+      document.execCommand("copy");
       selection.removeAllRanges();
       return value;
     });
-    for (const content of copied) {
+    assert.deepEqual(copied.fields, [], "no custom clipboard payload");
+    for (const content of copied.selection) {
       assert.match(content, /\[masked\]/);
       assert.doesNotMatch(content, leaks);
     }
@@ -1814,4 +1843,98 @@ test("B17 sample labels, aliases and invalid input cannot reveal a masked value"
   await select(page, file('id,amount\n"B17-SECRET,12'), file("code,total\nB17-ALIAS,12"));
   await page.getByRole("alert").waitFor();
   await privateSurface(page);
+});
+
+test("B17 Back and swap preserve masks and stale preview requests cannot reopen a completed result", async (t) => {
+  const page = await worksheet(t, 1280, watchMask);
+  for (const side of ["A", "B"])
+    await paste(page, side, "id,amount,name\n Secret-B17 ,73194628.53,OPEN");
+  await button(page, "Review columns").click();
+  await button(page, "Mask columns").click();
+  for (const name of ["id", "amount"]) await maskBox(page, name).check();
+  await button(page, "Compare files").click();
+  await see(page, "Amounts hidden");
+  await page.evaluate(() => {
+    window.replies = [];
+    const channel = new MessageChannel();
+    channel.port1.start();
+    window.probe({
+      reply: channel.port2,
+      type: "preview",
+      a: 1,
+      b: 1,
+      hideKey: false,
+      rules: { trim: true },
+      token: "late",
+    });
+  });
+  await refuseDownloads(page, ["certificate"]);
+  const late = await page.evaluate(() => window.replies.some((r) => r.type === "preview"));
+  await button(page, "Edit columns").click();
+  await button(page, "Back to files").click();
+  await button(page, "Swap files").click();
+  await button(page, "Review columns").click();
+  await button(page, "Mask columns").click();
+  const retained = await Promise.all(["id", "amount"].map((n) => maskBox(page, n).isChecked()));
+  assert.deepEqual({ late, retained }, { late: false, retained: [true, true] });
+  await button(page, "Compare files").click();
+  await see(page, "Amounts hidden");
+  await privateSurface(page);
+  await privateSurface(page, moneyLeak);
+  await button(page, "Edit columns").click();
+  await button(page, "Back to files").click();
+  for (const side of ["A", "B"]) await paste(page, side, "code,total,note\nB17,73194628.53,SECRET");
+  await button(page, "Review columns").click();
+  await button(page, "Mask columns").click();
+  for (const name of ["code", "total", "note"]) assert.ok(await maskBox(page, name).isChecked());
+});
+
+test("B17 a pending unmasked key preview loses its reply channel on selection", async (t) => {
+  const page = await worksheet(t, 375, watchMask);
+  await select(page, "fixtures/masking/a.csv", "fixtures/masking/b.csv");
+  await button(page, "Mask columns").click();
+  await page.locator(".preview-counts").waitFor();
+  await page.evaluate(() => {
+    window.pausePreview = true;
+    window.replies = [];
+  });
+  await page.getByLabel("Trim spaces and tabs").check();
+  await page.waitForFunction(() => !!window.releasePreview);
+  await maskBox(page, "id").check();
+  await page.evaluate(() => window.releasePreview());
+  await see(page, "1 row changes");
+  await privateSurface(page);
+  assert.equal(
+    await page.evaluate(() => window.replies.filter((r) => r.type === "preview").length),
+    1,
+  );
+});
+
+test("B17 a time mask keeps the finding but omits shifts, windows and raw timestamps", async (t) => {
+  const page = await worksheet(t, 375, watchMask);
+  const file = (hour) =>
+    fixture(
+      "nov.csv",
+      [
+        "id,amount,stamp",
+        ...["x", "y", "z"].map((key, i) => `${key},${i},2026-11-15T${hour}:00:00Z`),
+      ].join("\n"),
+    );
+  await select(page, file("01"), file("08"));
+  await contextFields(page, "3");
+  await november(page);
+  await button(page, "Mask columns").click();
+  await maskBox(page, "stamp").check();
+  await page.evaluate(() => {
+    window.replies = [];
+  });
+  await button(page, "Compare files").click();
+  await button(page, "Inspect z").click();
+  await see(page, "Time offset hidden.");
+  await privateSurface(page, /2026-11|2026-12|25200000000000|\+7 h/);
+  await page.keyboard.press("Escape");
+  assert.equal(await breakdown(page).getByText("Time shift", { exact: true }).count(), 3);
+  await button(page, "Export results").click();
+  const json = await downloadReport(page, "Ledger JSON", "gaptrace-ledger.json");
+  assert.doesNotMatch(json, /2026-11|2026-12|25200000000000|offsetNs/);
 });

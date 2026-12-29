@@ -79,6 +79,7 @@ export type Command =
       a: number;
       b: number;
       hideKey: boolean;
+      reply: InstanceType<typeof MessagePort>;
       rules: Choices["normalize"];
       token: string;
     }
@@ -89,7 +90,6 @@ export type Reply =
   | { type: "repairs"; request: number; view: RepairView | null }
   | { type: "report"; request: number; format: ExportFormat; file: Blob | null }
   | { type: "ready"; version: string }
-  | { type: "preview"; preview: Preview }
   | { type: "profiles"; profiles: Pair<Profile> }
   | { type: "counts"; counts: Counts }
   | { type: "result"; summary: Summary; entries: Page<Item> }

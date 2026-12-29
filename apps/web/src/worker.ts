@@ -43,6 +43,7 @@ type Result = {
   notes: Map<number, EntryNote[]>;
 };
 let sources: Pair<AcceptedSource> | undefined;
+let reviewing = false;
 let result: Result | undefined;
 let session: ReturnType<typeof repairSession>;
 
@@ -89,7 +90,8 @@ function preview(files: Pair<AcceptedSource>, cmd: Extract<Command, { type: "pre
       return false;
     });
   if (cmd.hideKey) current.examples = [];
-  send({ type: "preview", preview: { ...current, token: cmd.token, nfcRisk } });
+  cmd.reply.postMessage({ ...current, token: cmd.token, nfcRisk });
+  cmd.reply.close();
 }
 
 function compare(
@@ -123,6 +125,7 @@ function compare(
             : "Could not verify the row assignments. Select the files again.",
     });
   }
+  reviewing = false;
   const { ledger } = run;
   const notes = new Map<number, EntryNote[]>();
   for (const warning of ledger.warnings) {
@@ -271,16 +274,20 @@ async function handle(command: Command) {
       const b = await read(command.sources.b, "b");
       if (typeof b === "string") return send({ type: "error", stage: "read", message: b });
       sources = { a, b };
+      reviewing = true;
       return send({ type: "profiles", profiles: { a: profile(a.table), b: profile(b.table) } });
     }
     case "preview":
-      if (sources) return preview(sources, command);
-      break;
+      if (sources && reviewing) return preview(sources, command);
+      command.reply?.close();
+      return;
     case "discard":
+      reviewing = true;
       result = undefined;
       session = undefined;
       return;
     case "compare":
+      if (!reviewing) return;
       result = undefined;
       session = undefined;
       if (sources) return compare(sources, command.fields, command.choices, command.hidden);

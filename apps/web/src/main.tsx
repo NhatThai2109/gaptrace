@@ -5,7 +5,7 @@ import "@fontsource-variable/plus-jakarta-sans";
 import "./style.css";
 import "./worksheet.css";
 import { Icon } from "./icons.js";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import sampleA from "../../../fixtures/understand/offset/a.csv?raw";
 import sampleB from "../../../fixtures/understand/offset/b.csv?raw";
@@ -109,7 +109,7 @@ function Worksheet() {
     setSources(next);
     sample.current = false;
     setChoices(defaults);
-    setHidden([]);
+    if (next === empty) setHidden([]);
     setPreview(undefined);
     setProfiles(undefined);
     setFields(undefined);
@@ -137,7 +137,7 @@ function Worksheet() {
     (command: Command) => {
       try {
         if (!worker.current) throw Error("Unavailable");
-        worker.current.postMessage(command);
+        worker.current.postMessage(command, command.type === "preview" ? [command.reply] : []);
       } catch {
         fail();
       }
@@ -161,9 +161,6 @@ function Worksheet() {
       // Cancel and reset retire the entire run, including already queued messages.
       if (worker.current !== active) return;
       switch (data.type) {
-        case "preview":
-          setPreview(data.preview);
-          break;
         case "ready":
           setReady(true);
           break;
@@ -175,6 +172,12 @@ function Worksheet() {
             setFields(selected);
             send({ type: "compare", fields: selected, choices: defaults, hidden: [] });
           } else {
+            // Going back or swapping files keeps the masks. If a replacement
+            // drops a selected header, require review with all columns hidden.
+            const names = new Set([...data.profiles.a.headers, ...data.profiles.b.headers]);
+            setHidden((previous) =>
+              previous.every((name) => names.has(name)) ? previous : [...names],
+            );
             setFields({ a: data.profiles.a.suggestion, b: data.profiles.b.suggestion });
             setStage("review");
           }
@@ -227,14 +230,31 @@ function Worksheet() {
   const mask = profiles && fields ? maskFor(profiles, fields, hidden) : undefined;
   const hideKey = !!mask?.key;
   const previewToken = JSON.stringify([keyA, keyB, rules, hideKey]);
-  useEffect(() => {
+  useLayoutEffect(() => {
+    setPreview(undefined);
     if (stage !== "review" || !keyA || !keyB) return;
-    // Ignore older previews while changing columns or toggling transformations.
+    // Retire the return channel on the same commit as the column change.
+    // A pending unmasked preview must never reach the new selection.
+    const { port1, port2 } = new MessageChannel();
+    port1.onmessage = ({ data }: MessageEvent<Preview>) => setPreview(data);
     const timer = setTimeout(
-      () => send({ type: "preview", a: keyA, b: keyB, hideKey, rules, token: previewToken }),
+      () =>
+        send({
+          type: "preview",
+          a: keyA,
+          b: keyB,
+          hideKey,
+          rules,
+          token: previewToken,
+          reply: port2,
+        }),
       80,
     );
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      port1.close();
+      port2.close();
+    };
   }, [stage, keyA, keyB, hideKey, rules, previewToken, send]);
 
   function simulate(change: RepairAction) {
@@ -261,6 +281,7 @@ function Worksheet() {
   function read(files: Pair<Source>, isSample = false) {
     setSources(files);
     setCancelled(false);
+    if (isSample) setHidden([]);
     sample.current = isSample;
     setStage("reading");
     setError("");
@@ -280,7 +301,9 @@ function Worksheet() {
   const busy = stage === "reading" || stage === "comparing";
   const intro =
     stage === "files"
-      ? "Find missing rows and changed amounts, even when totals match."
+      ? hidden.length
+        ? "Masks carry over by column name. If a masked header disappears, all columns start hidden."
+        : "Find missing rows and changed amounts, even when totals match."
       : stage === "review"
         ? "Confirm the columns and how to compare repeated keys. Raw keys are the default."
         : counts
@@ -408,7 +431,10 @@ function Worksheet() {
               setFields(next);
               setError("");
             }}
-            back={() => reset(sample.current ? empty : sources)}
+            back={() => {
+              if (!sample.current) setHidden([...mask.hidden]);
+              reset(sample.current ? empty : sources);
+            }}
             compare={() => {
               setStage("comparing");
               setError("");
