@@ -66,7 +66,9 @@ The [Plan PR](https://github.com/NhatThai2109/gaptrace/pull/29) is open and has 
 
 **B15.** [PR #46](https://github.com/NhatThai2109/gaptrace/pull/46) adds a [closed YAML contract, four policy exits and expiring exceptions](B15.md). All 403 clean tests passed. The promotion batch failed on gross despite a verified certificate. The local Action blocked exit 2 until explicitly allowed.
 
-**Gate pending.** [B16](https://github.com/NhatThai2109/gaptrace/issues/18) requires owner GO. Repair prediction and replay remain outstanding. The [live site](B12.md) remains unchanged.
+**B16.** [PR #47](https://github.com/NhatThai2109/gaptrace/pull/47) adds [repair simulation](B16.md) with a predicted gap and a fresh rerun. The TradePulse duplicate removal widened net from 0 to −125 while gross fell from 250 to 125. All 422 clean tests passed. Previews leave the original ledger and certificate intact.
+
+**Gate pending.** [B17](https://github.com/NhatThai2109/gaptrace/issues/19) requires owner GO. Masking and the Build decision remain outstanding. The [live site](B12.md) remains unchanged.
 
 ## Remaining stages
 

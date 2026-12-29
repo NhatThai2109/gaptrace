@@ -17,7 +17,7 @@ In the [synthetic TradePulse case](docs/promotion-claims.md), the two difference
 
 Open the [public worksheet](https://nhatthai2109.github.io/gaptrace/) and choose **Try a sample**. Follow the waterfall from 230 to 355 and back to 230. Select **Duplicate copy** or **Only in A** to filter the entries. Open a key with Enter and press Escape to return. **Show all entries** restores the full list, including the matched credit. The data is synthetic. One display unit represents 1,000 VND.
 
-The [signed-out check](docs/evidence/B12.md) covers the live sample, file imports and pasted data. It compares all three downloads with the CLI. Use this branch locally for [certificate export](#issue-a-certificate), [verification](#verify-a-certificate) and [policy checks](#check-a-reconciliation-policy). GitHub Pages remains on B12. To start the local worksheet, follow the [installation instructions](#check-the-workspace) and use `npm run preview`.
+The [signed-out check](docs/evidence/B12.md) covers the live sample, file imports and pasted data. It compares all three downloads with the CLI. Use this branch locally for [certificate export](#issue-a-certificate), [verification](#verify-a-certificate), [repair simulation](#simulate-repairs) and [policy checks](#check-a-reconciliation-policy). GitHub Pages remains on B12. To start the local worksheet, follow the [installation instructions](#check-the-workspace) and use `npm run preview`.
 
 ![The TradePulse waterfall adds a duplicate of 125 and subtracts a missing 125, leaving 230 on each side](docs/evidence/b12/sample.png)
 
@@ -33,7 +33,23 @@ Select **Start over** to compare two UTF-8 CSV or TSV files or pasted tables. Ch
 - **Totals by key** groups legitimate repeated lines. Equal totals with different underlying amounts still need review.
 - **Key matching** preserves raw text by default. Preview trimming, Unicode NFC, ASCII case folding and removal of leading zeros. If two IDs from one file collapse into one key, every affected row stays unresolved. Choose **Use raw keys** and compare again to undo the change.
 
-The worksheet runs locally in a worker after startup. Source cells are visible in evidence. Cancel or start over to clear the comparison. See the [B07 comparison](docs/evidence/MODEL_COMPARISON.md), [B06 checks](docs/evidence/B06.md) and [local processing boundary](docs/adr/003-local-processing.md). The browser accepts one key, one amount and optional event time and category per file. The CLI accepts the same comparison settings. The local build also supports [certificate checks](#verify-a-certificate). Repairs remain pending.
+The worksheet runs locally in a worker after startup. Source cells are visible in evidence. Cancel or start over to clear the comparison. See the [B07 comparison](docs/evidence/MODEL_COMPARISON.md), [B06 checks](docs/evidence/B06.md) and [local processing boundary](docs/adr/003-local-processing.md). The browser accepts one key, one amount and optional event time and category per file. The CLI accepts the same comparison settings. The local build also supports [certificate checks](#verify-a-certificate).
+
+## Simulate repairs
+
+**Removing the extra 125 exposes a missing 125.** After [building locally](#check-the-workspace), run `npm run preview`. Choose **Try a sample → Simulate repairs → Copy of B**. Select **Remove copy · B2** to keep B1. Check the prediction before choosing **Run on copy**.
+
+| Measure | Original | Predicted | Rerun |
+|---|---:|---:|---:|
+| Staging total B | 230.00 | 105.00 | 105.00 |
+| Net gap B − A | 0.00 | −125.00 | −125.00 |
+| Grouped gross | 250.00 | — | 125.00 |
+
+The prediction matched. E02 is still missing. Request a new export from the source owner. Clear the checkbox to undo the simulation. Switching sides or closing the dialog discards the plan. Downloads and certificates always describe the original comparison.
+
+![Rerunning the TradePulse copy reproduces the predicted gap of minus 125 and still shows gross 125](docs/evidence/b16/rerun.png)
+
+Try [three operations together](fixtures/repairs/README.md) to reverse a sign, convert units exactly and omit one surplus copy. See the [repair guide](docs/repairs.md) for prerequisites, SQL examples and the November cutoff counterexample. [Test evidence](docs/evidence/B16.md) includes the prediction, rerun and mobile view.
 
 ## Export the comparison
 
@@ -217,6 +233,8 @@ The last command prints `gaptrace 0.0.0`. Run `./node_modules/.bin/gaptrace --he
 | `npm test -- tests/policy.test.ts tests/contract.test.ts` | Check strict YAML, calendar dates, gross limits and scoped exceptions |
 | `node --test --test-name-pattern=B15 scripts/smoke.test.mjs` | Exercise four CLI exits and an independently verified policy failure after building |
 | `npm run test:action` | Exercise the prepared composite Action decision step against synthetic local inputs |
+| `npm test -- tests/repairs.test.ts tests/repair-session.test.ts` | Exercise exact predictions, fresh copies, overlapping and foreign edits, cutoff and page state |
+| `node --test --test-name-pattern=B16 scripts/browser.test.mjs` | Check offline repair controls, SQL examples, original exports and stale reruns after building |
 | `npm run test:browser` | Exercise the built worksheet, offline operation and selected axe accessibility checks in Chrome |
 | `npm run check` | Run the full sequence above, using the whole Vitest suite once |
 
