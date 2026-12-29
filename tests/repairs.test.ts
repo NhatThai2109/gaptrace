@@ -1,7 +1,8 @@
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import * as fc from "fast-check";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
+import * as ledgerModule from "../packages/engine/src/ledger.js";
 import {
   buildLedger,
   convertUnitsExactly,
@@ -277,4 +278,24 @@ test("a plan snapshots confirmed field values even when object spread would omit
     gross: 0n,
     differences: 1,
   });
+});
+
+test("a mismatched fresh ledger cannot be reported as a tested prediction", () => {
+  const input = offset();
+  const original = buildLedger(input);
+  assert.equal(original.status, "READY");
+  const preview = predict(plan(input));
+  // Fault injection after prediction. A cached original or even the right gap
+  // with the wrong side totals must fail closed.
+  const build = vi.spyOn(ledgerModule, "buildLedger");
+  try {
+    for (const gap of [original.gap, preview.prediction.gap]) {
+      build.mockReturnValueOnce({ ...original, gap });
+      expect(preview.rerun()).toEqual({ status: "INCONCLUSIVE", reason: "prediction_mismatch" });
+    }
+    build.mockReturnValueOnce({ status: "INCONCLUSIVE", issues: [] });
+    expect(preview.rerun()).toEqual({ status: "INCONCLUSIVE", reason: "rerun_failed" });
+  } finally {
+    build.mockRestore();
+  }
 });
