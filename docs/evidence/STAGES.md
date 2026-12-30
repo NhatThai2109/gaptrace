@@ -70,11 +70,16 @@ The [Plan PR](https://github.com/NhatThai2109/gaptrace/pull/29) is open and has 
 
 **B17.** The owner requested column masking and authorized the public update after tests. [PR #48](https://github.com/NhatThai2109/gaptrace/pull/48) links [the live checks](B17.md), the two corrected privacy findings and the independent verification results. The clean check passed 434 tests. The public worksheet produced 22 downloads identical to CLI output. The independent checker accepted a fresh certificate with its retained digest and rejected an altered amount and repeated assignment without a digest.
 
-**Build awaits owner approval.** All scheduled Tier 1 and Tier 2 items have evidence. [Tier 3 remains outside the release](../adr/006-scope.md). [Test](https://github.com/NhatThai2109/gaptrace/issues/20) requires a new GO. Remaining allowance is unknown.
+**Build accepted.** On 30 December the owner gave GO for T01. All planned Tier 1 and Tier 2 capabilities have evidence. [Tier 3 remains outside the release](../adr/006-scope.md). Merge decisions remain separate.
+
+## 4. Test · started 30 December 2026
+
+**T01.** The owner requested GPT-6.3-Astra xHigh for the task. [PR #49](https://github.com/NhatThai2109/gaptrace/pull/49) adds regressions and exercises the six properties. Both certificate checkers returned the expected verdicts on 2,000 original pairs and their variants. [Clean and CI checks](T01.md) passed 443 tests. The [browser measurement](../04-test.md#browser-timings) reached a warm median of 534.9 ms for 100,000 rows per file. [Agent roles](MODEL_LOG.md#test-t01--30-december-2026) and [early failures](T01.md#test-history) explain the corrections.
+
+**Test remains open.** [T02](https://github.com/NhatThai2109/gaptrace/issues/21) requires a new GO. Cause scoring and external value evidence are pending. Remaining allowance is unknown.
 
 ## Remaining stages
 
-4. Test — pending
 5. Review — pending
 6. Document — pending
 7. Ship — pending

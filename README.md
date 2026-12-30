@@ -224,7 +224,7 @@ See the [amount API and format rules](docs/adr/002-exact-arithmetic.md) and [B02
 
 ## Check the workspace
 
-Use Node.js 22.17.1 (see [.nvmrc](.nvmrc)) and npm 10.9 or later. The full check also needs Python 3.11+ on PATH as `python3`. The browser tests use an installed Google Chrome in a temporary profile. The lockfile was generated with npm 11.10.1. From the repository root, run the following commands.
+Use Node.js 22.17.1 (see [.nvmrc](.nvmrc)) and npm 10.9 or later. The full check and the seeded verifier cross-check also need Python 3.11+ on PATH as `python3`. The browser tests use an installed Google Chrome in a temporary profile. The lockfile was generated with npm 11.10.1. From the repository root, run the following commands.
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
@@ -259,8 +259,12 @@ The last command prints `gaptrace 0.0.0`. Run `./node_modules/.bin/gaptrace --he
 | `node --test --test-name-pattern=B16 scripts/browser.test.mjs` | Check offline repair controls, SQL examples, original exports and stale reruns after building |
 | `npm test -- tests/masking.test.ts` | Check linked headers, hidden time offsets and blocked financial renderers |
 | `node --test --test-name-pattern=B17 scripts/browser.test.mjs scripts/smoke.test.mjs` | Check visible and hidden values on both built hosts |
+| `npm test -- tests/crosscheck.test.ts --reporter=verbose` | Check 2,000 seeded input pairs and their variants against both certificate verifiers |
+| `node --test --test-name-pattern=T01 scripts/browser.test.mjs scripts/smoke.test.mjs` | Exercise resource limits, offline recovery and policy failures after building |
 | `npm run test:browser` | Exercise the built worksheet, offline operation and selected axe accessibility checks in Chrome |
 | `npm run check` | Run the full sequence above, using the whole Vitest suite once |
+
+For an optional [performance measurement](docs/04-test.md#browser-timings), run `npm run --silent measure` after building. It generates synthetic files locally and prints JSON for one first run and five warm runs per size. On the test laptop the 100,000-row comparison per side took 565 ms on the first run and 534.9 ms at the warm median. The [test report](docs/04-test.md) explains the workload, safety checks and limitations.
 
 To check the public site, build the [published source revision](docs/evidence/B17.md#replay) and run `node scripts/verify-pages.mjs`. This opt-in check fetches the worksheet from GitHub Pages. It stops on a build mismatch. A successful run prints a temporary directory containing synthetic screenshots and measurements. CI uses only the local preview.
 

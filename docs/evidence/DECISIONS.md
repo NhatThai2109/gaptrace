@@ -152,3 +152,11 @@ The owner approved [B17](https://github.com/NhatThai2109/gaptrace/issues/19), re
 The lead chose [linked masks](../adr/003-local-processing.md#b17--output-masking). Hide both mapped counterparts and any matching column names. Keep the original arithmetic and verification inputs. A hidden measure leaves only counts in the worksheet and stops the CLI financial outputs, including the policy report. Suppress downloads of source text whenever masking is active. Preserve the selection when returning to files. The independent review prompted a dedicated preview reply channel and a stale-request test.
 
 Retain all Tier 1 and Tier 2 commitments in the [plan](../02-plan.md#tier-2--implement-in-order). Keep [Tier 3 deferred](../adr/006-scope.md) to protect the review period. Do not infer the remaining allowance or permission to begin Stage 4 from passing tests.
+
+## 30 December 2026 · T01 validation
+
+The owner's GO for [T01](https://github.com/NhatThai2109/gaptrace/issues/20) accepted the Build gate and requested GPT-6.3-Astra xHigh for this task. Retain the standing QA choice. [Dispatch record](MODEL_LOG.md#test-t01--30-december-2026). The owner retains merge authority. T01 has no publication step.
+
+Keep the [cross-check](../../tests/crosscheck.test.ts) deterministic in PR CI. Validate each implementation against explicit outcomes. Include balanced per-entry edits to catch checkers that verify totals alone. Preserve the independent Python implementation. The harness calls its existing function with paths and arguments. CLI process coverage is separate.
+
+Keep [timing](../04-test.md#browser-timings) opt-in on the owner's laptop. Include file reads, the automatic key preview, worker transfers and the first result page. Count locally created worker scripts separately from network requests. Record machine, raw samples, limitations and [instrumentation failures](T01.md#test-history). Reserve holdout seeds, external data and user timing for [T02](https://github.com/NhatThai2109/gaptrace/issues/21).
