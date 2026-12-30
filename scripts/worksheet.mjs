@@ -4,6 +4,12 @@ import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 
 export const button = (page, name) => page.getByRole("button", { name, exact: true });
+// Locate by literal header on both the published and numbered worksheet.
+export const maskBox = (page, name) =>
+  page
+    .locator(".mask-fields label")
+    .filter({ has: page.getByText(name, { exact: true }) })
+    .getByRole("checkbox");
 export const see = (page, text) => page.getByText(text, { exact: true }).first().waitFor();
 
 export async function select(page, a, b) {

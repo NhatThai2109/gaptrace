@@ -100,7 +100,7 @@ function Worksheet() {
     entryRequest.current++;
     rowRequest.current++;
   }, []);
-  function reset(next: Selection = empty, wasCancelled = false) {
+  function reset(next: Selection = empty, wasCancelled = false, masks: string[] = []) {
     setCancelled(wasCancelled);
     worker.current?.terminate();
     worker.current = null;
@@ -109,7 +109,7 @@ function Worksheet() {
     setSources(next);
     sample.current = false;
     setChoices(defaults);
-    if (next === empty) setHidden([]);
+    setHidden(masks);
     setPreview(undefined);
     setProfiles(undefined);
     setFields(undefined);
@@ -340,7 +340,7 @@ function Worksheet() {
             </h1>
             {!busy && <p>{intro}</p>}
           </div>
-          {!busy && (stage !== "files" || sources.a || sources.b || error) && (
+          {!busy && (stage !== "files" || sources.a || sources.b || error || hidden.length > 0) && (
             <div className="result-actions">
               <button type="button" className="plain" onClick={() => reset()}>
                 <Icon name="RotateCcw" />
@@ -431,10 +431,7 @@ function Worksheet() {
               setFields(next);
               setError("");
             }}
-            back={() => {
-              if (!sample.current) setHidden([...mask.hidden]);
-              reset(sample.current ? empty : sources);
-            }}
+            back={() => reset(sample.current ? empty : sources, false, [...mask.hidden])}
             compare={() => {
               setStage("comparing");
               setError("");

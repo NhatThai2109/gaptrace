@@ -5,7 +5,7 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { button, cliReport, downloadBytes, see, select } from "./worksheet.mjs";
+import { button, cliReport, downloadBytes, maskBox, see, select } from "./worksheet.mjs";
 
 const files = ["fixtures/masking/a.csv", "fixtures/masking/b.csv"];
 const canaries = /b17|public-credit|2037-06|=1\+1/i;
@@ -43,7 +43,7 @@ function independent(scratch, certificate, anchor) {
 
 export async function verifyBuild(page, scratch, check) {
   const click = (name) => button(page, name).click();
-  const hide = (name) => page.getByRole("checkbox", { name: `Mask ${name}`, exact: true }).check();
+  const hide = (name) => maskBox(page, name).check();
   await page.setViewportSize({ width: 1280, height: 870 });
   await select(page, ...files);
   await click("Mask columns");

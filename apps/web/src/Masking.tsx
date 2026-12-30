@@ -29,8 +29,13 @@ export function MaskColumns({
   setHidden: (names: string[]) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const a = new Set(profiles.a.headers);
-  const b = new Set(profiles.b.headers);
+  const columns = new Map<string, string>();
+  for (const [i, name] of profiles.a.headers.entries()) columns.set(name, `A${i + 1}`);
+  for (const [i, name] of profiles.b.headers.entries()) {
+    const left = columns.get(name);
+    const right = `B${i + 1}`;
+    columns.set(name, left ? `${left} + ${right}` : right);
+  }
   const { hidden } = mask;
   function toggle(header: string) {
     const next = new Set(hidden);
@@ -64,16 +69,16 @@ export function MaskColumns({
               linked across both files.
             </p>
             <div className="mask-fields">
-              {[...new Set([...a, ...b])].map((name) => (
+              {[...columns].map(([name, positions]) => (
                 <label key={name}>
                   <input
                     type="checkbox"
-                    aria-label={`Mask ${name}`}
+                    aria-label={`Mask ${name} · ${positions}`}
                     checked={hidden.has(name)}
                     onChange={() => toggle(name)}
                   />
                   <bdi>{name}</bdi>
-                  <small>{a.has(name) ? (b.has(name) ? "A + B" : "A") : "B"}</small>
+                  <small>{positions}</small>
                 </label>
               ))}
             </div>

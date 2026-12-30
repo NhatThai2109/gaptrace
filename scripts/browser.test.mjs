@@ -8,6 +8,7 @@ import { preview } from "vite";
 import { verifyTier1 } from "./tier1.mjs";
 import {
   button,
+  maskBox,
   see,
   select,
   accessible,
@@ -1680,7 +1681,6 @@ function watchMask() {
 }
 const leaks = /b17|public-credit|2037-06|=1\+1/i;
 const moneyLeak = /73,?194,?628|146,?389,?(237|257)|7319462853|1463892[35]706/;
-const maskBox = (page, name) => page.getByRole("checkbox", { name: `Mask ${name}`, exact: true });
 async function privateSurface(page, pattern = leaks) {
   assert.doesNotMatch(await page.content(), pattern);
   assert.doesNotMatch(await page.locator("body").ariaSnapshot(), pattern);
@@ -1859,6 +1859,45 @@ test("B17 sample labels, aliases and invalid input cannot reveal a masked value"
   await select(page, file('id,amount\n"B17-SECRET,12'), file("code,total\nB17-ALIAS,12"));
   await page.getByRole("alert").waitFor();
   await privateSurface(page);
+});
+
+test("R01 Back from a masked sample protects a replacement file with the same header", async (t) => {
+  const page = await worksheet(t, 375, watchMask);
+  await button(page, "Try a sample").click();
+  await button(page, "Edit columns").click();
+  await button(page, "Mask columns").click();
+  await maskBox(page, "event_id").check();
+  await button(page, "Back to files").click();
+  const csv = "event_id,amount,note\nSecret-B17,10,open";
+  await select(page, fixture("a.csv", csv), fixture("b.csv", csv));
+  await button(page, "Mask columns").click();
+  assert.ok(await maskBox(page, "event_id").isChecked());
+  await button(page, "Compare files").click();
+  await button(page, "Inspect entry 1").click();
+  await privateSurface(page);
+});
+
+test("R01 mask labels distinguish columns when header whitespace collapses", async (t) => {
+  const page = await worksheet(t, 375);
+  const a = "event_id,amount,agent id,agent  id\nX,10,open,Secret-B17";
+  const b = "event_id,amount,agent  id,agent id\nX,10,Secret-B17,open";
+  await select(page, fixture("a.csv", a), fixture("b.csv", b));
+  for (const side of ["A", "B"]) {
+    await page.getByLabel(`Key column ${side}`, { exact: true }).selectOption("1");
+    await page.getByLabel(`Amount column ${side}`, { exact: true }).selectOption("2");
+  }
+  await button(page, "Mask columns").click();
+  const fields = page.locator(".mask-fields");
+  assert.match(await fields.ariaSnapshot(), /Mask agent id · A3 \+ B4/);
+  await page.getByRole("checkbox", { name: "Mask agent id · A4 + B3", exact: true }).press("Space");
+  await see(page, "A4 + B3");
+  await fitsPage(page);
+  await accessible(page);
+  await button(page, "Compare files").click();
+  await button(page, "Inspect X").click();
+  const evidence = await page.getByRole("dialog").innerText();
+  assert.match(evidence, /open/);
+  assert.doesNotMatch(evidence, /Secret-B17/);
 });
 
 test("B17 Back and swap preserve masks and stale preview requests cannot reopen a completed result", async (t) => {
