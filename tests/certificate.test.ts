@@ -269,3 +269,22 @@ test("B13 cannot leak unsupported fields through cause tokens or invalid profile
     await expect(run.certificate(), change).rejects.toThrow();
   }
 });
+
+test("A09 ambiguous and conflicting TSV measures cannot issue a certificate", () => {
+  const a = source("id\tn\nx\t1", "tab");
+  for (const text of ["x\t1,234", "x\t1,234.56\ny\t1.234,56"]) {
+    const run = compareSources({ a, b: source(`id\tn\n${text}`, "tab") }, mapping, {});
+    expect(run.status).toBe("INCONCLUSIVE");
+    expect(run).not.toHaveProperty("certificate");
+  }
+});
+
+test("A11 the source hash covers BOM and original CRLF around a quoted LF", async () => {
+  const raw = Buffer.from('\uFEFFid,n,name\r\nx,1,"first\nline"\r\ny,2,second\r\n');
+  const run = compareSources({ a: source(raw), b: source(raw) }, mapping, {});
+  if (run.status !== "READY") throw Error("expected complete run");
+  const doc = canonical(await run.certificate());
+  expect(doc.a).toMatchObject({ hash: hash(raw), assignment: [1, 2], sum: "3" });
+  expect(doc.a.hash).not.toBe(hash(raw.subarray(3)));
+  expect(doc.a.hash).not.toBe(hash(raw.toString().replaceAll("\r\n", "\n")));
+});

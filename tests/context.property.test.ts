@@ -8,7 +8,12 @@ test("seed 61011 preserves membership, net, gross and support through swaps and 
   const plans = contextCases();
   expect(plans).toHaveLength(56);
   for (const { name, a, b, field, windows, expected, gross, explained } of plans) {
-    const map = { keys: [1], measure: 2, [field]: 3 };
+    const first = { keys: [1], measure: 2, [field]: 3 };
+    const second = { keys: [3], measure: 2, [field]: 1 };
+    const reordered = b
+      .split("\n")
+      .map((line) => line.split(",").reverse().join(","))
+      .join("\n");
     for (const mirror of [false, true])
       for (const shuffle of [false, true]) {
         const table = (csv: string) => {
@@ -19,9 +24,9 @@ test("seed 61011 preserves membership, net, gross and support through swaps and 
             ? { ...data, rows: data.rows.toReversed().map((r, i) => ({ ...r, row: i + 1 })) }
             : data;
         };
-        const input = prepareTables(table(mirror ? b : a), table(mirror ? a : b), {
-          a: map,
-          b: map,
+        const input = prepareTables(table(mirror ? reordered : a), table(mirror ? a : reordered), {
+          a: mirror ? second : first,
+          b: mirror ? first : second,
         });
         assert.equal(input.status, "READY");
         const ledger = buildLedger(

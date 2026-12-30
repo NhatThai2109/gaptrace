@@ -185,3 +185,47 @@ test("swapping A and B mirrors one-sided labels and signs while preserving gross
     { seed: 61007, numRuns: 500 },
   );
 });
+
+test("one unreadable cell blocks the whole ledger even in a balanced group of zeros", () => {
+  return fc.assert(
+    fc.property(
+      fc.integer({ min: 1, max: 30 }),
+      fc.nat(),
+      fc.constantFrom("a", "b"),
+      fc.constantFrom("dot", "comma"),
+      fc.constantFrom(
+        ["", "blank"],
+        ["NaN", "syntax"],
+        ["1e4", "syntax"],
+        ["+2", "syntax"],
+        ["0.000", "precision"],
+        ["0".repeat(39), "integer_too_long"],
+      ),
+      (length, index, side, decimal, [bad, code]) => {
+        const row = index % length;
+        const rows = Array.from({ length }, (_, i) => ["é", String(i % 2), "-0"]);
+        const changed = rows.slice();
+        changed[row] = ["é", String(row % 2), decimal === "dot" ? bad : bad.replace(".", ",")];
+        const format = { decimal, group: "none" } as const;
+        const evaluate = (a: string[][], b: string[][]) =>
+          buildLedger(
+            prepareTables(
+              table(a),
+              table(b),
+              { a: map, b: map },
+              { a: format, b: format, scale: 2 },
+            ),
+          );
+        const control = evaluate(rows, rows);
+        assert.equal(control.status, "READY");
+        assert.equal(control.gross, 0n);
+        const result = side === "a" ? evaluate(changed, rows) : evaluate(rows, changed);
+        assert.deepEqual(result, {
+          status: "INCONCLUSIVE",
+          issues: [{ side, row: row + 1, column: 3, code }],
+        });
+      },
+    ),
+    { seed: 200020, numRuns: 500 },
+  );
+});

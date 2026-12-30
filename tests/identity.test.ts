@@ -113,7 +113,14 @@ test("A03 quarantine precedes even a raw common match, regardless of amounts", (
   expect(result.entries).toEqual([{ cause: "unexplained", a: [1, 2], b: [1, 2], delta: 0n }]);
   expect(result.warnings).toContainEqual({ code: "zero_gross_differences" });
   expect(run("01,1\n1,1", "1,2").gross).toBe(2n);
-  expect(run("01,1\n1,1", "1,2", strip).gross).toBe(0n);
+  const collision = run("01,1\n1,1", "1,2", strip);
+  expect(collision).toMatchObject({
+    gap: 0n,
+    gross: 0n,
+    unresolvedCount: 1,
+    entries: [{ cause: "unexplained", a: [1, 2], b: [1], delta: 0n }],
+  });
+  expect(collision.warnings).toContainEqual({ code: "key_collision", entry: 1 });
 });
 
 test("A06 NFC, ASCII folding, padding and digit handling are explicit component operations", () => {
@@ -245,4 +252,51 @@ test("a one-sided aggregate cannot certify equal sums when credits cancel the en
   }
   expect(run("x,1\nx,-1\ny,1", "y,1", aggregate).entries[0]?.a).toEqual([1, 2]);
   expect(run("x,1\nx,-1\ny,1", "y,1", aggregate).entries[0]?.b).toEqual([]);
+});
+
+test("A26 replay keeps the small grouped difference unresolved after two source corrections", () => {
+  // Preserve the three domains as a composite key. Project only id and amount.
+  const records = (domain: string, side: string) =>
+    parse(readFileSync(`fixtures/understand/${domain}/${side}.csv`)).rows.map(({ cells }) =>
+      [domain, cells[0], cells.at(-1)].join(","),
+    );
+  const left = ["offset", "cutoff", "collision"].flatMap((d) => records(d, "a"));
+  const claims = records("offset", "b");
+  const window = records("cutoff", "b");
+  const compare = (events: string[], period: string[]) =>
+    run(
+      left.join("\n"),
+      [...events, ...period, ...records("collision", "b")].join("\n"),
+      strip,
+      "domain,id,amount",
+      { keys: [1, 2], measure: 3 },
+    );
+  const initial = compare(claims, window);
+  expect(initial).toMatchObject({
+    a: { sum: 51000n },
+    b: { sum: 48500n },
+    gap: -2500n,
+    gross: 38500n,
+    unresolvedCount: 1,
+    itemGross: null,
+  });
+  expect(initial.a.assignment).toHaveLength(8);
+  expect(initial.b.assignment).toHaveLength(8);
+  const deduped = [...new Set(claims)];
+  expect(compare(deduped, window)).toMatchObject({ gap: -15000n, gross: 26000n });
+  const restored = [...deduped, "offset,E02,125.00"];
+  expect(compare(restored, window).gap).toBe(-2500n);
+  const realigned = records("cutoff", "source").filter((row) => /^cutoff,C0[123],/.test(row));
+  const replay = compare(restored, realigned);
+  expect(replay).toMatchObject({
+    gap: 500n,
+    gross: 500n,
+    explained: 0n,
+    located: 0n,
+    unresolvedCount: 1,
+    itemGross: null,
+  });
+  expect(replay.entries.filter((e) => e.cause !== "matched")).toEqual([
+    { cause: "unexplained", a: [7, 8], b: [7, 8], delta: 500n },
+  ]);
 });

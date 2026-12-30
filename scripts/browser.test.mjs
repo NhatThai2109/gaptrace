@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, truncateSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
@@ -1937,4 +1937,55 @@ test("B17 a time mask keeps the finding but omits shifts, windows and raw timest
   await button(page, "Export results").click();
   const json = await downloadReport(page, "Ledger JSON", "gaptrace-ledger.json");
   assert.doesNotMatch(json, /2026-11|2026-12|25200000000000|offsetNs/);
+});
+
+test("T01 rejects oversized files and excess rows offline, then accepts a fresh comparison", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "gaptrace-limits-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const path = join(dir, "large.csv");
+  writeFileSync(path, "");
+  truncateSync(path, 64 * 1024 * 1024 + 1);
+  const page = await worksheet(t);
+  await page.context().setOffline(true);
+  const excess = fixture("rows.csv", `id,amount\n${"x,1\n".repeat(200001)}`);
+  for (const [file, expected] of [
+    [path, /64 MiB/],
+    [excess, /200,000 data rows/],
+  ]) {
+    await select(page, file, fixture("b.csv", "id,amount\nx,1"));
+    const alert = page.getByRole("alert");
+    await alert.waitFor();
+    assert.match(await alert.innerText(), expected);
+    assert.equal(await page.locator("dl.metrics").count(), 0);
+    await button(page, "Start over").click();
+  }
+  await button(page, "Try a sample").click();
+  await see(page, "250.00");
+});
+
+test("T01 a simulated transfer allocation failure clears the run without leaking the exception", async (t) => {
+  const page = await worksheet(t, 1280, () => {
+    let fail = true;
+    window.Worker = class extends Worker {
+      postMessage(command, transfer) {
+        if (command.type === "compare" && fail) {
+          fail = false;
+          throw new RangeError("PRIVATE allocation error");
+        }
+        super.postMessage(command, transfer);
+      }
+    };
+  });
+  await page.context().setOffline(true);
+  await select(page, fixture("a.csv", "id,amount\nPRIVATE,1"), fixture("b.csv", "id,amount\nx,1"));
+  await button(page, "Compare files").click();
+  const error = page.getByRole("alert");
+  await error.waitFor();
+  assert.match(await error.innerText(), /local worker stopped/);
+  assert.doesNotMatch(await page.locator("body").innerText(), /PRIVATE/);
+  assert.equal(await page.locator("dl.metrics").count(), 0);
+  await accessible(page);
+  await button(page, "Start over").click();
+  await button(page, "Try a sample").click();
+  await see(page, "250.00");
 });

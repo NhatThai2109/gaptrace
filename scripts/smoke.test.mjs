@@ -619,3 +619,47 @@ test("B17 CLI mask errors and malformed synthetic cells never echo excerpts", (t
     assert.doesNotMatch(result.stderr, textLeaks);
   }
 });
+
+test("T01 a zero-gross collision fails policy even with only one B row", (t) => {
+  const file = scratch(t);
+  writeFileSync(file("a.csv"), "event_id,amount\n01,1\n1,1\n");
+  writeFileSync(file("b.csv"), "event_id,amount\n1,2\n");
+  writeFileSync(file("check.yml"), `${fixtureText("pass.yml")}normalize: [strip_zeros]\n`);
+  const result = gate(1, file("check.yml"));
+  assert.equal(result.gap, "0");
+  assert.equal(result.gross, "0");
+  assert.equal(result.unresolved, 1);
+});
+
+test("T01 mixed delimiters, conflicting TSV amounts and dates block checks and issuance", (t) => {
+  const file = scratch(t);
+  const config = file("check.yml");
+  const output = file("blocked.json");
+  const base = fixtureText("pass.yml").replace("b.csv, delimiter: comma", "b.tsv, delimiter: tab");
+  const valid = "event_id\tamount\nx\t1\ny\t2\n";
+  writeFileSync(config, base);
+  writeFileSync(file("a.csv"), "event_id,amount\nx,1\ny,2\n");
+  const reject = (input) => {
+    writeFileSync(file("b.tsv"), input);
+    const result = gate(3, config, "--certificate", output);
+    assert.equal(existsSync(output), false);
+    return result.reason;
+  };
+  writeFileSync(file("b.tsv"), valid);
+  gate(0, config);
+  reject(valid.replace("y\t2", "y,2"));
+  reject("event_id\tamount\nx\t1,234\n");
+  reject("event_id\tamount\nx\t1,234.56\ny\t1.234,56\n");
+  const dated = "event_id\tamount\tposted\nx\t1\t2026-11-15T00:00:00Z\ny\t2\t2026-11-16T00:00:00Z";
+  writeFileSync(
+    config,
+    base.replaceAll(
+      "measure: amount",
+      'measure: amount, date: posted, windowStart: "2026-11-01T00:00:00Z", windowEnd: "2026-12-01T00:00:00Z"',
+    ),
+  );
+  writeFileSync(file("a.csv"), dated.replaceAll("\t", ","));
+  writeFileSync(file("b.tsv"), dated);
+  gate(0, config);
+  assert.equal(reject(dated.replace("2026-11-16T00:00:00Z", "16/11/2026")), "invalid_date");
+});
