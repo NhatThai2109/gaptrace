@@ -1,0 +1,27 @@
+name: Dependency review
+
+on:
+  schedule:
+    - cron: '43 19 * * 0' # Monday 02:43 Asia/Ho_Chi_Minh
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  versions:
+    if: github.repository == 'NhatThai2109/gaptrace' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node scripts/automation/dependencies.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}

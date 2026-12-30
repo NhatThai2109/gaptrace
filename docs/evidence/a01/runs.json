@@ -1,0 +1,192 @@
+{
+  "record": "Selected public run fields and job log excerpts. The ephemeral browser output path is omitted.",
+  "runs": [
+    {
+      "name": "GapTrace nightly",
+      "html_url": "https://github.com/NhatThai2109/gaptrace/actions/runs/52674511578",
+      "head_sha": "5ddc35bc44313c1b28111b8baf9c08c775067de6",
+      "head_branch": "automate/a01-demo",
+      "event": "push",
+      "conclusion": "failure",
+      "run_attempt": 1,
+      "run_started_at": "2026-12-30T03:53:07Z",
+      "updated_at": "2026-12-30T03:53:51Z",
+      "jobs": [
+        {
+          "name": "compare",
+          "html_url": "https://github.com/NhatThai2109/gaptrace/actions/runs/52674511578/job/163013464344",
+          "conclusion": "failure",
+          "logExcerpts": [
+            "development · 264 cases · exact 450 -> 402 · rounding 48 -> 0",
+            "holdout · 1584 cases · exact 2672 -> 2384 · rounding 288 -> 0",
+            "bench · drift",
+            "T01 · 2,000 pairs · 24,000 cases per implementation passed",
+            "verify · match"
+          ]
+        },
+        {
+          "name": "notify",
+          "html_url": "https://github.com/NhatThai2109/gaptrace/actions/runs/52674511578/job/163013708101",
+          "conclusion": "success",
+          "logExcerpts": [
+            "https://github.com/NhatThai2109/gaptrace/issues/54"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "GapTrace nightly",
+      "html_url": "https://github.com/NhatThai2109/gaptrace/actions/runs/52674654035",
+      "head_sha": "60b7ff459076a02e3d534b7813e9e0a7fcde0c9d",
+      "head_branch": "automate/a01-demo",
+      "event": "push",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "run_started_at": "2026-12-30T03:54:14Z",
+      "updated_at": "2026-12-30T03:54:56Z",
+      "jobs": [
+        {
+          "name": "compare",
+          "html_url": "https://github.com/NhatThai2109/gaptrace/actions/runs/52674654035/job/163013929993",
+          "conclusion": "success",
+          "logExcerpts": [
+            "development · 264 cases · exact 450 -> 450 · rounding 48 -> 48",
+            "holdout · 1584 cases · exact 2672 -> 2672 · rounding 288 -> 288",
+            "bench · match",
+            "T01 · 2,000 pairs · 24,000 cases per implementation passed",
+            "verify · match"
+          ]
+        },
+        {
+          "name": "notify",
+          "html_url": "https://github.com/NhatThai2109/gaptrace/actions/runs/52674654035/job/163014211222",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "name": "Dependency review",
+      "html_url": "https://github.com/NhatThai2109/gaptrace/actions/runs/52674708761",
+      "head_sha": "614c463e25213d2328f569ba3c59963acc936055",
+      "head_branch": "automate/a01-regression",
+      "event": "push",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "run_started_at": "2026-12-30T03:54:41Z",
+      "updated_at": "2026-12-30T03:55:07Z",
+      "jobs": [
+        {
+          "name": "versions",
+          "html_url": "https://github.com/NhatThai2109/gaptrace/actions/runs/52674708761/job/163014112947",
+          "conclusion": "success",
+          "logExcerpts": [
+            "Checked 15 direct npm pins and 5 external Actions. Review 4 differences.",
+            "| @axe-core/playwright | 4.14.1 | 4.14.1 | current |",
+            "| @biomejs/biome | 2.6.12 | 2.6.12 | current |",
+            "| @types/node | 22.20.8 | 26.6.12 | review |",
+            "| ajv | 8.21.0 | 8.21.0 | current |",
+            "| fast-check | 5.0.1 | 5.0.1 | current |",
+            "| playwright | 1.64.1 | 1.66.1 | review |",
+            "| typescript | 6.0.3 | 7.1.2 | review |",
+            "| vite | 8.4.6 | 8.4.6 | current |",
+            "| vitest | 5.1.2 | 5.1.2 | current |",
+            "| yaml | 2.9.1 | 2.9.1 | current |",
+            "| @fontsource-variable/plus-jakarta-sans | 5.3.1 | 6.0.1 | review |",
+            "| react | 19.3.1 | 19.3.1 | current |",
+            "| react-dom | 19.3.1 | 19.3.1 | current |",
+            "| @types/react | 19.3.4 | 19.3.4 | current |",
+            "| @types/react-dom | 19.3.0 | 19.3.0 | current |",
+            "| actions/checkout | 3d3c42e5aac5 | v7.0.1 (3d3c42e5aac5) | current |",
+            "| actions/setup-node | 8fccf151e3ba | v7.2.0 (8fccf151e3ba) | current |",
+            "| actions/upload-artifact | cf430e030ddb | v7.0.2 (cf430e030ddb) | current |",
+            "| actions/download-artifact | 9000827ccba6 | v8.0.2 (9000827ccba6) | current |",
+            "| actions/attest | 1e69f48acb82 | v4.2.2 (1e69f48acb82) | current |"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Release rehearsal and Pages",
+      "html_url": "https://github.com/NhatThai2109/gaptrace/actions/runs/52674940253",
+      "head_sha": "6da793945e5284e6af4049c6afbee506a8a3361b",
+      "head_branch": "automate/a01-redeploy",
+      "event": "push",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "run_started_at": "2026-12-30T03:56:29Z",
+      "updated_at": "2026-12-30T03:58:36Z",
+      "jobs": [
+        {
+          "name": "package",
+          "html_url": "https://github.com/NhatThai2109/gaptrace/actions/runs/52674940253/job/163014871980",
+          "conclusion": "success",
+          "logExcerpts": [
+            "Verified standalone CLI, verifier and web assets for 6da793945e5284e6af4049c6afbee506a8a3361b"
+          ]
+        },
+        {
+          "name": "rebuild",
+          "html_url": "https://github.com/NhatThai2109/gaptrace/actions/runs/52674940253/job/163015041478",
+          "conclusion": "success",
+          "logExcerpts": [
+            "630bacd39c2bc09ac10fe9ce8e1be0751a534fa1 at https://api.github.com/repos/NhatThai2109/gaptrace/pages/builds/1520006948"
+          ]
+        },
+        {
+          "name": "replay",
+          "html_url": "https://github.com/NhatThai2109/gaptrace/actions/runs/52674940253/job/163015323133",
+          "conclusion": "success",
+          "logExcerpts": [
+            "Verified https://nhatthai2109.github.io/gaptrace/ with 6 Tier 1 comparisons and the masked Build checks"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pages build and deployment",
+      "html_url": "https://github.com/NhatThai2109/gaptrace/actions/runs/52675009677",
+      "head_sha": "630bacd39c2bc09ac10fe9ce8e1be0751a534fa1",
+      "head_branch": "gh-pages",
+      "event": "dynamic",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "run_started_at": "2026-12-30T03:57:03Z",
+      "updated_at": "2026-12-30T03:57:35Z",
+      "jobs": [
+        {
+          "name": "build",
+          "html_url": "https://github.com/NhatThai2109/gaptrace/actions/runs/52675009677/job/163015109325",
+          "conclusion": "success"
+        },
+        {
+          "name": "deploy",
+          "html_url": "https://github.com/NhatThai2109/gaptrace/actions/runs/52675009677/job/163015190072",
+          "conclusion": "success"
+        },
+        {
+          "name": "report-build-status",
+          "html_url": "https://github.com/NhatThai2109/gaptrace/actions/runs/52675009677/job/163015190107",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "drillIssue": {
+    "html_url": "https://github.com/NhatThai2109/gaptrace/issues/54",
+    "title": "[DEMO] GapBench differs from its reviewed baseline",
+    "created_at": "2026-12-30T03:53:48Z",
+    "closed_at": "2026-12-30T03:55:25Z",
+    "state": "closed"
+  },
+  "restoredTrees": {
+    "b1cd7b0bff1f81c484f2ac07b651f6165521d310": "38acafbe51e4cbaec00bf09c8b7ac1d7f3e3d1fd",
+    "60b7ff459076a02e3d534b7813e9e0a7fcde0c9d": "38acafbe51e4cbaec00bf09c8b7ac1d7f3e3d1fd"
+  },
+  "pagesBuild": {
+    "url": "https://api.github.com/repos/NhatThai2109/gaptrace/pages/builds/1520006948",
+    "status": "built",
+    "commit": "630bacd39c2bc09ac10fe9ce8e1be0751a534fa1",
+    "created_at": "2026-12-30T03:57:03Z",
+    "updated_at": "2026-12-30T03:57:30Z"
+  }
+}

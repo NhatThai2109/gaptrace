@@ -1,0 +1,12 @@
+# The repository owner routes these reviews. Enforcing independent approval
+# also requires a second reviewer and repository controls.
+*.yml @NhatThai2109
+*.yaml @NhatThai2109
+/.github/CODEOWNERS @NhatThai2109
+/schemas/contract-v1.schema.json @NhatThai2109
+/packages/engine/src/ @NhatThai2109
+/apps/cli/ @NhatThai2109
+/apps/shared/ @NhatThai2109
+/scripts/policy-action*.mjs @NhatThai2109
+/package.json @NhatThai2109
+/package-lock.json @NhatThai2109
