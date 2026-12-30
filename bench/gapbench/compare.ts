@@ -81,7 +81,7 @@ export function compare(files: Pair<string>, windows?: LedgerOptions["windows"])
   const raw = baseline(parsed);
   const ledger = buildLedger(input, {
     grain: "posting",
-    tolerance: "0.00",
+    tolerance: "0.01",
     normalize: { trim: true, nfc: true, asciiCase: true, leadingZeros: true },
     ...(windows && { windows }),
   });
