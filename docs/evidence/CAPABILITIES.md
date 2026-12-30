@@ -54,3 +54,11 @@
 | Git, local scans and shell checks | Inspect all reachable objects, run OCR on the public-style screenshots and stage recovery with no remote. | [History scope](S01.md#history-and-dependencies), [lockfile advisory results](s01/osv.json) and [rollback drill](../rollback.md). No universal absence claim. |
 | GitHub settings and Actions | Enable default CodeQL, isolate OIDC signing and keep publication under owner approval. | [Preflight](https://github.com/NhatThai2109/gaptrace/actions/runs/52672047427), [tag run](https://github.com/NhatThai2109/gaptrace/actions/runs/52672711660), [attestation](https://github.com/NhatThai2109/gaptrace/attestations/88716163) and [controls](S01.md#publication-controls). The default branch still needs source for language detection. |
 | Browser verification and manual record-evidence | Compare the known deployment, extracted candidate and recovery and link them to the exact revision. | [Observed comparisons](S01.md#rehearsal-evidence) separate local recovery from a real deployment. |
+
+## Automate
+
+| Capability | Why use it | Evidence and limits |
+|---|---|---|
+| GitHub Actions and CLI | Separate comparison code from issue and Pages write permissions. Exercise the approved workflows on real runners. | [Failed drill, issue, recovery, package, deployment and update report](A01.md). Timers await merge to main. |
+| Scoped Codex review and QA | Find the frozen oracle and check for false alerts and accidental deployment. Recover interrupted evidence without re-running a completed suite. | [Handoffs and arithmetic correction](MODEL_LOG.md#automate-a01--30-december-2026) and [offline guard checks](a01/guards.mjs). |
+| Manual record-evidence | Retain run metadata and relevant log lines after hosted logs expire. | [Run records](a01/runs.json) and [rehearsal checksums](a01/rehearsal.sha256). A02 remains pending. |
