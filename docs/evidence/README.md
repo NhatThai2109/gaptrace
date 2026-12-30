@@ -1,5 +1,9 @@
 # GapTrace evidence index
 
+**[Read the 10-page PDF](evidence-pack.pdf)** · [Full source and tests](https://github.com/NhatThai2109/gaptrace/tree/3e6a5811d5208b33fe66b0f33cda15204d3623b2) · [Submission audit](F01.md) · [Two-minute script](../demo-2min.md)
+
+Start with [DEMO #56](https://github.com/NhatThai2109/gaptrace/pull/56) and [DEMO #57](https://github.com/NhatThai2109/gaptrace/pull/57). The net difference stays at zero. One changed identifier raises gross from zero to 250 and blocks the second proposal on the demo branch. [Decision evidence](A02.md)
+
 **[v1.0.0 is live](https://nhatthai2109.github.io/gaptrace/).** [Download the release](https://github.com/NhatThai2109/gaptrace/releases/tag/v1.0.0) or [inspect the signed files and deployment](S01.md#published-release). Try the [60-second walkthrough](../../README.md#the-60-second-walkthrough) or inspect the [timed steps and captures](D01.md#timed-rehearsal). [T01 findings](../04-test.md) cover six properties, 24,000 certificate submissions and 12 measured comparisons. [GapBench](../../bench/gapbench/README.md) and [public revisions](../../bench/ons/README.md) have results. The owner deferred [human timing](../../bench/trial/README.md). Challenge weights are unchanged. Start with the [delivery plan](../02-plan.md), [design checks](PLAN_CHECKS.md) and [zero-gap example](../01-understand.md#1-a-duplicate-and-an-omission-cancel).
 
 | Criterion | Points | What can be checked today |

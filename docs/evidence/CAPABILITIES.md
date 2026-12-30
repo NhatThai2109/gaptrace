@@ -64,3 +64,11 @@
 | Manual record-evidence | Retain run metadata and relevant log lines after hosted logs expire. | [Run records](a01/runs.json) and [rehearsal checksums](a01/rehearsal.sha256). |
 | Public composite Action, GitHub CLI and an isolated branch ruleset | Keep the policy outcome distinct from the workspace tests and show the merge decision. | [Two DEMO PRs](A02.md), [required check observations](a02/checks.json) and [CLI replay](a02/decisions.json). |
 | Scheduled task preparation | Turn the owner's maintenance question into a repeatable read-only prompt. | [Setup and prompt](../weekly-maintenance.md) and [manual test](A02.md#weekly-review). Recurring execution belongs to the owner and is unverified. |
+
+## Submission audit
+
+| Capability | Why use it | Evidence and limits |
+|---|---|---|
+| Fresh read-only contexts | Score against the five weights and challenge model and capability attribution independently. | [Score and corrections](F01.md). These are Codex judgments. No official score has been issued. |
+| Shell, Chrome and Python | Catch stale release pointers, a misleading recording cue and denominator errors before handoff. | [Offline checks](f01/audit.py), [public replay](F01.md#public-delivery-checks) and [demo cues](../demo-2min.md). The sign-in form stays with the owner. |
+| Manual record-evidence and PDF skills | Separate proof from the lead's requested settings and fit all stages into a portable document. | [Ten rendered pages](evidence-pack.pdf) and [task assignments](MODEL_LOG.md#submission-f01--30-december-2026). The PDF uses repository captures and links to a fixed public snapshot. |

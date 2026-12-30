@@ -4,7 +4,7 @@
 
 A distributor submitted promotion claims. The staging export repeats E01 and drops E02. A totals check misses both. GapTrace compares two local CSV or TSV files, accounts for every row and lets a reviewer test a correction on a copy.
 
-[Open the live worksheet](https://nhatthai2109.github.io/gaptrace/) · [GitHub Releases](https://github.com/NhatThai2109/gaptrace/releases) · [Download guide](docs/downloads.md) · [Run from source](#check-the-workspace) · [Judge walkthrough](#the-60-second-walkthrough) · [Evidence pack](docs/evidence/README.md)
+[Open the live worksheet](https://nhatthai2109.github.io/gaptrace/) · [GitHub Releases](https://github.com/NhatThai2109/gaptrace/releases) · [Download guide](docs/downloads.md) · [Run from source](#check-the-workspace) · [Judge walkthrough](#the-60-second-walkthrough) · [Evidence index](docs/evidence/README.md) · [10-page PDF](docs/evidence/evidence-pack.pdf) · [Two-minute demo script](docs/demo-2min.md)
 
 ![Actual GapTrace worksheet. A starts at 230, an extra 125 brings the balance to 355 and a missing 125 returns B to 230. Grouped gross is 250.](docs/evidence/d01/waterfall.png)
 
