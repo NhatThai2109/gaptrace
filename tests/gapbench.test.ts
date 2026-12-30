@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { test } from "vitest";
 import { readInput } from "../apps/shared/input.js";
 import { baseline, compare, validatePredictions } from "../bench/gapbench/compare.js";
 import { score, type Observation } from "../bench/gapbench/score.js";
-import { corpus, csv } from "../bench/gapbench/corpus.js";
+import { evaluate, frozen, inspect, replay } from "../bench/gapbench/evaluate.js";
+import { corpus, csv, encode } from "../bench/gapbench/corpus.js";
 import { scenarios } from "../bench/gapbench/scenarios.js";
 import manifest from "../bench/gapbench/manifest.json";
 
@@ -104,3 +106,58 @@ test("answers stay outside the predictors and a dropped or duplicate reference f
     validatePredictions([...result.ledger.entries, ...result.ledger.entries], result.ledger),
   );
 });
+
+test("the published results reproduce every confusion cell on both frozen splits", () => {
+  const actual = encode(evaluate(), 2);
+  assert.equal(`${actual}\n`, readFileSync("bench/gapbench/results.json", "utf8"));
+}, 30_000);
+
+test("a true second sale can be a false duplicate even though the extra row was flagged", () => {
+  const example = replay(3306004023, "second-sale");
+  assert.equal(example.split, "holdout");
+  const surplus = example.rows.find((row) => row.truth === "only_b");
+  assert(surplus);
+  assert.equal(surplus.side, "b");
+  assert.equal(surplus.row, 3);
+  assert.equal(surplus.cents, 28659n);
+  assert.equal(surplus.baseline, "unexplained");
+  assert.equal(surplus.gaptrace, "duplicate");
+  assert.throws(() => replay(3306004023, "absent"), /published seed/);
+});
+
+// Post-score sensitivity check. The serial in a synthetic lot ID carries
+// generation order. Remove that signal without changing equality or case rules.
+test("replacing every ordinary lot code with an opaque ID preserves both predictions", () => {
+  const data = frozen();
+  const originalByToken = new Map<string, string>();
+  const replace = (id: string) =>
+    id.replace(/lot-[a-f0-9]+-\d+/i, (match) => {
+      const original = match.toLowerCase();
+      const token = `ref-${createHash("sha256").update(original).digest("hex").slice(0, 24)}`;
+      assert.equal(originalByToken.get(token) ?? original, original);
+      originalByToken.set(token, original);
+      return match === original ? token : token.toUpperCase();
+    });
+  let rows = 0;
+  let changed = 0;
+  let earlyMatches = 0;
+  for (const group of [data.development, data.holdout]) {
+    for (const item of group) {
+      const scenario = structuredClone(item.scenario);
+      for (const row of [...scenario.a, ...scenario.b]) {
+        if (group === data.holdout && /^lot-[a-f0-9]+-[1-4]$/.test(row.id)) {
+          assert.equal(row.truth, "matched");
+          earlyMatches++;
+        }
+        const next = replace(row.id);
+        if (next !== row.id) changed++;
+        row.id = next;
+        rows++;
+      }
+      assert.deepEqual(inspect({ seed: item.seed, scenario }).rows, inspect(item).rows);
+    }
+  }
+  assert.equal(earlyMatches, 384);
+  assert.equal(rows, manifest.holdout.rows + manifest.development.rows);
+  assert(changed > rows * 0.9);
+}, 30_000);
