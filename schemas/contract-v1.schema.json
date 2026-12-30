@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gaptrace:contract:1",
+  "title": "GapTrace effective contract v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version","owner","scale","tolerance","sources","limits","exceptions"],
+  "properties": {
+    "version": {"const": 1},
+    "owner": {"$ref": "#/$defs/text"},
+    "scale": {"type": "integer","minimum": 0,"maximum": 12},
+    "tolerance": {"$ref": "#/$defs/money"},
+    "sources": {
+      "type": "object","additionalProperties": false,"required": ["a","b"],
+      "properties": {"a": {"$ref": "#/$defs/source"},"b": {"$ref": "#/$defs/source"}}
+    },
+    "normalize": {
+      "type": "array","uniqueItems": true,
+      "items": {"enum": ["trim","nfc","ascii_fold","strip_zeros"]}
+    },
+    "grain": {"enum": ["posting","aggregate"]},
+    "limits": {
+      "type": "array","maxItems": 10,
+      "items": {
+        "type": "object","additionalProperties": false,"required": ["cause","maxGross","maxEntries"],
+        "properties": {
+          "cause": {"$ref": "#/$defs/cause"},
+          "maxGross": {"$ref": "#/$defs/money"},
+          "maxEntries": {"type": "integer","minimum": 0,"maximum": 400000}
+        }
+      }
+    },
+    "exceptions": {
+      "type": "array","maxItems": 1000,
+      "items": {
+        "type": "object","additionalProperties": false,
+        "required": ["owner","reason","cause","maxAmount","expires","hashA","hashB","entry"],
+        "properties": {
+          "owner": {"$ref": "#/$defs/text"},
+          "reason": {"$ref": "#/$defs/text"},
+          "cause": {"$ref": "#/$defs/cause"},
+          "maxAmount": {"$ref": "#/$defs/money"},
+          "expires": {"type": "string","format": "date","pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+          "hashA": {"$ref": "#/$defs/hash"},
+          "hashB": {"$ref": "#/$defs/hash"},
+          "entry": {"type": "integer","minimum": 1,"maximum": 400000}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "hash": {"type": "string","pattern": "^[0-9a-f]{64}$"},
+    "text": {"type": "string","minLength": 1,"maxLength": 512,"pattern": "\\S"},
+    "money": {"type": "string","pattern": "^(0|[1-9][0-9]{0,55})([.][0-9]{1,12})?$"},
+    "cause": {"enum": ["duplicate","key_format","category_filter","date_cutoff","factor","sign","rounding","changed","only_a","only_b"]},
+    "source": {
+      "type": "object","additionalProperties": false,
+      "required": ["file","delimiter","decimal","group","measure","keys"],
+      "properties": {
+        "file": {"type": "string","pattern": "^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,126}[.](csv|tsv)$"},
+        "delimiter": {"enum": ["comma","tab"]},
+        "decimal": {"enum": ["dot","comma"]},
+        "group": {"enum": ["none","dot","comma"]},
+        "measure": {"$ref": "#/$defs/text"},
+        "keys": {"type": "array","minItems": 1,"maxItems": 511,"uniqueItems": true,"items": {"$ref": "#/$defs/text"}},
+        "category": {"$ref": "#/$defs/text"},
+        "date": {"$ref": "#/$defs/text"},
+        "windowStart": {"type": "string","format": "date-time"},
+        "windowEnd": {"type": "string","format": "date-time"}
+      },
+      "dependentRequired": {"windowStart": ["windowEnd","date"],"windowEnd": ["windowStart","date"]}
+    }
+  }
+}

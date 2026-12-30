@@ -1,0 +1,150 @@
+{
+  "description": "Selected GitHub fields and job log lines for the two synthetic pull requests. The merge state is a point-in-time observation.",
+  "actionCommit": "15a8ecf8ab119527bc114a0797dee54219cbe271",
+  "baseCommit": "2c5403c78c53e689b233a2f440867b84a60944da",
+  "callerBlob": "317559dc8421dbfaaa5234f6805362ff370a0e78",
+  "rule": {
+    "id": 30872011,
+    "name": "GapTrace A02 DEMO gate",
+    "target": "branch",
+    "enforcement": "active",
+    "conditions": {
+      "ref_name": {
+        "exclude": [],
+        "include": [
+          "refs/heads/automate/a02-demo-base"
+        ]
+      }
+    },
+    "bypass_actors": [],
+    "rules": [
+      {
+        "type": "required_status_checks",
+        "parameters": {
+          "strict_required_status_checks_policy": true,
+          "do_not_enforce_on_create": false,
+          "required_status_checks": [
+            {
+              "context": "GapTrace claim policy",
+              "integration_id": 15368
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "pullRequests": [
+    {
+      "baseRefName": "automate/a02-demo-base",
+      "baseRefOid": "2c5403c78c53e689b233a2f440867b84a60944da",
+      "headRefName": "automate/a02-demo-pass",
+      "headRefOid": "2909450231f3d1ced395ca52549a9103c3a45c81",
+      "isDraft": false,
+      "labels": [
+        "DEMO"
+      ],
+      "mergeStateStatus": "CLEAN",
+      "mergedAt": null,
+      "number": 56,
+      "state": "OPEN",
+      "url": "https://github.com/NhatThai2109/gaptrace/pull/56",
+      "required": {
+        "bucket": "pass",
+        "link": "https://github.com/NhatThai2109/gaptrace/actions/runs/52702900401/job/163106342981",
+        "name": "GapTrace claim policy",
+        "state": "SUCCESS",
+        "workflow": "GapTrace claim review"
+      },
+      "policy": {
+        "id": 52702900401,
+        "html_url": "https://github.com/NhatThai2109/gaptrace/actions/runs/52702900401",
+        "head_sha": "2909450231f3d1ced395ca52549a9103c3a45c81",
+        "event": "pull_request",
+        "run_attempt": 1,
+        "conclusion": "success",
+        "job": {
+          "id": 163106342981,
+          "name": "GapTrace claim policy",
+          "html_url": "https://github.com/NhatThai2109/gaptrace/actions/runs/52702900401/job/163106342981",
+          "conclusion": "success"
+        },
+        "logExcerpts": [
+          "Download action repository 'NhatThai2109/gaptrace@15a8ecf8ab119527bc114a0797dee54219cbe271' (SHA:15a8ecf8ab119527bc114a0797dee54219cbe271)",
+          "GapTrace policy · PASS"
+        ]
+      },
+      "workspace": {
+        "id": 52702900374,
+        "html_url": "https://github.com/NhatThai2109/gaptrace/actions/runs/52702900374",
+        "head_sha": "2909450231f3d1ced395ca52549a9103c3a45c81",
+        "event": "pull_request",
+        "run_attempt": 1,
+        "conclusion": "success",
+        "job": {
+          "id": 163106342525,
+          "name": "workspace",
+          "html_url": "https://github.com/NhatThai2109/gaptrace/actions/runs/52702900374/job/163106342525",
+          "conclusion": "success"
+        },
+        "checksPassed": 477
+      }
+    },
+    {
+      "baseRefName": "automate/a02-demo-base",
+      "baseRefOid": "2c5403c78c53e689b233a2f440867b84a60944da",
+      "headRefName": "automate/a02-demo-fail",
+      "headRefOid": "c2a06399ba55d2dd6d7fc08480b55632eebed976",
+      "isDraft": false,
+      "labels": [
+        "DEMO"
+      ],
+      "mergeStateStatus": "BLOCKED",
+      "mergedAt": null,
+      "number": 57,
+      "state": "OPEN",
+      "url": "https://github.com/NhatThai2109/gaptrace/pull/57",
+      "required": {
+        "bucket": "fail",
+        "link": "https://github.com/NhatThai2109/gaptrace/actions/runs/52702912463/job/163106382356",
+        "name": "GapTrace claim policy",
+        "state": "FAILURE",
+        "workflow": "GapTrace claim review"
+      },
+      "policy": {
+        "id": 52702912463,
+        "html_url": "https://github.com/NhatThai2109/gaptrace/actions/runs/52702912463",
+        "head_sha": "c2a06399ba55d2dd6d7fc08480b55632eebed976",
+        "event": "pull_request",
+        "run_attempt": 1,
+        "conclusion": "failure",
+        "job": {
+          "id": 163106382356,
+          "name": "GapTrace claim policy",
+          "html_url": "https://github.com/NhatThai2109/gaptrace/actions/runs/52702912463/job/163106382356",
+          "conclusion": "failure"
+        },
+        "logExcerpts": [
+          "Download action repository 'NhatThai2109/gaptrace@15a8ecf8ab119527bc114a0797dee54219cbe271' (SHA:15a8ecf8ab119527bc114a0797dee54219cbe271)",
+          "GapTrace policy · FAIL",
+          "##[error]Process completed with exit code 1."
+        ]
+      },
+      "workspace": {
+        "id": 52702912458,
+        "html_url": "https://github.com/NhatThai2109/gaptrace/actions/runs/52702912458",
+        "head_sha": "c2a06399ba55d2dd6d7fc08480b55632eebed976",
+        "event": "pull_request",
+        "run_attempt": 1,
+        "conclusion": "success",
+        "job": {
+          "id": 163106382624,
+          "name": "workspace",
+          "html_url": "https://github.com/NhatThai2109/gaptrace/actions/runs/52702912458/job/163106382624",
+          "conclusion": "success"
+        },
+        "checksPassed": 477
+      }
+    }
+  ],
+  "observedAt": "2026-12-30T07:29:45+00:00"
+}

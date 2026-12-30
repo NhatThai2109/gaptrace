@@ -1,0 +1,72 @@
+name: GapTrace nightly
+
+on:
+  schedule:
+    - cron: '17 19 * * *' # 02:17 Asia/Ho_Chi_Minh
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: nightly-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    if: >-
+      github.repository == 'NhatThai2109/gaptrace' &&
+      github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      bench: ${{ steps.check.outputs.bench }}
+      verify: ${{ steps.check.outputs.verify }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - id: check
+        name: Compare both GapBench splits and the two certificate implementations
+        run: npm run nightly
+
+  notify:
+    needs: compare
+    if: >-
+      !cancelled() && needs.compare.result == 'failure' &&
+      (needs.compare.outputs.bench == 'drift' || needs.compare.outputs.verify == 'drift')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      issues: write
+    steps:
+      # No checkout, artifact, package or project code in this job.
+      - name: Open one issue per unresolved signal and scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BENCH: ${{ needs.compare.outputs.bench }}
+          VERIFY: ${{ needs.compare.outputs.verify }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for signal in GapBench Verifier; do
+            if [[ "$signal" == GapBench && "$BENCH" != drift ]]; then continue; fi
+            if [[ "$signal" == Verifier && "$VERIFY" != drift ]]; then continue; fi
+            title="[Nightly] $signal differs from its reviewed baseline"
+            path="repos/$GITHUB_REPOSITORY/issues"
+            existing=$(gh api --paginate "$path?state=open&per_page=100" |
+              jq -r --arg title "$title" '.[] | select(.pull_request == null and .title == $title and .user.login == "github-actions[bot]") | .html_url')
+            if [[ -n "$existing" ]]; then
+              echo "Already tracked by $existing"
+              continue
+            fi
+            run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            body="[Nightly comparison]($run) at $GITHUB_SHA detected a $signal change. Review the failed job and rerun npm run nightly. Check for a regression or an intentional change before updating any baseline. Keep inputs private."
+            gh api "$path" --method POST -f title="$title" -f body="$body" --jq .html_url
+          done

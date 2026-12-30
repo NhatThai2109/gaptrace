@@ -1,0 +1,80 @@
+{
+  "node": "v22.17.1",
+  "platform": "darwin",
+  "kernel": "24.6.0",
+  "arch": "arm64",
+  "cpu": "Apple M4",
+  "logicalCpus": 10,
+  "ramBytes": 17179869184,
+  "indexSha256": "8770ddba0ddd1053ce259db084639091eaca579986b416f733ab97ffaea8c56e",
+  "results": [
+    {
+      "rowsPerSide": 200000,
+      "a": {
+        "bytes": 8570637,
+        "sha256": "8189acec7912bd50a329d8f6e1711e7823410523bce89c4c59ac8b7e82ad0c4a"
+      },
+      "b": {
+        "bytes": 8572065,
+        "sha256": "580bcac8eb314921dba1786a7912504560d4f96ebf6ba64a5ce0ac1a0baf2c78"
+      },
+      "expected": {
+        "totals": [
+          "5,299,952,314.92",
+          "5,194,107,684.40"
+        ],
+        "metrics": [
+          "−105,844,630.52",
+          "296,657,520.00",
+          "296,657,520.00",
+          "222,493,440.00",
+          "0"
+        ],
+        "page": "1–20 of 202000"
+      },
+      "chrome": "159.0.8154.113",
+      "samples": [
+        {
+          "run": "cold",
+          "reviewMs": 671,
+          "compareMs": 361,
+          "totalMs": 1032
+        },
+        {
+          "run": "warm-1",
+          "reviewMs": 623.6,
+          "compareMs": 353.2,
+          "totalMs": 976.8
+        },
+        {
+          "run": "warm-2",
+          "reviewMs": 631.2,
+          "compareMs": 349.2,
+          "totalMs": 980.4
+        },
+        {
+          "run": "warm-3",
+          "reviewMs": 617.3,
+          "compareMs": 347.1,
+          "totalMs": 964.4
+        },
+        {
+          "run": "warm-4",
+          "reviewMs": 626.3,
+          "compareMs": 350.3,
+          "totalMs": 976.6
+        },
+        {
+          "run": "warm-5",
+          "reviewMs": 622.4,
+          "compareMs": 344.7,
+          "totalMs": 967.1
+        }
+      ],
+      "warmMedianMs": 976.6,
+      "localWorkerScripts": 5,
+      "requests": 0,
+      "errors": 0
+    }
+  ]
+}

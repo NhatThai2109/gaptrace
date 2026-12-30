@@ -1,0 +1,6 @@
+# The verifier hashes original bytes, including line endings.
+fixtures/understand/**/*.csv -text
+fixtures/certificate/** -text
+
+# Preserve the submission PDF byte for byte across platforms.
+docs/evidence/evidence-pack.pdf binary

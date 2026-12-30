@@ -1,0 +1,82 @@
+{
+  "description": "Local replay of the published CLI and Action decision script on the two synthetic PR inputs. Policy amounts use integer units at scale 2.",
+  "actionCommit": "15a8ecf8ab119527bc114a0797dee54219cbe271",
+  "cases": [
+    {
+      "head": "2909450231f3d1ced395ca52549a9103c3a45c81",
+      "sha256": {
+        "gaptrace.yml": "8eb806fd850e805d1c6b279ede180cd4c0b2c393e75fa87964653988865a489b",
+        "a.csv": "4d3c81cf6f205ae71a1ad42d3d879cbcd10414125e85897fc6f116c7721c3379",
+        "b.csv": "4d3c81cf6f205ae71a1ad42d3d879cbcd10414125e85897fc6f116c7721c3379"
+      },
+      "exit": 0,
+      "decision": "GapTrace policy · PASS",
+      "cli": {
+        "status": "PASS",
+        "engine": "0.0.0",
+        "version": 1,
+        "contractHash": "8eb806fd850e805d1c6b279ede180cd4c0b2c393e75fa87964653988865a489b",
+        "scale": 2,
+        "entries": 3,
+        "gap": "0",
+        "gross": "0",
+        "unresolved": 0,
+        "applied": [],
+        "remaining": [],
+        "violations": []
+      }
+    },
+    {
+      "head": "c2a06399ba55d2dd6d7fc08480b55632eebed976",
+      "sha256": {
+        "gaptrace.yml": "8eb806fd850e805d1c6b279ede180cd4c0b2c393e75fa87964653988865a489b",
+        "a.csv": "4d3c81cf6f205ae71a1ad42d3d879cbcd10414125e85897fc6f116c7721c3379",
+        "b.csv": "091b8272372979669bab93f356d20c09c811e4e81893acb343bbfbbf149b1e25"
+      },
+      "exit": 1,
+      "decision": "GapTrace policy · FAIL",
+      "cli": {
+        "status": "FAIL",
+        "engine": "0.0.0",
+        "version": 1,
+        "contractHash": "8eb806fd850e805d1c6b279ede180cd4c0b2c393e75fa87964653988865a489b",
+        "scale": 2,
+        "entries": 4,
+        "gap": "0",
+        "gross": "25000",
+        "unresolved": 0,
+        "applied": [],
+        "remaining": [
+          {
+            "cause": "duplicate",
+            "entries": 1,
+            "gross": "12500"
+          },
+          {
+            "cause": "only_a",
+            "entries": 1,
+            "gross": "12500"
+          }
+        ],
+        "violations": [
+          {
+            "cause": "duplicate",
+            "code": "gross_limit"
+          },
+          {
+            "cause": "duplicate",
+            "code": "count_limit"
+          },
+          {
+            "cause": "only_a",
+            "code": "gross_limit"
+          },
+          {
+            "cause": "only_a",
+            "code": "count_limit"
+          }
+        ]
+      }
+    }
+  ]
+}

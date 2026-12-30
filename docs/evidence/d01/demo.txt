@@ -1,0 +1,4 @@
+Policy        FAIL · net 0.00, gross 250.00 · duplicate and only in A
+Certificate   CONSISTENT without a digest · VERIFIED with the public test digest
+Changed A     INVALID · input
+Edited delta  INVALID · entry
