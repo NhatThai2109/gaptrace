@@ -4,8 +4,6 @@ on:
   schedule:
     - cron: '17 19 * * *' # 02:17 Asia/Ho_Chi_Minh
   workflow_dispatch:
-  push:
-    branches: [automate/a01-demo]
 
 permissions: {}
 
@@ -17,8 +15,7 @@ jobs:
   compare:
     if: >-
       github.repository == 'NhatThai2109/gaptrace' &&
-      ((github.ref == 'refs/heads/main' && github.event_name != 'push') ||
-       (github.ref == 'refs/heads/automate/a01-demo' && github.event_name == 'push' && github.actor == github.repository_owner))
+      github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -58,16 +55,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          labels=()
-          scope='Nightly'
-          if [[ "$GITHUB_REF" == refs/heads/automate/a01-demo ]]; then
-            scope='DEMO'
-            labels=(-f 'labels[]=DEMO')
-          fi
           for signal in GapBench Verifier; do
             if [[ "$signal" == GapBench && "$BENCH" != drift ]]; then continue; fi
             if [[ "$signal" == Verifier && "$VERIFY" != drift ]]; then continue; fi
-            title="[$scope] $signal differs from its reviewed baseline"
+            title="[Nightly] $signal differs from its reviewed baseline"
             path="repos/$GITHUB_REPOSITORY/issues"
             existing=$(gh api --paginate "$path?state=open&per_page=100" |
               jq -r --arg title "$title" '.[] | select(.pull_request == null and .title == $title and .user.login == "github-actions[bot]") | .html_url')
@@ -76,6 +67,6 @@ jobs:
               continue
             fi
             run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-            body="[$scope comparison]($run) at $GITHUB_SHA detected a $signal change. Review the failed job and rerun npm run nightly. Check for a regression or an intentional change before updating any baseline. Keep inputs private."
-            gh api "$path" --method POST -f title="$title" -f body="$body" "${labels[@]}" --jq .html_url
+            body="[Nightly comparison]($run) at $GITHUB_SHA detected a $signal change. Review the failed job and rerun npm run nightly. Check for a regression or an intentional change before updating any baseline. Keep inputs private."
+            gh api "$path" --method POST -f title="$title" -f body="$body" --jq .html_url
           done

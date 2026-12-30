@@ -14,6 +14,10 @@ test("both complete splits must match, even if the headline scores agree", () =>
   assert.throws(() => assessBench(frozen, frozen.substring(0, 99)));
 });
 
+test("reformatting the output alone does not alert", () => {
+  assert.equal(assessBench(frozen, JSON.stringify(JSON.parse(frozen))).status, "match");
+});
+
 test("report a loss in rounding hits without rewriting the reference", () => {
   const changed = JSON.parse(frozen);
   changed.holdout.gaptrace.perLabel.rounding.rows.hits = 0;

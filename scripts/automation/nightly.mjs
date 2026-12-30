@@ -6,6 +6,7 @@ import { appendFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 
 function pinned(bytes, digest) {
   assert.equal(createHash("sha256").update(bytes).digest("hex"), digest, "Review changed baseline");
@@ -28,7 +29,10 @@ export function assessBench(baseline, actual) {
       `${split} · ${before[split].cases} cases · exact ${a.patterns.rows.hits} -> ${hits} · rounding ${a.perLabel.rounding.rows.hits} -> ${rounding}`,
     );
   }
-  return { status: actual === baseline ? "match" : "drift", summary: lines.join("\n") };
+  return {
+    status: isDeepStrictEqual(before, after) ? "match" : "drift",
+    summary: lines.join("\n"),
+  };
 }
 
 export function assessVerifier(report, code) {

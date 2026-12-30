@@ -4,19 +4,13 @@ on:
   schedule:
     - cron: '43 19 * * 0' # Monday 02:43 Asia/Ho_Chi_Minh
   workflow_dispatch:
-  push:
-    branches: [automate/a01-regression]
-    paths:
-      - .github/workflows/**
-      - scripts/automation/dependencies.mjs
-      - package-lock.json
 
 permissions:
   contents: read
 
 jobs:
   versions:
-    if: github.repository == 'NhatThai2109/gaptrace'
+    if: github.repository == 'NhatThai2109/gaptrace' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

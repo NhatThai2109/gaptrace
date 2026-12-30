@@ -9,7 +9,12 @@ on:
         default: false
         required: true
   push:
-    branches: [automate/a01-redeploy]
+    branches: [main]
+    paths:
+      - package.json
+      - package-lock.json
+      - scripts/package-release.py
+      - .github/workflows/delivery.yml
 
 permissions: {}
 
@@ -21,7 +26,7 @@ jobs:
   package:
     if: >-
       github.repository == 'NhatThai2109/gaptrace' &&
-      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/automate/a01-redeploy')
+      github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -48,7 +53,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - name: Compare release bytes before requesting the approved deployment
-        if: inputs.rebuild || github.event_name == 'push'
+        if: github.event_name == 'workflow_dispatch' && inputs.rebuild
         working-directory: dist/rehearsal
         run: |
           echo 'ab87bded2ac01a24800c319aaeaa85ebd48d2a7231fce54acf4eacaf6983ae2d  ../../docs/evidence/s01/release.sha256' | sha256sum -c -
@@ -61,8 +66,8 @@ jobs:
     needs: package
     if: >-
       github.actor == github.repository_owner && github.triggering_actor == github.repository_owner &&
-      ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.rebuild) ||
-       (github.event_name == 'push' && github.ref == 'refs/heads/automate/a01-redeploy' && github.run_attempt == '1'))
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.rebuild &&
+      github.run_attempt == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 7
     permissions:
