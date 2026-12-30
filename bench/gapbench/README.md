@@ -38,6 +38,55 @@ The [first commit](https://github.com/NhatThai2109/gaptrace/commit/605bbf9a860f5
 - **Exact pattern** credits only the planted one of duplicate, formatting, category filter, time, factor, sign and rounding. The baseline makes no pattern claims, so its pattern precision is undefined. Its location labels are scored in full. A wrong pattern is a false explanation. Missing a planted pattern is a miss, even when the row is correctly flagged.
 - **Primary labels** include generic changes, one-sided locations, abstentions and clean rows. All 336 GapTrace holdout abstentions correspond to planted ambiguity. The review result cannot establish correct pairings or justified explanations on its own.
 
+## What the worksheet shows
+
+**The worksheet includes matched entries with warnings.** The [worker](../../apps/web/src/worker.ts) includes an entry under **Needs review only** if its primary label differs from `matched` **or** it has an entry-specific note. A repeated-key warning can therefore expand the list even when the amounts match. The predeclared review flag above deliberately scored primary labels only. The following additional assessment was performed after scoring. The original results are unchanged.
+
+| Filter projection onto source rows | Affected rows found | Matched rows also shown | Total shown | Row precision | Row recall | Amount precision | Amount recall |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Development | 1,038 | 112 | 1,150 | 90.26% | 100.00% | 98.87% | 100.00% |
+| Holdout | 6,041 | 672 | 6,713 | **89.99%** | **100.00%** | **99.12%** | **100.00%** |
+
+On holdout the screen by raw key has higher row precision (93.21%) than this broader list, while finding fewer affected rows (87.29% recall). The 672 additional rows came from recurring lines (288), replayed postings (192), credit and replay (96) and second sales (96). These rows are economically matched, although inspecting a repeated ID may still be reasonable. The number 672 also happens to equal the count of zero-value holdout rows. The two sets differ.
+
+The screen counts entries. The table projects those entries onto individual source positions to make the denominators comparable. It applies the worker predicate to the same configured ledgers. It does not claim 1,584 browser sessions. Run the following separate check after installation at the repository root.
+
+```sh
+node --input-type=module <<'JS'
+import { runnerImport } from "vite";
+const { module: { frozen, inspect } } = await runnerImport("./bench/gapbench/evaluate.ts");
+const { module: { percentage } } = await runnerImport("./bench/gapbench/score.ts");
+for (const [split, cases] of Object.entries(frozen())) {
+  let shown = 0, hits = 0, needed = 0;
+  let shownWeight = 0n, hitWeight = 0n, neededWeight = 0n;
+  const extras = {};
+  for (const item of cases) {
+    const { ledger, rows } = inspect(item);
+    const notes = new Set(ledger.warnings.filter(w => "entry" in w).map(w => w.entry));
+    for (const r of rows) {
+      const affected = r.truth !== "matched";
+      const weight = r.cents < 0n ? -r.cents : r.cents;
+      if (affected) {
+        needed++;
+        neededWeight += weight;
+      }
+      const entry = ledger[r.side].assignment[r.row - 1];
+      if (r.gaptrace === "matched" && !notes.has(entry)) continue;
+      shown++;
+      shownWeight += weight;
+      if (affected) {
+        hits++;
+        hitWeight += weight;
+      } else extras[r.name] = (extras[r.name] ?? 0) + 1;
+    }
+  }
+  console.log(split, { shown, hits, needed, extras },
+    percentage(hits, shown), percentage(hits, needed),
+    percentage(hitWeight, shownWeight), percentage(hitWeight, neededWeight));
+}
+JS
+```
+
 ## Where the methods fail
 
 - **A useful baseline.** Counts and sums found 5,273 of 6,041 positive holdout rows. They missed 768 and flagged 384 clean rows. On the [separate TradePulse sample](../../docs/promotion-claims.md), the [sanity test](../../tests/gapbench.test.ts) confirms the screen flags both E01 and E02. A shared E01 is also flagged. The sample contributes no benchmark rows.

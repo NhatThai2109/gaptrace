@@ -8,14 +8,17 @@
 
 ## GapBench
 
-**Use the flagged rows to investigate. Ask for source evidence before acting on a cause.** On 1,584 held-out comparisons GapTrace flagged 6,041 of 6,041 affected rows without flagging a clean one. It correctly named the planted pattern on **2,672 of 3,704 pattern predictions**. The high flag score and much lower explanation score answer different questions.
+**Use the flagged rows to investigate. Ask for source evidence before acting on a cause.** On 1,584 held-out comparisons the configured ledger marked all 6,041 affected rows with a non-matched primary label. The broader worksheet filter includes 672 additional matched rows with warnings. The engine correctly named the planted pattern on **2,672 of 3,704 pattern predictions**. The high flag score and much lower explanation score answer different questions.
 
 | Holdout assessment | Row precision | Row recall | Amount precision | Amount recall |
 |---|---:|---:|---:|---:|
 | Raw key counts and sums · needs review | 93.21% | 87.29% | 99.53% | 98.60% |
-| Configured GapTrace · needs review | 100.00% | 100.00% | 100.00% | 100.00% |
+| GapTrace · primary label only | 100.00% | 100.00% | 100.00% | 100.00% |
+| GapTrace · worksheet filter with warnings | **89.99%** | **100.00%** | 99.12% | 100.00% |
 | Raw key counts and sums · exact pattern | — | 0.00% | — | 0.00% |
 | Configured GapTrace · exact pattern | **72.14%** | **71.96%** | **97.93%** | **42.02%** |
+
+The worksheet filter row is a [separate post-score check](../bench/gapbench/README.md#what-the-worksheet-shows). It applies the worker's warning rule to all scored entries and counts their source rows. On this measure, the baseline has higher precision and lower recall. The original [primary-label metric](../bench/gapbench/protocol.md#scoring) excludes notes.
 
 The baseline flags both discrepancies in the separate public TradePulse example. It makes no pattern predictions, so pattern precision is undefined. GapTrace uses extra context, normalization and one-cent tolerance. The [full tables](../bench/gapbench/README.md#holdout-results) give both methods and splits for all twelve labels. The [frozen protocol](../bench/gapbench/protocol.md) gives every physical source row one vote, then separately weights it by absolute source cents. Of 16,829 holdout rows, 672 have zero amount. Their votes remain in row metrics.
 

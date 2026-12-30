@@ -74,7 +74,7 @@ Try [three operations together](fixtures/repairs/README.md) to reverse a sign, c
 
 ## How often is the suggested cause right?
 
-[GapBench](bench/gapbench/README.md) scores two questions separately. On 1,584 held-out synthetic comparisons, the raw key baseline flagged 5,273 of 6,041 rows needing investigation. GapTrace flagged all 6,041. For the seven specific patterns, GapTrace achieved **72.14% precision and 71.96% recall by row**. Weighted by absolute source amount those figures were **97.93% and 42.02%**. Large unit conversions dominated the weighting.
+[GapBench](bench/gapbench/README.md) scores two questions separately. On 1,584 held-out synthetic comparisons, the raw key baseline flagged 5,273 of 6,041 rows needing investigation. GapTrace marked all 6,041 with non-matched primary labels. Its [review filter](bench/gapbench/README.md#what-the-worksheet-shows) includes another 672 matched rows with warnings. Counting these, the filter reached 89.99% row precision versus 93.21% for the baseline. For the seven specific patterns, GapTrace achieved **72.14% precision and 71.96% recall by row**. Weighted by absolute source amount those figures were **97.93% and 42.02%**. Large unit conversions dominated the weighting.
 
 All 1,032 pattern claims in the deliberately misleading family were wrong. In [one replay](bench/gapbench/README.md), a valid second sale looked like a duplicate. Ask for a transaction identifier before acting on a proposed removal. See [the full tables](bench/gapbench/README.md#holdout-results) and [scope limits](docs/04-test.md#gapbench). These results describe this generator and configuration only.
 
