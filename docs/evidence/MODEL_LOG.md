@@ -1,6 +1,6 @@
 # Codex work log
 
-All entries below are from 27 December 2026. Usage and remaining allowance are unknown. The lead picker showed GPT-6.3-Astra with Ultra. Lead execution metadata is unverified. The helper columns record explicit model and effort requests accepted by Codex. Each helper read its role file manually, used a bounded prompt, and returned its role name or instruction limit. Orca's automatic discovery of these files remains unverified.
+The opening table covers 27 December 2026. Later entries carry their own dates. Usage is unknown unless a session reported it. Remaining allowance is unknown. The lead picker showed GPT-6.3-Astra with Ultra. Lead execution metadata is unverified. The helper columns record explicit model and effort requests accepted by Codex. Each helper read its role file manually, used a bounded prompt, and returned its role name or instruction limit. Orca's automatic discovery of these files remains unverified.
 
 | Task | Role | Model · effort | Why this fit | Result, corrections and value | Related evidence |
 |---|---|---|---|---|---|

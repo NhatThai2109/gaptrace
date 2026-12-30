@@ -2,7 +2,7 @@
 
 **30 December 2026 · [R01](https://github.com/NhatThai2109/gaptrace/issues/22)**
 
-Two valid-looking policy passes were wrong. A reporting-period explanation also survived evidence that should have ruled it out. All three high-severity findings are corrected on the [review branch](https://github.com/NhatThai2109/gaptrace/compare/6d7a8c1353817d5cc9ab21572fb269af88c65298...review/r01-independent). The [published worksheet](evidence/B17.md#published-revision) still runs B17. In particular, recheck masks manually after leaving the sample on that build.
+Two valid-looking policy passes were wrong. A reporting-period explanation also survived evidence that should have ruled it out. All three high-severity findings are corrected on the [review branch](https://github.com/NhatThai2109/gaptrace/compare/6d7a8c1353817d5cc9ab21572fb269af88c65298...review/r01-independent). At review time, [B17](evidence/B17.md#published-revision) still required manual mask checks after leaving the sample. [The subsequent v1.0.0 publication](evidence/S01.md#published-release) includes these fixes.
 
 ## Scope and independence
 

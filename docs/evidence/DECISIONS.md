@@ -200,3 +200,9 @@ The owner approved A02 and separately authorized a retained, free [required chec
 Hold A, the contract, amounts and workflow constant. Change a single event ID between the two candidates so that a zero net conceals a duplicate pattern and a missing reference. Verify the exact file diff and check outcomes as well as GitHub's merge decision. The controlled demonstration cannot establish independent reviewer approval or prevent every possible change to a PR's workflow.
 
 The owner creates any [weekly task](../weekly-maintenance.md). Suggest Monday at 09:00 Vietnam time after the proposed dependency report. Use a manual read-only rehearsal and keep reports private. An unavailable alert source remains unknown. No new security integration, schedule, secret or cost was authorized.
+
+## 30 December 2026 · F01 submission freeze
+
+The owner accepted Automate with GO for [F01](https://github.com/NhatThai2109/gaptrace/issues/27) and requested GPT-6.3-Astra Ultra. Freeze the product now. Keep the public [v1.0.0 release](S01.md#published-release) distinct from the [later automation](A02.md). The default branch still lacks the implementation. Link the full source by commit alongside the repository root. Keep the two demonstration PRs separate from the owner's merge sequence.
+
+Use the workshop rule of one calendar month for planning. Aim to submit by 26 January and keep 27 January for contingencies. The form's closing time and remaining questions are unknown. The owner enters personal fields and submits. The deferred [human trial](../../bench/trial/README.md) remains unmeasured.

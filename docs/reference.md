@@ -6,7 +6,7 @@
 
 Open the [public worksheet](https://nhatthai2109.github.io/gaptrace/) and choose **Try a sample**. Follow the waterfall from 230 to 355 and back to 230. Select **Duplicate copy** or **Only in A** to filter the entries. Open a key with Enter and press Escape to return. **Show all entries** restores the full list, including the matched credit. The data is synthetic. One display unit represents 1,000 VND.
 
-**Review build.** The local build includes the [R01 corrections](05-review.md). Check the [deployment record](evidence/STATUS.md). On the older B17 build, reselect masks after leaving the sample and check the source dates against the declared periods. Use the corrected local build for these cases.
+**Published version.** The [v1.0.0 deployment](evidence/S01.md#published-release) includes the [R01 corrections](05-review.md) to mask handling and reporting periods. The B17 captures below document the earlier Build milestone.
 
 The [signed-out check](evidence/B17.md) covers the sample, file imports, paste, [masking](#mask-columns), [certificate export](#issue-a-certificate) and [verification](#verify-a-certificate). The worksheet can also [simulate repairs](#simulate-repairs) on a copy. Run [policy checks](#check-a-reconciliation-policy) with the CLI. For a local worksheet, follow the [installation instructions](#check-the-workspace) and use `npm run preview`.
 

@@ -23,11 +23,11 @@ Have the worksheet and a terminal ready after [setup](#check-the-workspace). Tim
 
 The last step issues a fresh certificate, checks it with independent Python and alters temporary copies. It checks both mutations without a digest so the input and arithmetic checks must catch them. [Try the edits by hand](#verify-a-certificate).
 
-**Which version?** [Release notes](docs/release-notes.md) describe v1.0.0 and the [eight review corrections](docs/05-review.md). The [Ship issue](https://github.com/NhatThai2109/gaptrace/issues/24) records deployment and verification results. The older B17 site predates the fixes. Use the reviewed local build for the complete rehearsal and policy decisions.
+**Which version?** The [published worksheet](docs/evidence/S01.md#published-release) serves v1.0.0 with all [eight review corrections](docs/05-review.md). Use the tagged CLI for the policy decision. The [two demonstration PRs](docs/evidence/A02.md) show how a later workflow uses this release.
 
 ## Check the workspace
 
-Use a POSIX shell, Git, [Node.js 22.17.1](.nvmrc), npm 10.9+ and Python 3.11+ as `python3`. Install Google Chrome for the automated browser rehearsal and full tests. No API key, account or global GapTrace install is needed. The commands use the v1.0.0 release tag. For a pre-release checkout use `ship/s01-release` in its place.
+Use a POSIX shell, Git, [Node.js 22.17.1](.nvmrc), npm 10.9+ and Python 3.11+ as `python3`. Install Google Chrome for the automated browser rehearsal and full tests. No API key, account or global GapTrace install is needed. The commands use the v1.0.0 release tag.
 
 ```sh
 git clone --branch v1.0.0 --single-branch https://github.com/NhatThai2109/gaptrace.git
@@ -112,6 +112,6 @@ Confirm comparable units. The worksheet and `run` use one key and one measure pe
 
 ## How Codex was used
 
-The owner chose the problem, approved stage boundaries and directed a solo Codex build. Codex explored adversarial examples, implemented the shared engine and tests, and used an isolated session for the independent verifier. Fresh reviewers found two false policy passes and an unsupported cutoff. [Corrections](docs/05-review.md) · [Stage record](docs/evidence/STAGES.md) · [Model choices and limits](docs/evidence/MODEL_LOG.md) · [Capability evidence](docs/evidence/CAPABILITIES.md)
+One participant chose the problem, set the scope and approved each stage. Codex built the engine and tests with scoped coding, audit and QA helpers. The lead integrated and committed the changes. Standalone Codex CLI sessions built and corrected the [independent verifier](docs/evidence/B14.md) in isolation. Fresh Codex reviewers found two false policy passes and an unsupported cutoff. [Corrections](docs/05-review.md) · [Stage record](docs/evidence/STAGES.md) · [Model choices and limits](docs/evidence/MODEL_LOG.md) · [Capability evidence](docs/evidence/CAPABILITIES.md)
 
 [Passing and blocked PRs](docs/evidence/A02.md) · [Automation guide](docs/automation.md) · [Contributing](CONTRIBUTING.md) · [Change log](CHANGELOG.md) · [MIT license](LICENSE) · [Public data attribution](bench/ons/README.md)

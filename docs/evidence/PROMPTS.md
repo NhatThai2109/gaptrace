@@ -56,3 +56,9 @@ These are edited English summaries of the original requests. Personal fields, ac
 - Challenge every ledger invariant with synthetic records in scratch storage. Report the smallest counterexample and the limits of each check.
 - Inspect the individual changes behind #46, #47 and #48 in a separate fresh context. Replay findings against the proposed corrections.
 - Check each distinct product revision in a clean worktree. Separate early results from the final suite.
+
+## F01 · Final submission
+
+Owner direction, translated and shortened. Proceed with F01 using GPT-6.3-Astra Ultra. The [submission brief](../CHALLENGE_BRIEF.md#9-final-check-before-i-submit) calls for a strict score, public checks, a short evidence pack, two summaries and a two-minute demonstration ending in rejection of an edited certificate. Leave personal fields and submission to the owner.
+
+Two fresh Codex contexts reviewed the same [frozen product](https://github.com/NhatThai2109/gaptrace/commit/49c12568eeb0c11d6b4a185decb30f491d768ce8). One scored five criteria and identified low-cost fixes. The other compared the model and capability claims with the recorded artifacts. Neither edited the repository.
