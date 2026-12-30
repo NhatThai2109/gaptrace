@@ -1,0 +1,20 @@
+version: 1
+owner: example-reviewers
+scale: 2
+tolerance: "0.00"
+sources:
+  a: {file: a.csv, delimiter: comma, decimal: dot, group: none, keys: [event_id], measure: amount}
+  b: {file: b.csv, delimiter: comma, decimal: dot, group: none, keys: [event_id], measure: amount}
+limits:
+  - cause: changed
+    maxGross: "5.00"
+    maxEntries: 1
+exceptions:
+  - owner: example-reviewers
+    reason: Allow the synthetic A01 increase for the expiry boundary test.
+    cause: changed
+    maxAmount: "5.00"
+    expires: "2027-01-15"
+    hashA: "f776c51ee78c2df997ed6c9569b7eb2217947e9dc56382daa1dfd5ba7318ce46"
+    hashB: "e77956d2eea8952a82b07cf3fbe5008cd67b495c59759357decf3a4b3b5b1bff"
+    entry: 1

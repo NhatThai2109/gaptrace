@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__HASH__'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Two timed comparisons · GapTrace</title>
+<style>
+*{box-sizing:border-box}
+:root{font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#142c49;background:#f0f5f8}
+body{margin:0}
+main{max-width:970px;padding:5vh 24px;margin:auto}
+header,.files,.clock{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:24px}
+header strong{letter-spacing:-.04em;font-size:23px;display:flex;align-items:center;gap:10px}
+small,.note{font-size:15px;color:#465d74}
+article+.note{margin-top:18px}
+article{background:white;border:1px solid #cbd8e3;border-radius:18px;display:grid;grid-template-columns:minmax(0,1fr) 290px;overflow:hidden}
+section,aside{padding:clamp(22px,4vw,42px)}
+aside{background:#eaf6f4;padding-inline:25px}
+h1{font-size:clamp(31px,4.5vw,43px);line-height:1.1;letter-spacing:-.042em;margin:0 0 20px;text-wrap:balance}
+h2{font-size:20px;line-height:1.3;margin:22px 0 12px}
+p{margin:0 0 18px}
+.clock{display:block;margin:0 0 23px;padding:0 0 18px;border-bottom:1px solid #b7d6d1}
+.clock span{display:block;font:500 36px/1.3 Menlo,Consolas,monospace;letter-spacing:-.05em;margin-top:6px}
+.clock[data-active]{color:#00655e}
+button,a{font:inherit;font-weight:600;display:inline-block;padding:12px 19px;text-decoration:none;border-radius:9px;cursor:pointer}
+button{background:#006b65;border:0;color:white;margin:8px 0}
+a{background:#eaf6f4;color:#005b56}
+button:hover,a:hover{background:#00544f;color:white}
+:focus-visible{outline:3px solid #1559ae;outline-offset:3px}
+label{display:block;font-weight:600;margin:15px 0 5px}
+input{font:inherit;font-variant-numeric:tabular-nums;border:1px solid #778da2;padding:10px;width:100%;border-radius:6px;background:white;color:inherit}
+[hidden]{display:none}
+summary{cursor:pointer;text-decoration:underline}
+#recap{overflow-wrap:anywhere}
+#recap pre{font-size:15px;white-space:pre-wrap}
+@media(max-width:730px){
+main{padding:18px 12px}article{display:flex;flex-direction:column}aside{order:-1;display:flex;gap:12px;padding:16px 20px}
+aside p{display:none}.clock{flex:1;min-width:0;margin:0;padding:0;border:0;font-size:14px}
+.clock span{font-size:clamp(19px,5.7vw,28px)}
+section{padding:22px}header{margin-bottom:15px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><strong><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#006b65"/><path d="M6 10h9v12h11M6 16h5m9 0h6" stroke="white" stroke-width="3"/></svg>GapTrace</strong><small>Local timing sheet</small></header>
+<article>
+<section>
+<h1 tabindex="-1">Reconcile two exports</h1>
+<p id="goal">Find the net difference <strong>B minus A</strong> and every ID whose total differs. Sum repeated IDs together. An ID missing from a file contributes zero on that side.</p>
+<div id="intro">
+<h2>First, use a spreadsheet</h2>
+<p>Open a blank workbook. Use only spreadsheet tools. Next, use GapTrace on a different pair. Have both tools ready before you start.</p>
+</div>
+<div id="ready">
+<p class="note">The clock starts when the files appear and stops at your first submission. Include download and import time. Keep this tab open. Reloading discards the session.</p>
+<button id="start" type="button">Start spreadsheet task</button>
+</div>
+<form hidden autocomplete="off">
+<div class="files"><span id="left"></span><span id="right"></span></div>
+<label for="gap">Net difference</label>
+<input id="gap" required placeholder="0.00" aria-describedby="format" pattern="[+−\-]?[0-9]+([.,][0-9]{1,2})?">
+<small id="format">Use a decimal point or comma and no thousands separator.</small>
+<label for="keys">IDs with different totals</label>
+<input id="keys" required placeholder="Separate IDs with a space or comma" pattern="[A-Za-z0-9]+([, ]+[A-Za-z0-9]+)*">
+<p class="note">Enter each ID once. Your first answer is final.</p>
+<button type="submit">Submit and stop clock</button>
+</form>
+<div id="recap" hidden>
+<p id="outcomes"></p>
+<p>Keep both attempts, including any mistakes. The result file contains only a random task seed, method, elapsed milliseconds and correctness for each answer.</p>
+<div id="save"></div>
+<details><summary>View result data</summary><pre></pre></details>
+</div>
+</section>
+<aside aria-label="Elapsed times">
+<div class="clock" data-active><strong>1. Spreadsheet</strong><span>00:00.0</span></div>
+<div class="clock"><strong>2. GapTrace</strong><span>Waiting</span></div>
+<p class="note">Two file pairs, 51 rows per file. Only the current pair is available.</p>
+</aside>
+</article>
+<p class="note">Synthetic data only. Nothing is sent or stored automatically. Close this page to withdraw. Downloads stay on your device.</p>
+</main>
+<script type="module">__SCRIPT__</script>
+</body>
+</html>
