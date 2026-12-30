@@ -70,6 +70,27 @@ test("a late arrival inside both windows vetoes cutoff for the entire candidate 
   ).toBe(0n);
 });
 
+test("R01 a one-sided group cannot disappear from the global cutoff check", () => {
+  const b = `${header}y,${late},3`;
+  for (const at of [middle, early]) {
+    const a = `${header}x,${at},1\nx,${at},2`;
+    for (const [ledger, edge, cause] of [
+      [run(a, b, { windows }), 2, "only_b"],
+      [run(b, reverse(a), { windows: { a: utc, b: local } }), 1, "only_a"],
+    ] as const) {
+      expect(ledger).toMatchObject({ gap: 0n, gross: 6n, located: 3n, explained: 0n, unresolvedCount: 1 });
+      expect(ledger.entries[edge - 1]?.cause).toBe(cause);
+      expect(ledger.warnings).toContainEqual({ code: "cutoff_hint", entry: edge });
+      expect(ledger.warnings).toContainEqual({ code: "date_unverified", entry: 3 - edge });
+    }
+  }
+  // An isolated surplus is still a non-unique one-sided posting.
+  const x = `x,${middle},1`;
+  const copy = run(`${header}${x}\n${x}`, `${b}\n${x}`, { windows });
+  expect(copy.entries.map((e) => e.cause)).toEqual(["matched", "duplicate", "only_b"]);
+  expect(copy.explained).toBe(1n);
+});
+
 test("inclusive start, exclusive end, explicit offsets and fractions keep exact zero-net edges", () => {
   const b = `${header}y,${late},9`;
   for (const at of [early, "2026-11-01T06:59:59.999999999+07:00"]) {

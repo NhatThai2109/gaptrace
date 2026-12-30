@@ -80,7 +80,15 @@ export function applyDates(findings: Finding[], rows: Rows, maps: Maps, periods?
   let supported = Boolean(periods && dates.a.valid && dates.b.valid);
   for (const finding of findings) {
     const { entry, notes } = finding;
-    if (entry.cause !== "only_a" && entry.cause !== "only_b") continue;
+    if (entry.cause !== "only_a" && entry.cause !== "only_b") {
+      // Grouped remainders and surplus copies are still one-sided. They
+      // cannot satisfy the unique-key requirement for a global cutoff.
+      if (periods && (!entry.a.length || !entry.b.length)) {
+        supported = false;
+        notes.push("date_unverified");
+      }
+      continue;
+    }
     const side = entry.cause === "only_a" ? "a" : "b";
     const other = side === "a" ? "b" : "a";
     const t = dates[side].values[(entry[side][0] as number) - 1];
