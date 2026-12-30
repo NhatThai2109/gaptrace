@@ -1,0 +1,56 @@
+# Install under .github/workflows on the review branch. Accept exactly one
+# synthetic CSV change. The trusted contract and reference come from the base.
+name: GapTrace claim review
+
+on:
+  pull_request:
+    branches: [automate/a02-demo-base]
+
+permissions:
+  contents: read
+
+jobs:
+  claims:
+    name: GapTrace claim policy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: proposal
+          fetch-depth: 2 # Include both parents of GitHub's proposed merge.
+          persist-credentials: false
+          sparse-checkout: |
+            /fixtures/pr/claims.csv
+            /fixtures/certificate/v1/offset/gaptrace.yml
+            /fixtures/certificate/v1/offset/a.csv
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22.17.1"
+          package-manager-cache: false
+      - name: Stage the reviewed policy, reference and proposed claims
+        shell: bash
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          candidate=fixtures/pr/claims.csv
+          reference=fixtures/certificate/v1/offset
+          changed=$(git -C proposal diff --no-renames --name-only "$BASE" "$HEAD")
+          test "$changed" = "$candidate"
+          mkdir review
+          copy_blob() {
+            mode=$(git -C proposal ls-tree "$1" -- "$2" | cut -f1 -d' ')
+            test "$mode" = 100644
+            git -C proposal cat-file blob "$1:$2" > "review/$3"
+          }
+          copy_blob "$BASE" "$reference/gaptrace.yml" gaptrace.yml
+          copy_blob "$BASE" "$reference/a.csv" a.csv
+          copy_blob "$HEAD" "$candidate" b.csv
+      - name: Check the proposed claims
+        uses: NhatThai2109/gaptrace@15a8ecf8ab119527bc114a0797dee54219cbe271 # v1.0.0
+        with:
+          contract: review/gaptrace.yml
+          allow-exceptions: "false"
