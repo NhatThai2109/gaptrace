@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="638" viewBox="0 0 1024 638" role="img" aria-labelledby="title desc">
+<title id="title">GapTrace pattern precision and recall on the GapBench holdout</title>
+<desc id="desc">Paired bars show source rows in teal and absolute source amount in blue. Factor recall was 44.17% by row and 40.50% by amount. Detailed tables follow in the report.</desc>
+<rect width="1024" height="638" rx="16" fill="#fff"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#142C49" font-size="17" style="font-variant-numeric: tabular-nums">
+<text x="32" y="44" font-size="26" font-weight="bold">How often did the suggested pattern match the planted cause?</text>
+<text x="33" y="77" fill="#425970">GapBench holdout · 1,584 comparisons</text>
+<rect x="544" y="63" width="26" height="11" rx="3" fill="#006D61"/>
+<text x="579" y="76" font-size="17" font-weight="600" fill="#006D61" text-anchor="start">Source rows</text>
+<rect x="732" y="63" width="26" height="11" rx="3" fill="#3255AD"/>
+<text x="767" y="76" font-size="17" font-weight="600" fill="#3255AD" text-anchor="start">Absolute source amount</text>
+<text x="246" y="121" font-size="20" font-weight="700" fill="#142C49" text-anchor="start">Precision</text>
+<text x="246" y="145" font-size="14" font-weight="400" fill="#52697D" text-anchor="start">0%</text>
+<text x="376" y="145" font-size="14" font-weight="400" fill="#52697D" text-anchor="middle">50%</text>
+<text x="506" y="145" font-size="14" font-weight="400" fill="#52697D" text-anchor="end">100%</text>
+<text x="632" y="121" font-size="20" font-weight="700" fill="#142C49" text-anchor="start">Recall</text>
+<text x="632" y="145" font-size="14" font-weight="400" fill="#52697D" text-anchor="start">0%</text>
+<text x="762" y="145" font-size="14" font-weight="400" fill="#52697D" text-anchor="middle">50%</text>
+<text x="892" y="145" font-size="14" font-weight="400" fill="#52697D" text-anchor="end">100%</text>
+<text x="32" y="121" font-size="20" font-weight="700" fill="#142C49" text-anchor="start">Pattern</text>
+<text x="32" y="145" font-size="14" font-weight="400" fill="#52697D" text-anchor="start">By primary label</text>
+<rect x="15" y="156" width="994" height="54" rx="3" fill="#F6F9FA"/>
+<text x="32" y="188" font-size="18" font-weight="500" fill="#142C49" text-anchor="start">Unit factor</text>
+<rect x="246" y="166" width="260" height="11" rx="3" fill="#DEE7ED"/>
+<rect x="246" y="166" width="135.41" height="11" rx="3" fill="#006D61"/>
+<text x="594" y="177" font-size="16" font-weight="600" fill="#006D61" text-anchor="end">52.08%</text>
+<rect x="246" y="188" width="260" height="11" rx="3" fill="#DEE7ED"/>
+<rect x="246" y="188" width="259.51" height="11" rx="3" fill="#3255AD"/>
+<text x="594" y="199" font-size="16" font-weight="600" fill="#3255AD" text-anchor="end">99.81%</text>
+<rect x="632" y="166" width="260" height="11" rx="3" fill="#DEE7ED"/>
+<rect x="632" y="166" width="114.84" height="11" rx="3" fill="#006D61"/>
+<text x="980" y="177" font-size="16" font-weight="600" fill="#006D61" text-anchor="end">44.17%</text>
+<rect x="632" y="188" width="260" height="11" rx="3" fill="#DEE7ED"/>
+<rect x="632" y="188" width="105.3" height="11" rx="3" fill="#3255AD"/>
+<text x="980" y="199" font-size="16" font-weight="600" fill="#3255AD" text-anchor="end">40.50%</text>
+<text x="32" y="243" font-size="18" font-weight="500" fill="#142C49" text-anchor="start">Cutoff or time shift</text>
+<rect x="246" y="221" width="260" height="11" rx="3" fill="#DEE7ED"/>
+<rect x="246" y="221" width="260.0" height="11" rx="3" fill="#006D61"/>
+<text x="594" y="232" font-size="16" font-weight="600" fill="#006D61" text-anchor="end">100.00%</text>
+<rect x="246" y="243" width="260" height="11" rx="3" fill="#DEE7ED"/>
+<rect x="246" y="243" width="260.0" height="11" rx="3" fill="#3255AD"/>
+<text x="594" y="254" font-size="16" font-weight="600" fill="#3255AD" text-anchor="end">100.00%</text>
+<rect x="632" y="221" width="260" height="11" rx="3" fill="#DEE7ED"/>
+<rect x="632" y="221" width="164.76" height="11" rx="3" fill="#006D61"/>
+<text x="980" y="232" font-size="16" font-weight="600" fill="#006D61" text-anchor="end">63.37%</text>
+<rect x="632" y="243" width="260" height="11" rx="3" fill="#DEE7ED"/>
+<rect x="632" y="243" width="166.69" height="11" rx="3" fill="#3255AD"/>
+<text x="980" y="254" font-size="16" font-weight="600" fill="#3255AD" text-anchor="end">64.11%</text>
+<rect x="15" y="266" width="994" height="54" rx="3" fill="#F6F9FA"/>
+<text x="32" y="298" font-size="18" font-weight="500" fill="#142C49" text-anchor="start">Category filter</text>
+<rect x="246" y="276" width="260" height="11" rx="3" fill="#DEE7ED"/>
+<rect x="246" y="276" width="175.71" height="11" rx="3" fill="#006D61"/>
+<text x="594" y="287" font-size="16" font-weight="600" fill="#006D61" text-anchor="end">67.58%</text>
+<rect x="246" y="298" width="260" height="11" rx="3" fill="#DEE7ED"/>
+<rect x="246" y="298" width="173.99" height="11" rx="3" fill="#3255AD"/>
+<text x="594" y="309" font-size="16" font-weight="600" fill="#3255AD" text-anchor="end">66.92%</text>
+<rect x="632" y="276" width="260" height="11" rx="3" fill="#DEE7ED"/>
+<rect x="632" y="276" width="225.21" height="11" rx="3" fill="#006D61"/>
+<text x="980" y="287" font-size="16" font-weight="600" fill="#006D61" text-anchor="end">86.62%</text>
+<rect x="632" y="298" width="260" height="11" rx="3" fill="#DEE7ED"/>
+<rect x="632" y="298" width="222.3" height="11" rx="3" fill="#3255AD"/>
+<text x="980" y="309" font-size="16" font-weight="600" fill="#3255AD" text-anchor="end">85.50%</text>
+<text x="32" y="353" font-size="18" font-weight="500" fill="#142C49" text-anchor="start">Rounding</text>
+<rect x="246" y="331" width="260" height="11" rx="3" fill="#DEE7ED"/>
+<rect x="246" y="331" width="195.0" height="11" rx="3" fill="#006D61"/>
+<text x="594" y="342" font-size="16" font-weight="600" fill="#006D61" text-anchor="end">75.00%</text>
+<rect x="246" y="353" width="260" height="11" rx="3" fill="#DEE7ED"/>
+<rect x="246" y="353" width="114.66" height="11" rx="3" fill="#3255AD"/>
+<text x="594" y="364" font-size="16" font-weight="600" fill="#3255AD" text-anchor="end">44.10%</text>
+<rect x="632" y="331" width="260" height="11" rx="3" fill="#DEE7ED"/>
+<rect x="632" y="331" width="260.0" height="11" rx="3" fill="#006D61"/>
+<text x="980" y="342" font-size="16" font-weight="600" fill="#006D61" text-anchor="end">100.00%</text>
+<rect x="632" y="353" width="260" height="11" rx="3" fill="#DEE7ED"/>
+<rect x="632" y="353" width="260.0" height="11" rx="3" fill="#3255AD"/>
+<text x="980" y="364" font-size="16" font-weight="600" fill="#3255AD" text-anchor="end">100.00%</text>
+<rect x="15" y="376" width="994" height="54" rx="3" fill="#F6F9FA"/>
+<text x="32" y="408" font-size="18" font-weight="500" fill="#142C49" text-anchor="start">Duplicate</text>
+<rect x="246" y="386" width="260" height="11" rx="3" fill="#DEE7ED"/>
+<rect x="246" y="386" width="195.0" height="11" rx="3" fill="#006D61"/>
+<text x="594" y="397" font-size="16" font-weight="600" fill="#006D61" text-anchor="end">75.00%</text>
+<rect x="246" y="408" width="260" height="11" rx="3" fill="#DEE7ED"/>
+<rect x="246" y="408" width="180.99" height="11" rx="3" fill="#3255AD"/>
+<text x="594" y="419" font-size="16" font-weight="600" fill="#3255AD" text-anchor="end">69.61%</text>
+<rect x="632" y="386" width="260" height="11" rx="3" fill="#DEE7ED"/>
+<rect x="632" y="386" width="260.0" height="11" rx="3" fill="#006D61"/>
+<text x="980" y="397" font-size="16" font-weight="600" fill="#006D61" text-anchor="end">100.00%</text>
+<rect x="632" y="408" width="260" height="11" rx="3" fill="#DEE7ED"/>
+<rect x="632" y="408" width="260.0" height="11" rx="3" fill="#3255AD"/>
+<text x="980" y="419" font-size="16" font-weight="600" fill="#3255AD" text-anchor="end">100.00%</text>
+<text x="32" y="463" font-size="18" font-weight="500" fill="#142C49" text-anchor="start">Sign reversal</text>
+<rect x="246" y="441" width="260" height="11" rx="3" fill="#DEE7ED"/>
+<rect x="246" y="441" width="195.0" height="11" rx="3" fill="#006D61"/>
+<text x="594" y="452" font-size="16" font-weight="600" fill="#006D61" text-anchor="end">75.00%</text>
+<rect x="246" y="463" width="260" height="11" rx="3" fill="#DEE7ED"/>
+<rect x="246" y="463" width="250.61" height="11" rx="3" fill="#3255AD"/>
+<text x="594" y="474" font-size="16" font-weight="600" fill="#3255AD" text-anchor="end">96.39%</text>
+<rect x="632" y="441" width="260" height="11" rx="3" fill="#DEE7ED"/>
+<rect x="632" y="441" width="260.0" height="11" rx="3" fill="#006D61"/>
+<text x="980" y="452" font-size="16" font-weight="600" fill="#006D61" text-anchor="end">100.00%</text>
+<rect x="632" y="463" width="260" height="11" rx="3" fill="#DEE7ED"/>
+<rect x="632" y="463" width="260.0" height="11" rx="3" fill="#3255AD"/>
+<text x="980" y="474" font-size="16" font-weight="600" fill="#3255AD" text-anchor="end">100.00%</text>
+<rect x="15" y="486" width="994" height="54" rx="3" fill="#F6F9FA"/>
+<text x="32" y="518" font-size="18" font-weight="500" fill="#142C49" text-anchor="start">Key format</text>
+<rect x="246" y="496" width="260" height="11" rx="3" fill="#DEE7ED"/>
+<rect x="246" y="496" width="208.0" height="11" rx="3" fill="#006D61"/>
+<text x="594" y="507" font-size="16" font-weight="600" fill="#006D61" text-anchor="end">80.00%</text>
+<rect x="246" y="518" width="260" height="11" rx="3" fill="#DEE7ED"/>
+<rect x="246" y="518" width="199.6" height="11" rx="3" fill="#3255AD"/>
+<text x="594" y="529" font-size="16" font-weight="600" fill="#3255AD" text-anchor="end">76.77%</text>
+<rect x="632" y="496" width="260" height="11" rx="3" fill="#DEE7ED"/>
+<rect x="632" y="496" width="260.0" height="11" rx="3" fill="#006D61"/>
+<text x="980" y="507" font-size="16" font-weight="600" fill="#006D61" text-anchor="end">100.00%</text>
+<rect x="632" y="518" width="260" height="11" rx="3" fill="#DEE7ED"/>
+<rect x="632" y="518" width="260.0" height="11" rx="3" fill="#3255AD"/>
+<text x="980" y="529" font-size="16" font-weight="600" fill="#3255AD" text-anchor="end">100.00%</text>
+<rect x="15" y="541" width="994" height="54" rx="3" fill="#EEF4F6"/>
+<text x="32" y="573" font-size="18" font-weight="700" fill="#142C49" text-anchor="start">All patterns</text>
+<rect x="246" y="551" width="260" height="11" rx="3" fill="#DEE7ED"/>
+<rect x="246" y="551" width="187.56" height="11" rx="3" fill="#006D61"/>
+<text x="594" y="562" font-size="16" font-weight="600" fill="#006D61" text-anchor="end">72.14%</text>
+<rect x="246" y="573" width="260" height="11" rx="3" fill="#DEE7ED"/>
+<rect x="246" y="573" width="254.62" height="11" rx="3" fill="#3255AD"/>
+<text x="594" y="584" font-size="16" font-weight="600" fill="#3255AD" text-anchor="end">97.93%</text>
+<rect x="632" y="551" width="260" height="11" rx="3" fill="#DEE7ED"/>
+<rect x="632" y="551" width="187.1" height="11" rx="3" fill="#006D61"/>
+<text x="980" y="562" font-size="16" font-weight="600" fill="#006D61" text-anchor="end">71.96%</text>
+<rect x="632" y="573" width="260" height="11" rx="3" fill="#DEE7ED"/>
+<rect x="632" y="573" width="109.25" height="11" rx="3" fill="#3255AD"/>
+<text x="980" y="584" font-size="16" font-weight="600" fill="#3255AD" text-anchor="end">42.02%</text>
+<text x="32" y="620" font-size="16" font-weight="400" fill="#425970" text-anchor="start">Each source position counts once. Amounts use absolute cents on both sides. Zero amounts carry row weight only.</text>
+</g>
+</svg>

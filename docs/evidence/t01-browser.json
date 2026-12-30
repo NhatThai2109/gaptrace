@@ -1,0 +1,148 @@
+{
+  "node": "v22.17.1",
+  "platform": "darwin",
+  "kernel": "24.6.0",
+  "arch": "arm64",
+  "cpu": "Apple M4",
+  "logicalCpus": 10,
+  "ramBytes": 17179869184,
+  "indexSha256": "8770ddba0ddd1053ce259db084639091eaca579986b416f733ab97ffaea8c56e",
+  "results": [
+    {
+      "rowsPerSide": 10000,
+      "a": {
+        "bytes": 402017,
+        "sha256": "17eab5bbf6095e0e187f872c42bedddd7aaf4bea5dea0458528a7842ebbe102e"
+      },
+      "b": {
+        "bytes": 402090,
+        "sha256": "ae0be4818c4768bfb2d5bd8c98e780d3c992c8f58532e766a259524b4a07df48"
+      },
+      "expected": {
+        "totals": [
+          "13,927,164.92",
+          "13,640,371.44"
+        ],
+        "metrics": [
+          "−286,793.48",
+          "772,876.00",
+          "772,876.00",
+          "579,672.00",
+          "0"
+        ],
+        "page": "1–20 of 10100"
+      },
+      "chrome": "159.0.8154.113",
+      "samples": [
+        {
+          "run": "cold",
+          "reviewMs": 130.6,
+          "compareMs": 52.4,
+          "totalMs": 183
+        },
+        {
+          "run": "warm-1",
+          "reviewMs": 122.6,
+          "compareMs": 39.9,
+          "totalMs": 162.5
+        },
+        {
+          "run": "warm-2",
+          "reviewMs": 123.7,
+          "compareMs": 55.9,
+          "totalMs": 179.6
+        },
+        {
+          "run": "warm-3",
+          "reviewMs": 124.3,
+          "compareMs": 53.1,
+          "totalMs": 177.4
+        },
+        {
+          "run": "warm-4",
+          "reviewMs": 126,
+          "compareMs": 52.6,
+          "totalMs": 178.6
+        },
+        {
+          "run": "warm-5",
+          "reviewMs": 130.2,
+          "compareMs": 48.3,
+          "totalMs": 178.5
+        }
+      ],
+      "warmMedianMs": 178.5,
+      "localWorkerScripts": 5,
+      "requests": 0,
+      "errors": 0
+    },
+    {
+      "rowsPerSide": 100000,
+      "a": {
+        "bytes": 4215175,
+        "sha256": "13b4aa114ab019823c9e8369ac28b975396da7eac409098290dcf4e7f360438c"
+      },
+      "b": {
+        "bytes": 4215889,
+        "sha256": "2dbbab7266bdd1c079b389f1fb1965f93a17687b80b5b41499fd0c22fdfd7f59"
+      },
+      "expected": {
+        "totals": [
+          "1,328,568,729.10",
+          "1,302,053,831.84"
+        ],
+        "metrics": [
+          "−26,514,897.26",
+          "74,328,760.00",
+          "74,328,760.00",
+          "55,746,720.00",
+          "0"
+        ],
+        "page": "1–20 of 101000"
+      },
+      "chrome": "159.0.8154.113",
+      "samples": [
+        {
+          "run": "cold",
+          "reviewMs": 373.5,
+          "compareMs": 191.5,
+          "totalMs": 565
+        },
+        {
+          "run": "warm-1",
+          "reviewMs": 349.1,
+          "compareMs": 185.8,
+          "totalMs": 534.9
+        },
+        {
+          "run": "warm-2",
+          "reviewMs": 354.7,
+          "compareMs": 190.4,
+          "totalMs": 545.1
+        },
+        {
+          "run": "warm-3",
+          "reviewMs": 342,
+          "compareMs": 194.3,
+          "totalMs": 536.3
+        },
+        {
+          "run": "warm-4",
+          "reviewMs": 356.1,
+          "compareMs": 178.1,
+          "totalMs": 534.2
+        },
+        {
+          "run": "warm-5",
+          "reviewMs": 352.7,
+          "compareMs": 177.6,
+          "totalMs": 530.3
+        }
+      ],
+      "warmMedianMs": 534.9,
+      "localWorkerScripts": 5,
+      "requests": 0,
+      "errors": 0
+    }
+  ]
+}

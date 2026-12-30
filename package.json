@@ -1,0 +1,43 @@
+{
+  "name": "gaptrace",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0 || >=26.0.0",
+    "npm": ">=10.9"
+  },
+  "packageManager": "npm@11.10.1",
+  "scripts": {
+    "lint": "biome lint --error-on-warnings apps packages scripts tests bench vitest.config.ts && node scripts/check-engine.mjs",
+    "typecheck": "tsc -p packages/engine && tsc -p apps/cli && tsc -p apps/web/tsconfig.worker.json && tsc -p apps/web && tsc -p tests",
+    "test": "vitest run",
+    "test:verifier": "node scripts/test-verifier.mjs",
+    "test:action": "node --test scripts/policy-action.test.mjs",
+    "test:boundary": "node --test scripts/check-engine.test.mjs",
+    "build": "npm run build -w @gaptrace/cli && npm run build -w @gaptrace/web",
+    "check": "npm run lint && npm run typecheck && npm run test:boundary && npm test && npm run test:verifier && npm run build && npm run smoke && npm run test:action && npm run test:browser && npm run test:trial",
+    "smoke": "node --test scripts/smoke.test.mjs",
+    "test:browser": "node --test scripts/browser.test.mjs",
+    "gapbench": "node bench/gapbench/run.mjs",
+    "trial": "node bench/trial/build.mjs",
+    "test:trial": "node --test bench/trial/*.test.mjs",
+    "measure": "node scripts/measure.mjs",
+    "preview": "npm run preview -w @gaptrace/web"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@biomejs/biome": "2.6.12",
+    "@types/node": "22.20.8",
+    "ajv": "8.21.0",
+    "fast-check": "5.0.1",
+    "playwright": "1.64.1",
+    "typescript": "6.0.3",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}

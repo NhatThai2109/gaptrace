@@ -1,0 +1,58 @@
+name: S01 release provenance
+
+on:
+  push:
+    branches: [ship/s01-release]
+    tags: [v1.0.0]
+
+permissions: {}
+
+jobs:
+  package:
+    if: github.repository == 'NhatThai2109/gaptrace'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm install --global npm@11.10.1 --ignore-scripts --no-audit --no-fund
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build and exercise the extracted distributions
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(node -p 'require("./package.json").version')" = 1.0.0
+          python3 scripts/package-release.py dist/release
+          (cd dist/release && sha256sum -c SHA256SUMS)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gaptrace-1.0.0
+          path: dist/release/
+          if-no-files-found: error
+          retention-days: 7
+
+  attest:
+    if: github.repository == 'NhatThai2109/gaptrace' && github.ref == 'refs/tags/v1.0.0'
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      # Same run only. The signing job neither checks out nor runs project code.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: gaptrace-1.0.0
+          path: release
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: release/*
+          create-storage-record: false
