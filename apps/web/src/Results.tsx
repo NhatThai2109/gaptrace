@@ -298,7 +298,7 @@ export function Results({
               : `Tolerance ${amount(s.toleranceUnits, s.scale)}`}
           </span>
           {fields.a.date > 0 && s.choices.grain === "posting" && (
-            <span>{s.choices.windows ? "Windows confirmed" : "Windows unconfirmed"}</span>
+            <span>{s.choices.windows ? "Windows declared" : "Windows unconfirmed"}</span>
           )}
           {s.repeatedCount > 0 && (
             <strong>

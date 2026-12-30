@@ -103,6 +103,20 @@ test("inclusive start, exclusive end, explicit offsets and fractions keep exact 
   }
 });
 
+test("R01 matching records outside their own window still need review", () => {
+  for (const time of [late, utc.end, "invalid"]) {
+    const csv = `${header}x,${time},10`;
+    const result = run(csv, csv, { windows });
+    expect(result).toMatchObject({
+      gap: 0n, gross: 0n, explained: 0n, entries: [{ cause: "matched" }],
+      warnings: [{ code: "window_mismatch", entry: 1 }],
+    });
+    expect(run(csv, csv).warnings).toEqual([]);
+  }
+  const valid = `${header}x,${middle},10`;
+  expect(run(valid, valid, { windows }).warnings).toEqual([]);
+});
+
 test("incomplete event times or contradictory records cannot support a reporting period", () => {
   for (const at of [
     "",

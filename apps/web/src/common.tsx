@@ -63,9 +63,9 @@ export function Guide({ close }: { close: () => void }) {
         <p>
           Individual postings pair common rows first. A surplus needs an identical paired row in the
           same file, including every column, to qualify as a copy. Use totals by key for multiple
-          legitimate lines. The waterfall adds each signed change to A. Gross keeps both sides of an
-          offset visible. Select a finding to narrow the key list, then a key to see the original
-          rows.
+          legitimate lines. The waterfall adds each signed change to A. Gross counts offsets across
+          separate entries. Opposite amounts can cancel inside one group. Select a finding to narrow
+          the key list, then a key to see the original rows.
         </p>
         <h3>4. Export the full comparison</h3>
         <p>

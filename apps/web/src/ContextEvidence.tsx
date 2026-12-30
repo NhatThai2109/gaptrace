@@ -93,7 +93,9 @@ export function ContextEvidence({ item, summary }: { item: Item; summary: Summar
               <span className="bound">{windows[side].end}</span>
             </p>
           ))}
-          {mismatch ? (
+          {mismatch && item.cause !== "only_a" && item.cause !== "only_b" ? (
+            <p>At least one event has an invalid time or falls outside its declared period.</p>
+          ) : mismatch ? (
             <p>
               This row falls outside its own period or inside both. Check export times and late
               arrivals.

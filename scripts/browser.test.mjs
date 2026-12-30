@@ -561,6 +561,22 @@ test("B09 November needs declared periods and survives malformed input, edits an
   await contextMetrics(page, raw);
 });
 
+test("R01 matched amounts at an excluded boundary stay in the review list", async (t) => {
+  const page = await worksheet(t, 375);
+  const csv = "event_id,amount,time\nX,10,2026-12-01T00:00:00Z";
+  await select(page, fixture("a.csv", csv), fixture("b.csv", csv));
+  await contextFields(page, "3");
+  await november(page);
+  await contextMetrics(page, ["0", "0", "0", "0", "0"]);
+  assert.equal(await page.locator(".finding h2").innerText(), "One entry needs review.");
+  await see(page, "Windows declared");
+  await page.getByLabel("Needs review only (1)").check();
+  await see(page, "Check reporting windows");
+  await button(page, "Inspect X").click();
+  await see(page, "At least one event has an invalid time or falls outside its declared period.");
+  await accessible(page);
+});
+
 test("B09 an absent category needs a matched control and three keys", async (t) => {
   const page = await worksheet(t);
   const a = "id,amount,region\ns,42,D\nx,9,C\ny,2,C\nz,-11,C\nw,4,Rare";

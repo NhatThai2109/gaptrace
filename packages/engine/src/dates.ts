@@ -13,17 +13,17 @@ function inside(t: bigint, p: Period) {
 function times(rows: readonly PreparedRow[], position: number, period?: Period) {
   let first: bigint | undefined;
   let last: bigint | undefined;
-  let valid = true;
+  const invalid = new Set<number>();
   const values = rows.map((row) => {
     const t = instant(row.cells[position - 1]);
-    if (t === undefined || (period && !inside(t, period))) valid = false;
+    if (t === undefined || (period && !inside(t, period))) invalid.add(row.row);
     if (t !== undefined) {
       if (first === undefined || t < first) first = t;
       if (last === undefined || t > last) last = t;
     }
     return t;
   });
-  return { values, first, last, valid };
+  return { values, first, last, invalid, valid: invalid.size === 0 };
 }
 
 type Times = Record<Side, ReturnType<typeof times>>;
@@ -86,6 +86,13 @@ export function applyDates(findings: Finding[], rows: Rows, maps: Maps, periods?
       if (periods && (!entry.a.length || !entry.b.length)) {
         supported = false;
         notes.push("date_unverified");
+      } else if (
+        periods &&
+        (entry.a.some((id) => dates.a.invalid.has(id)) ||
+          entry.b.some((id) => dates.b.invalid.has(id)))
+      ) {
+        // Equality across sources says nothing about coverage by either period.
+        notes.push("window_mismatch");
       }
       continue;
     }
