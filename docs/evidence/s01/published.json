@@ -1,0 +1,68 @@
+{
+  "release": "https://github.com/NhatThai2109/gaptrace/releases/tag/v1.0.0",
+  "published": "2026-12-30T03:41:17Z",
+  "commit": "15a8ecf8ab119527bc114a0797dee54219cbe271",
+  "prCI": "https://github.com/NhatThai2109/gaptrace/actions/runs/52672311283",
+  "build": "https://github.com/NhatThai2109/gaptrace/actions/runs/52672711660/attempts/1",
+  "attestation": "https://github.com/NhatThai2109/gaptrace/attestations/88716163",
+  "predicateType": "https://slsa.dev/provenance/v1",
+  "source": {
+    "path": ".github/workflows/s01-provenance.yml",
+    "ref": "refs/tags/v1.0.0",
+    "repository": "https://github.com/NhatThai2109/gaptrace"
+  },
+  "assets": [
+    {
+      "name": "build.json",
+      "bytes": 926,
+      "download": "https://github.com/NhatThai2109/gaptrace/releases/download/v1.0.0/build.json",
+      "http": 200,
+      "sha256": "28bec80a0e2d48b9602b4bb9e74429a802908a68750c024e2248904d724cd49e"
+    },
+    {
+      "name": "gaptrace-cli-1.0.0.zip",
+      "bytes": 584013,
+      "download": "https://github.com/NhatThai2109/gaptrace/releases/download/v1.0.0/gaptrace-cli-1.0.0.zip",
+      "http": 200,
+      "sha256": "309182df516490b09061822e11725637982a5f7fea41989ccb4353a6edc94f5b"
+    },
+    {
+      "name": "gaptrace-verify-1.0.0.zip",
+      "bytes": 38561,
+      "download": "https://github.com/NhatThai2109/gaptrace/releases/download/v1.0.0/gaptrace-verify-1.0.0.zip",
+      "http": 200,
+      "sha256": "373cc43e4ea32158d0f5e33eb0bbd52c8a7fc1d46c8cad140e3af7a652977c46"
+    },
+    {
+      "name": "gaptrace-web-1.0.0.zip",
+      "bytes": 463391,
+      "download": "https://github.com/NhatThai2109/gaptrace/releases/download/v1.0.0/gaptrace-web-1.0.0.zip",
+      "http": 200,
+      "sha256": "ab90ebf9643fd8204475d31d13f4ea74a98e87f8f017937e4dcb9c421990192e"
+    },
+    {
+      "name": "gaptrace.cdx.json",
+      "bytes": 97097,
+      "download": "https://github.com/NhatThai2109/gaptrace/releases/download/v1.0.0/gaptrace.cdx.json",
+      "http": 200,
+      "sha256": "d45c93c310279f799f3281ede96ead147c173878ffe95b110ebab76cf60cd717"
+    },
+    {
+      "name": "SHA256SUMS",
+      "bytes": 431,
+      "download": "https://github.com/NhatThai2109/gaptrace/releases/download/v1.0.0/SHA256SUMS",
+      "http": 200,
+      "sha256": "ab87bded2ac01a24800c319aaeaa85ebd48d2a7231fce54acf4eacaf6983ae2d"
+    }
+  ],
+  "pages": {
+    "url": "https://nhatthai2109.github.io/gaptrace/",
+    "commit": "630bacd39c2bc09ac10fe9ce8e1be0751a534fa1",
+    "workflow": "https://github.com/NhatThai2109/gaptrace/actions/runs/52672888497",
+    "sameObservationsExcludingUrlAs": "candidate.json",
+    "identicalCaptures": [
+      "sample.png",
+      "mobile.png"
+    ]
+  }
+}

@@ -92,6 +92,8 @@ The owner accepted [Test](../04-test.md#test-decision) with GO for R01. No user 
 
 **S01.** The owner approved the tested release, Pages, CodeQL and signed provenance. Codex packaged the CLI, web files and separate verifier, challenged the frozen examples and dependency inventory, and rehearsed recovery from a new deployment tree. The [evidence](S01.md) separates the rehearsal from the [publication record](https://github.com/NhatThai2109/gaptrace/issues/24). The [signing workflow](../../.github/workflows/s01-provenance.yml) cannot publish a release or write to the repository.
 
+**Published.** [v1.0.0](https://github.com/NhatThai2109/gaptrace/releases/tag/v1.0.0) and [Pages](https://nhatthai2109.github.io/gaptrace/) passed the [signed-out checks](S01.md#published-release). The [tagged source](https://github.com/NhatThai2109/gaptrace/commit/15a8ecf8ab119527bc114a0797dee54219cbe271) excludes only the subsequent publication evidence on [PR #53](https://github.com/NhatThai2109/gaptrace/pull/53). The owner controls merges and the next stage.
+
 ## Remaining stages
 
 8. Automate — pending
