@@ -7,12 +7,12 @@ A reviewer needs to know how much changed, how many entries changed and which ap
 After [building the CLI](../README.md#check-the-workspace), use this interface.
 
 ```text
-gaptrace check CONTRACT.yml [--as-of YYYY-MM-DD] [--certificate NEW_FILE]
+gaptrace check CONTRACT.yml [--as-of YYYY-MM-DD] [--certificate NEW_FILE] [--mask HEADER]...
 ```
 
 The CLI reads the two named files beside the contract. Use distinct regular files. A symbolic link as a source or contract and two paths to the same file are rejected. Each source is limited to 64 MiB, 200,000 data records and 512 columns. The contract limit is 1 MiB. Use trusted directories with stable contents. Source identity and permissions remain the reviewer's responsibility.
 
-The command writes one JSON line to stdout. A conclusive result includes the engine and contract versions, SHA-256 of the original contract, the supplied date if present, scale, full entry count, net gap, grouped gross, unresolved count, applied entry IDs, remaining exposure and violations. Money is in exact integer units encoded as strings. At scale 2, `"500"` is 5.00. Even without source keys, paths, owner names or reasons, these reports reveal amounts and row positions. Keep them private.
+The command writes one JSON line to stdout. A conclusive result includes the engine and contract versions, SHA-256 of the original contract, the supplied date if present, scale, full entry count, net gap, grouped gross, unresolved count, applied entry IDs, remaining exposure and violations. Money is in exact integer units encoded as strings. At scale 2, `"500"` is 5.00. Even without source keys, paths, owner names or reasons, policy results can reveal amounts, counts and entry IDs. An optional certificate also contains source row positions. Keep them private.
 
 | Exit | Policy | Review action |
 |---|---|---|
@@ -107,7 +107,7 @@ jobs:
         with:
           node-version: "22.17.1"
           package-manager-cache: false
-      - uses: NhatThai2109/gaptrace@282bacc96810b8cf0ce5fd1e0244a9d3cba1f8d8
+      - uses: NhatThai2109/gaptrace@e47605f7d2caaeabccb3c4f57b1eba9470a094ed
         with:
           contract: fixtures/policy/v1/pass.yml
           allow-exceptions: "false"
