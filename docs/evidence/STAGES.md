@@ -76,7 +76,9 @@ The [Plan PR](https://github.com/NhatThai2109/gaptrace/pull/29) is open and has 
 
 **T01.** The owner requested GPT-6.3-Astra xHigh for the task. [PR #49](https://github.com/NhatThai2109/gaptrace/pull/49) adds regressions and exercises the six properties. Both certificate checkers returned the expected verdicts on 2,000 original pairs and their variants. [Clean and CI checks](T01.md) passed 443 tests. The [browser measurement](../04-test.md#browser-timings) reached a warm median of 534.9 ms for 100,000 rows per file. [Agent roles](MODEL_LOG.md#test-t01--30-december-2026) and [early failures](T01.md#test-history) explain the corrections.
 
-**Test remains open.** [T02](https://github.com/NhatThai2109/gaptrace/issues/21) requires a new GO. Cause scoring and external value evidence are pending. Remaining allowance is unknown.
+**T02.** The owner requested GPT-6.3-Astra xHigh and chose to run the human comparison later. [PR #50](https://github.com/NhatThai2109/gaptrace/pull/50) pins [GapBench](../../bench/gapbench/README.md), the baseline, [published retail revisions](../../bench/ons/README.md) and [the offline timing sheet](../../bench/trial/README.md). The [test record](T02.md) separates the 454 clean tests from the 1,848 synthetic comparisons. On holdout, the seven patterns achieved 72.14% row precision and 71.96% row recall. Amount recall was 42.02%. In the misleading family all 1,032 explanations were wrong.
+
+**Test awaits owner approval.** [Gate evidence](../04-test.md#test-decision) includes known limits and no user outcomes. [Review](https://github.com/NhatThai2109/gaptrace/issues/22) needs a new GO and a fresh session. Remaining allowance is unknown.
 
 ## Remaining stages
 

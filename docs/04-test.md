@@ -2,7 +2,33 @@
 
 **30 December 2026 · T01.** On the owner's laptop, the worksheet displayed the correct summary for 100,000 rows per file in **565.0 ms** on the first run. The median of five more runs was **534.9 ms**. The two certificate checkers returned the expected verdict on **24,000 submissions** from 2,000 distinct source pairs. [Run record and CI](evidence/T01.md) · [Raw browser measurements](evidence/t01-browser.json) · [Test plan](02-plan.md#6-verification-and-measurement)
 
-**The Test gate is open.** These checks exercise arithmetic, evidence and failure handling. Cause precision, recall, the spreadsheet comparison and the public example belong to [T02](https://github.com/NhatThai2109/gaptrace/issues/21). All T01 examples are development data. Keep them outside the holdout and timed user tasks.
+## Test decision
+
+**The technical evidence is ready for owner review.** The [T02 checks](evidence/T02.md) cover synthetic accuracy and a public example. The [T01 checks](evidence/T01.md) below cover the six properties, two verifiers, privacy and laptop measurements. The owner deferred the timed trial. User observations and time savings remain unmeasured. Keep [Review](https://github.com/NhatThai2109/gaptrace/issues/22) for a fresh session after approval.
+
+## GapBench
+
+**Use the flagged rows to investigate. Ask for source evidence before acting on a cause.** On 1,584 held-out comparisons GapTrace flagged 6,041 of 6,041 affected rows without flagging a clean one. It correctly named the planted pattern on **2,672 of 3,704 pattern predictions**. The high flag score and much lower explanation score answer different questions.
+
+| Holdout assessment | Row precision | Row recall | Amount precision | Amount recall |
+|---|---:|---:|---:|---:|
+| Raw key counts and sums · needs review | 93.21% | 87.29% | 99.53% | 98.60% |
+| Configured GapTrace · needs review | 100.00% | 100.00% | 100.00% | 100.00% |
+| Raw key counts and sums · exact pattern | — | 0.00% | — | 0.00% |
+| Configured GapTrace · exact pattern | **72.14%** | **71.96%** | **97.93%** | **42.02%** |
+
+The baseline flags both discrepancies in the separate public TradePulse example. It makes no pattern predictions, so pattern precision is undefined. GapTrace uses extra context, normalization and one-cent tolerance. The [full tables](../bench/gapbench/README.md#holdout-results) give both methods and splits for all twelve labels. The [frozen protocol](../bench/gapbench/protocol.md) gives every physical source row one vote, then separately weights it by absolute source cents. Of 16,829 holdout rows, 672 have zero amount. Their votes remain in row metrics.
+
+![GapBench holdout precision and recall for the seven patterns. Factor recall is 44.17% by row and 40.50% by amount.](evidence/t02/patterns.svg)
+
+**Weakest results.** All 1,032 false explanations came from the 576 deliberately misleading cases. The engine missed all 505 actual pattern rows in that family. In mixed cases it recovered just 2.10% of planted pattern weight. Factors dominate that denominator. Across holdout it missed 1,041 pattern rows and abstained on 336 ambiguous rows. The [second-sale example](../bench/gapbench/README.md) shows how a legitimate new sale is mistaken for a duplicate. These are repeated synthetic templates with new seeds. Their frequencies do not represent a customer population.
+
+The [development and holdout lists](../bench/gapbench/manifest.json), generator and targets were [frozen before scoring](https://github.com/NhatThai2109/gaptrace/commit/605bbf9a860f557cc5d92975621515d879e81137). There was no detector adjustment after seeing results. All T01 examples, public examples, the three worked cases and their combinations stay outside the holdout and timed tasks. The published seeds are now visible and cannot support a second blind claim after tuning.
+
+## Evidence outside GapBench
+
+- **Published revisions.** The [ONS replay](../bench/ons/README.md) uses two published estimates for each of twelve months. Ten changed. July 2025 moved up by 0.8 percentage points and August moved down by 0.6. The signed and absolute sums of the revisions are +1.5 and 2.9 percentage points. Treat them as checksums of monthly differences. The bulletin supplies revision context. The ledger only locates changed numbers.
+- **Human trial deferred.** Run `npm run trial` after installation to prepare an offline comparison. The spreadsheet comes first and GapTrace second with different records. See the [first-attempt protocol and five-minute volunteer script](../bench/trial/README.md). The owner chose to test later. No human timings, consented feedback or claimed savings. Machine runtimes below are separate.
 
 ## An example that should stay unresolved
 

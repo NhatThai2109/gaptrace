@@ -29,7 +29,8 @@ These are edited English summaries of the original requests. Personal fields, ac
 | 29 Dec 2026 | Go B15 using GPT-6.3-Astra xHigh. | [Policy results and corrections](B15.md), [role settings](MODEL_LOG.md#build-b15--29-december-2026) and [PR #46](https://github.com/NhatThai2109/gaptrace/pull/46). |
 | 29 Dec 2026 | Go B16 using GPT-6.3-Astra xHigh. | [Predictions and measured reruns](B16.md), [role settings](MODEL_LOG.md#build-b16--30-december-2026) and [PR #47](https://github.com/NhatThai2109/gaptrace/pull/47). Work crossed midnight in Asia/Ho_Chi_Minh. |
 | 30 Dec 2026 | Go B17 using GPT-6.3-Astra xHigh. Update GitHub Pages after tests pass. | [Masked output and Build gate](B17.md), [model choices](MODEL_LOG.md#build-b17--30-december-2026) and [PR #48](https://github.com/NhatThai2109/gaptrace/pull/48). The next GO accepted Build. |
-| 30 Dec 2026 | Go T01 using GPT-6.3-Astra xHigh. | [Test report](../04-test.md), [roles](MODEL_LOG.md#test-t01--30-december-2026) and [PR #49](https://github.com/NhatThai2109/gaptrace/pull/49). T02 pending. |
+| 30 Dec 2026 | Go T01 using GPT-6.3-Astra xHigh. | [Test report](../04-test.md), [roles](MODEL_LOG.md#test-t01--30-december-2026) and [PR #49](https://github.com/NhatThai2109/gaptrace/pull/49). |
+| 30 Dec 2026 | Go T02 with GPT-6.3-Astra xHigh. Defer the owner trial and explicitly report that no human data exist. | [GapBench and public example](T02.md), [role settings](MODEL_LOG.md#test-t02--30-december-2026) and [PR #50](https://github.com/NhatThai2109/gaptrace/pull/50). |
 
 ## Scoped instructions in brief
 
@@ -41,3 +42,7 @@ These are edited English summaries of the original requests. Personal fields, ac
 - Inventory adversarial coverage without editing files. Identify exact missing controls and distinguish balanced substitutions from inconsistent arithmetic.
 - Challenge the verifier test harness against the public specification. Check for overlapping failure reasons without inspecting the independent implementation.
 - Run a locked install and the full check once in a detached checkout. Report durations, counts, failures and tree state without fixes.
+
+- Generate synthetic ledger truth before prediction, including clean, mixed and misleading inputs. Work independently from the scorer and avoid the public examples.
+- Construct two distinct spreadsheet and GapTrace tasks with comparable structure. Check the answers independently by key. Use test seeds only.
+- Recalculate both scored partitions directly from row observations. Challenge denominators, label leakage, zero amounts and conclusions. Keep the product unchanged.

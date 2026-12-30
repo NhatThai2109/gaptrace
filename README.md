@@ -72,6 +72,14 @@ The prediction matched. E02 is still missing. Request a new export from the sour
 
 Try [three operations together](fixtures/repairs/README.md) to reverse a sign, convert units exactly and omit one surplus copy. See the [repair guide](docs/repairs.md) for prerequisites, SQL examples and the November cutoff counterexample. [Test evidence](docs/evidence/B16.md) includes the prediction, rerun and mobile view.
 
+## How often is the suggested cause right?
+
+[GapBench](bench/gapbench/README.md) scores two questions separately. On 1,584 held-out synthetic comparisons, the raw key baseline flagged 5,273 of 6,041 rows needing investigation. GapTrace flagged all 6,041. For the seven specific patterns, GapTrace achieved **72.14% precision and 71.96% recall by row**. Weighted by absolute source amount those figures were **97.93% and 42.02%**. Large unit conversions dominated the weighting.
+
+All 1,032 pattern claims in the deliberately misleading family were wrong. In [one replay](bench/gapbench/README.md), a valid second sale looked like a duplicate. Ask for a transaction identifier before acting on a proposed removal. See [the full tables](bench/gapbench/README.md#holdout-results) and [scope limits](docs/04-test.md#gapbench). These results describe this generator and configuration only.
+
+[Two published ONS releases](bench/ons/README.md) give a separate example of ten revised values across twelve months. The [human timing sheet](bench/trial/README.md) is ready for a later trial. No user timings or feedback have been collected.
+
 ## Export the comparison
 
 With amounts visible, select **Export results** after a successful comparison. The worker exports every entry and match, even when you filter the list or move to another page. Close the dialog to discard a pending download. Files already downloaded stay on your device.
@@ -262,7 +270,11 @@ The last command prints `gaptrace 0.0.0`. Run `./node_modules/.bin/gaptrace --he
 | `npm test -- tests/crosscheck.test.ts --reporter=verbose` | Check 2,000 seeded input pairs and their variants against both certificate verifiers |
 | `node --test --test-name-pattern=T01 scripts/browser.test.mjs scripts/smoke.test.mjs` | Exercise resource limits, offline recovery and policy failures after building |
 | `npm run test:browser` | Exercise the built worksheet, offline operation and selected axe accessibility checks in Chrome |
-| `npm run check` | Run the full sequence above, using the whole Vitest suite once |
+| `npm run test:trial` | Check the two synthetic tasks and offline timer, including a wrong submission |
+| `npm run check` | Run the full suite including a byte-for-byte replay of the committed GapBench scores |
+| `npm run --silent gapbench` | Print both splits, primary labels, confusion counts and weights as JSON |
+| `npm run --silent gapbench -- --case 3306004023 second-sale` | Replay a false duplicate with both CSVs and row-level predictions |
+| `npm run trial` | Build the local timing sheet for a human comparison |
 
 For an optional [performance measurement](docs/04-test.md#browser-timings), run `npm run --silent measure` after building. It generates synthetic files locally and prints JSON for one first run and five warm runs per size. On the test laptop the 100,000-row comparison per side took 565 ms on the first run and 534.9 ms at the warm median. The [test report](docs/04-test.md) explains the workload, safety checks and limitations.
 
