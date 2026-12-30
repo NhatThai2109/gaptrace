@@ -1,0 +1,147 @@
+{
+  "revision": "1efd25a433271d1e0c1b0bd7ef51685122b02a0b",
+  "node": "v22.17.1",
+  "steps": [
+    {
+      "name": "Originals",
+      "elapsedMs": 0,
+      "rows": [
+        3,
+        3
+      ],
+      "totals": [
+        "230.00",
+        "230.00"
+      ]
+    },
+    {
+      "name": "Sample",
+      "elapsedMs": 1951,
+      "metrics": [
+        "0.00",
+        "250.00",
+        "250.00",
+        "125.00",
+        "0"
+      ],
+      "evidence": {
+        "Duplicate copy": [
+          "B2"
+        ],
+        "Only in A": [
+          "A2"
+        ]
+      }
+    },
+    {
+      "name": "Copy",
+      "elapsedMs": 2246,
+      "predicted": [
+        [
+          "B total",
+          "230.00",
+          "105.00",
+          "—"
+        ],
+        [
+          "Net gap",
+          "0.00",
+          "−125.00",
+          "—"
+        ],
+        [
+          "Gross",
+          "250.00",
+          "—",
+          "—"
+        ]
+      ],
+      "measured": [
+        [
+          "B total",
+          "230.00",
+          "105.00",
+          "105.00"
+        ],
+        [
+          "Net gap",
+          "0.00",
+          "−125.00",
+          "−125.00"
+        ],
+        [
+          "Gross",
+          "250.00",
+          "—",
+          "125.00"
+        ]
+      ]
+    },
+    {
+      "name": "Independent check and policy",
+      "elapsedMs": 2571,
+      "proof": [
+        "Policy        FAIL · net 0.00, gross 250.00 · duplicate and only in A",
+        "Certificate   CONSISTENT without a digest · VERIFIED with the public test digest",
+        "Changed A     INVALID · input",
+        "Edited delta  INVALID · entry"
+      ]
+    },
+    {
+      "name": "Browser check",
+      "elapsedMs": 2959,
+      "original": "VERIFIED",
+      "originalWithoutDigest": "CONSISTENT",
+      "alteredDeltaWithoutDigest": "INVALID"
+    },
+    {
+      "name": "Collision",
+      "elapsedMs": 3446,
+      "metrics": [
+        "+5.00",
+        "5.00",
+        "0.00",
+        "0.00",
+        "1"
+      ],
+      "refs": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ]
+    },
+    {
+      "name": "Limits and correction",
+      "elapsedMs": 4055,
+      "baseline": {
+        "hits": 5273,
+        "predicted": 5657,
+        "planted": 6041,
+        "precision": "93.21%",
+        "recall": "87.29%"
+      },
+      "patterns": {
+        "hits": 2672,
+        "predicted": 3704,
+        "planted": 3713,
+        "precision": "72.14%",
+        "recall": "71.96%"
+      },
+      "sale": {
+        "seed": 3306004023,
+        "name": "second-sale",
+        "family": "negative",
+        "side": "b",
+        "row": 3,
+        "truth": "only_b",
+        "cents": "28659",
+        "baseline": "unexplained",
+        "gaptrace": "duplicate"
+      },
+      "cutoffRegression": "1 passed"
+    }
+  ],
+  "browser": "159.0.8154.113",
+  "totalMs": 4055
+}

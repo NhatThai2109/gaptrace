@@ -1,0 +1,67 @@
+Local post-run checks · 30 December 2026
+
+judge clone
+$ git rev-parse HEAD
+1efd25a433271d1e0c1b0bd7ef51685122b02a0b
+$ git status --short --branch
+## docs/d01-judge-walkthrough...origin/docs/d01-judge-walkthrough
+$ git diff --check
+exit 0
+$ shasum -a 256 README.md apps/cli/dist/index.js apps/web/dist/{index.html,licenses.txt,assets/*}
+904dc08b1621fb933d810f5d768837afc1e7a77d27e00938eac0151fff24df58  README.md
+8c7cb41a8eb1c8585d6b52ec8984339ce32835416dd8747786dd549fa36c0448  apps/cli/dist/index.js
+4184737107bee0a52fb192bb01afdeedbe4fec0fde71b7a4aed27c90a2171f6f  apps/web/dist/index.html
+b4e5f31589fcb2aa222e9258437796548123781fd12e8af7f5ceb5cd9bc1a048  apps/web/dist/licenses.txt
+26779770e61f755a7fd3ae6c4da4d7b9efa0d4d5f6fac5788584112a1fd2197f  apps/web/dist/assets/index-BcHzKaRh.css
+4dcb86626ddd9e0fec0836377140d9bfeb33e9576040335a4335de4d1b77f136  apps/web/dist/assets/index-SBRbi6vl.js
+aa5fde378c6bcb012ab7944046a9523a9919d8353a022fb11eebb53ec5ed830c  apps/web/dist/assets/mark-tcGbiKO3.svg
+
+qa clone
+$ git rev-parse HEAD
+1efd25a433271d1e0c1b0bd7ef51685122b02a0b
+$ git status --short --branch
+## docs/d01-judge-walkthrough...origin/docs/d01-judge-walkthrough
+$ git diff --check
+exit 0
+$ shasum -a 256 README.md apps/cli/dist/index.js apps/web/dist/{index.html,licenses.txt,assets/*}
+904dc08b1621fb933d810f5d768837afc1e7a77d27e00938eac0151fff24df58  README.md
+8c7cb41a8eb1c8585d6b52ec8984339ce32835416dd8747786dd549fa36c0448  apps/cli/dist/index.js
+4184737107bee0a52fb192bb01afdeedbe4fec0fde71b7a4aed27c90a2171f6f  apps/web/dist/index.html
+b4e5f31589fcb2aa222e9258437796548123781fd12e8af7f5ceb5cd9bc1a048  apps/web/dist/licenses.txt
+26779770e61f755a7fd3ae6c4da4d7b9efa0d4d5f6fac5788584112a1fd2197f  apps/web/dist/assets/index-BcHzKaRh.css
+4dcb86626ddd9e0fec0836377140d9bfeb33e9576040335a4335de4d1b77f136  apps/web/dist/assets/index-SBRbi6vl.js
+aa5fde378c6bcb012ab7944046a9523a9919d8353a022fb11eebb53ec5ed830c  apps/web/dist/assets/mark-tcGbiKO3.svg
+
+README used to extract the commands
+$ shasum -a 256 README.md
+904dc08b1621fb933d810f5d768837afc1e7a77d27e00938eac0151fff24df58  README.md
+
+QA clone · npm run check · counts from the console output
+Checked 134 files in 32ms. No fixes applied.
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+      Tests  342 passed (342)
+Ran 22 tests in 5.730s
+# pass 24
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# pass 66
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
