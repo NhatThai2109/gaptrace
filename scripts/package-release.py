@@ -52,6 +52,9 @@ def inventory(folder):
     bom["metadata"].pop("timestamp", None)
     components = {item["bom-ref"]: item for item in bom["components"]}
     lock = json.loads(Path("package-lock.json").read_text())["packages"]
+    # npm uses the checkout directory for the root display name even when
+    # the package URL and bom-ref already identify the locked project.
+    bom["metadata"]["component"]["name"] = lock[""]["name"]
     for location, pkg in lock.items():
         if "node_modules/" not in location or pkg.get("link"):
             continue
