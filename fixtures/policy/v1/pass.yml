@@ -1,0 +1,12 @@
+version: 1
+owner: example-reviewers
+scale: 2
+tolerance: "0.00"
+sources:
+  a: {file: a.csv, delimiter: comma, decimal: dot, group: none, keys: [event_id], measure: amount}
+  b: {file: b.csv, delimiter: comma, decimal: dot, group: none, keys: [event_id], measure: amount}
+limits:
+  - cause: changed
+    maxGross: "10.00"
+    maxEntries: 2
+exceptions: []

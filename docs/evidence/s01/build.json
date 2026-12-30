@@ -1,0 +1,23 @@
+{
+  "arch": "x86_64",
+  "commands": [
+    "npm ci --ignore-scripts --no-audit --no-fund",
+    "python3 scripts/package-release.py NEW_DIRECTORY"
+  ],
+  "commit": "15a8ecf8ab119527bc114a0797dee54219cbe271",
+  "engine": "0.0.0",
+  "lockfileSha256": "1cef816c9da2d373b58a0941bd2a882c7290bd808111e6d86f13dda7e0762e8e",
+  "node": "v22.17.1",
+  "npm": "11.10.1",
+  "python": "3.14.4",
+  "record": "Unsigned build metadata",
+  "sha256": {
+    "gaptrace-cli-1.0.0.zip": "309182df516490b09061822e11725637982a5f7fea41989ccb4353a6edc94f5b",
+    "gaptrace-verify-1.0.0.zip": "373cc43e4ea32158d0f5e33eb0bbd52c8a7fc1d46c8cad140e3af7a652977c46",
+    "gaptrace-web-1.0.0.zip": "ab90ebf9643fd8204475d31d13f4ea74a98e87f8f017937e4dcb9c421990192e",
+    "gaptrace.cdx.json": "d45c93c310279f799f3281ede96ead147c173878ffe95b110ebab76cf60cd717"
+  },
+  "source": "https://github.com/NhatThai2109/gaptrace",
+  "system": "Linux",
+  "version": "1.0.0"
+}

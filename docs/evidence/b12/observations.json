@@ -1,0 +1,203 @@
+{
+  "url": "https://nhatthai2109.github.io/gaptrace/",
+  "chrome": "159.0.8154.113",
+  "initialCookies": 0,
+  "httpStatus": 200,
+  "startupRequests": 5,
+  "loaded": {
+    "index.html": {
+      "bytes": 862,
+      "sha256": "299b5c9815feea35e284b986658ec35ed0df359622cc3745164f28beae129885"
+    },
+    "assets/index-C9lrl_vH.css": {
+      "bytes": 99465,
+      "sha256": "19b3a6c5d1f05e296beefa02bb6cd7d00ca58cfe4031afc0a7958b62e07f28b2"
+    },
+    "assets/index-NpvQ_iYq.js": {
+      "bytes": 295626,
+      "sha256": "80b8e440bd92e9260b6cf69564546806c40c10d885da1f26cb83867f10956cb3"
+    },
+    "assets/mark-tcGbiKO3.svg": {
+      "bytes": 367,
+      "sha256": "aa5fde378c6bcb012ab7944046a9523a9919d8353a022fb11eebb53ec5ed830c"
+    }
+  },
+  "network": {
+    "requestsAfterStartup": 0,
+    "unexpectedRequests": 0,
+    "sockets": 0,
+    "errors": 0
+  },
+  "axe": [
+    {
+      "screen": "start",
+      "width": 1280,
+      "violations": 0,
+      "incomplete": []
+    },
+    {
+      "screen": "sample",
+      "width": 1280,
+      "violations": 0,
+      "incomplete": []
+    },
+    {
+      "screen": "mobile",
+      "width": 375,
+      "violations": 0,
+      "incomplete": []
+    },
+    {
+      "screen": "missing",
+      "width": 375,
+      "violations": 0,
+      "incomplete": []
+    },
+    {
+      "screen": "downloads",
+      "width": 375,
+      "violations": 0,
+      "incomplete": []
+    },
+    {
+      "screen": "file-mapping",
+      "width": 375,
+      "violations": 0,
+      "incomplete": []
+    },
+    {
+      "screen": "cutoff",
+      "width": 375,
+      "violations": 0,
+      "incomplete": []
+    },
+    {
+      "screen": "collision",
+      "width": 375,
+      "violations": 0,
+      "incomplete": []
+    },
+    {
+      "screen": "paste",
+      "width": 375,
+      "violations": 0,
+      "incomplete": []
+    }
+  ],
+  "comparisons": [
+    {
+      "name": "sample",
+      "scale": 2,
+      "totals": {
+        "a": "23000",
+        "b": "23000",
+        "net": "0",
+        "gross": "25000",
+        "located": "25000",
+        "explained": "12500",
+        "itemGross": "25000"
+      },
+      "entries": 4,
+      "sha256": {
+        "json": "8107570ffa2d2dd69d166c9a4a8ad2d82b3a5544e98ffcf7b4ef8ec0d0558a6c",
+        "markdown": "e6cd0deaa076b4dd845424dcdfe908552e5d6087ce35f346511f0c031b77663c",
+        "csv": "55c103a46763e1708233420341a5265b80400820b23f21f27edddacd3018852e"
+      }
+    },
+    {
+      "name": "upload",
+      "scale": 2,
+      "totals": {
+        "a": "23000",
+        "b": "23000",
+        "net": "0",
+        "gross": "25000",
+        "located": "25000",
+        "explained": "12500",
+        "itemGross": "25000"
+      },
+      "entries": 4,
+      "sha256": {
+        "json": "8107570ffa2d2dd69d166c9a4a8ad2d82b3a5544e98ffcf7b4ef8ec0d0558a6c",
+        "markdown": "e6cd0deaa076b4dd845424dcdfe908552e5d6087ce35f346511f0c031b77663c",
+        "csv": "55c103a46763e1708233420341a5265b80400820b23f21f27edddacd3018852e"
+      }
+    },
+    {
+      "name": "tentative",
+      "scale": 2,
+      "totals": {
+        "a": "18000",
+        "b": "15000",
+        "net": "-3000",
+        "gross": "13000",
+        "located": "13000",
+        "explained": "0",
+        "itemGross": "13000"
+      },
+      "entries": 4,
+      "sha256": {
+        "json": "047723809f35fc919a9161fa7e3ea51f4feaab84a8d3299b48d2754ec154529f",
+        "markdown": "0f9ddb646128049618239b34ce43f8a884506a37636c41b85df8f3d9c62f445c",
+        "csv": "568b4ff36b0606269af3cb0b768652df270ce9eebebc0bdf646162c52b64aad9"
+      }
+    },
+    {
+      "name": "confirmed",
+      "scale": 2,
+      "totals": {
+        "a": "18000",
+        "b": "15000",
+        "net": "-3000",
+        "gross": "13000",
+        "located": "13000",
+        "explained": "13000",
+        "itemGross": "13000"
+      },
+      "entries": 4,
+      "sha256": {
+        "json": "9146be7a350170bc1c3781c3457e237969ae9e697a132f9c996b39ff11ccc05f",
+        "markdown": "2035cb1932164f7bcb9a21bbb8fc99af43dc616d69b854d1616b25a4ca0faa17",
+        "csv": "67c2a128c6bbbb91ce10927fded5a958c6c756c3ed25b58effbc5652c6562f5b"
+      }
+    },
+    {
+      "name": "collision",
+      "scale": 2,
+      "totals": {
+        "a": "10000",
+        "b": "10500",
+        "net": "500",
+        "gross": "500",
+        "located": "0",
+        "explained": "0",
+        "itemGross": null
+      },
+      "entries": 1,
+      "sha256": {
+        "json": "2010e76643d12d10f26879b63bc1d5683823d084413499c66121aac3c555e517",
+        "markdown": "5fc6198d7d4481c6d44d276a007753d08a7ff4c35b5500ea3f89d5bf0a60faaf",
+        "csv": "b886ddcbb40626b154a787cfe6613fc645fd01faf481371d0f7d2e2d90804274"
+      }
+    },
+    {
+      "name": "paste",
+      "scale": 2,
+      "totals": {
+        "a": "1225",
+        "b": "1226",
+        "net": "1",
+        "gross": "1",
+        "located": "1",
+        "explained": "0",
+        "itemGross": "1"
+      },
+      "entries": 2,
+      "sha256": {
+        "json": "baf2f6e391960d906a7c9682d7c3141bb50c05136f29a08cef38a01bb5cfbcc4",
+        "markdown": "1c4fd37efa85719cc8bbf77b116bc1088f879522ea45cdf30d22d9d91d0f95e3",
+        "csv": "4c102b88dbecd2750a4ba57551f8773584d7d0f4e2f4307aabda61f1077239c6"
+      }
+    }
+  ]
+}
