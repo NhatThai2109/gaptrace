@@ -43,7 +43,7 @@ Row counts, totals and even the list of amounts agree. A spreadsheet or SQL quer
 
 ## Five-minute walkthrough
 
-Target for [D01](https://github.com/NhatThai2109/gaptrace/issues/23). Rehearse from a clean clone, record elapsed time and link the tested revision. Disclose unavailable steps and omit them from the live demonstration.
+The [D01 rehearsal](evidence/D01.md#timed-rehearsal) covered each segment from a clean clone of [1efd25a](https://github.com/NhatThai2109/gaptrace/commit/1efd25a433271d1e0c1b0bd7ef51685122b02a0b). The automated run took 4.055 seconds after setup. The table gives presentation targets. No presenter or user was timed. Use the [README](../README.md#five-minute-judge-walkthrough) for the commands.
 
 | Target time | Action |
 |---|---|

@@ -36,3 +36,12 @@
 | `@codex review` | Ask for separate reviews of policy, repairs and masking. | [Three requests posted](R01.md#three-behavior-prs). Hosted reviews unconfirmed. [Fresh local checks](../05-review.md) recorded separately. |
 | Scheduled task | Review CI and dependency maintenance each week. | Planned |
 | GitHub Actions | Run checks on pull requests and main. Deployment and nightly benchmark automation remain outside the PR check. | Used for PR checks · [CI run](https://github.com/NhatThai2109/gaptrace/actions/runs/52078213556). Main trigger pending. [B15 CI](https://github.com/NhatThai2109/gaptrace/actions/runs/52568071758) includes tests of the prepared [composite Action](../../action.yml). The [two-step replay](B15.md#action-and-review) was local. Hosted policy enforcement is pending. [T01 CI](https://github.com/NhatThai2109/gaptrace/actions/runs/52643754227) includes the seeded differential test. Laptop timing stays opt-in. [T02 CI](https://github.com/NhatThai2109/gaptrace/actions/runs/52648118580) replays the published scores. No nightly schedule was enabled. |
+
+## Document
+
+| Capability | Why use it | Evidence and limits |
+|---|---|---|
+| Read-only scout and local search | Find mismatches between CLI flags, UI controls, the live build and the guides. | [Corrections](D01.md#checks-and-corrections) include the pre-fix policy example, trust field and deployment context. Local checks cannot establish a hosted policy gate. |
+| Shell, Chrome and Python | Follow the README with an empty checkout, capture the UI, then test a failed batch and two changed copies. | [Timed steps](D01.md#timed-rehearsal), [raw results](d01/run.json) and [separate clean setup](d01/setup.json). Useful for replay. Human timing remains unknown. |
+| GitHub CLI | Confirm the issue, read reporting status, apply one approved repository setting and read it back. | [Private intake](../../SECURITY.md) redirects to sign-in. No vulnerability report was submitted. |
+| Manual use of [record-evidence](../../.agents/skills/record-evidence/SKILL.md) | Separate the tested revision, published version, helper outcomes and presentation targets. | [D01 record](D01.md) and [model log](MODEL_LOG.md#document-d01--30-december-2026). |

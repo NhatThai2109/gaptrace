@@ -1,0 +1,60 @@
+{
+  "commands": [
+    {
+      "command": "git clone --branch docs/d01-judge-walkthrough --single-branch https://github.com/NhatThai2109/gaptrace.git",
+      "exit": 0,
+      "ms": 8017
+    },
+    {
+      "command": "npm ci --ignore-scripts --no-audit --no-fund",
+      "exit": 0,
+      "ms": 835
+    },
+    {
+      "command": "npm run build",
+      "exit": 0,
+      "ms": 4299
+    },
+    {
+      "command": "node apps/cli/dist/index.js --version",
+      "exit": 0,
+      "ms": 70
+    },
+    {
+      "command": "node scripts/demo.mjs",
+      "exit": 0,
+      "ms": 265
+    },
+    {
+      "command": "./node_modules/.bin/gaptrace run fixtures/understand/offset/a.csv fixtures/understand/offset/b.csv --key event_id --measure amount",
+      "exit": 0,
+      "ms": 444
+    },
+    {
+      "command": "./node_modules/.bin/gaptrace check fixtures/certificate/v1/offset/gaptrace.yml",
+      "exit": 1,
+      "ms": 74
+    },
+    {
+      "command": "node docs/evidence/d01/replay.mjs",
+      "exit": 0,
+      "ms": 4547
+    },
+    {
+      "command": "npm run --silent gapbench -- --case 3306004023 second-sale",
+      "exit": 0,
+      "ms": 403
+    },
+    {
+      "command": "npm test -- tests/dates.test.ts -t 'R01 a one-sided group'",
+      "exit": 0,
+      "ms": 862
+    }
+  ],
+  "cloneToVersionMs": 13221,
+  "cloneToDemoMs": 13487,
+  "revision": "1efd25a433271d1e0c1b0bd7ef51685122b02a0b",
+  "node": "v22.17.1",
+  "npm": "11.10.1",
+  "python3": "Python 3.15.3"
+}

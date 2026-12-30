@@ -82,10 +82,13 @@ The owner accepted [Test](../04-test.md#test-decision) with GO for R01. No user 
 
 ## 5. Review
 
-**R01.** A fresh engineering and controller review, a separate [ledger sweep](../05-review.md#reproduce-the-review) and three local PR reviews produced [eight corrections](../05-review.md#findings-and-outcomes). The owner authorized three hosted requests. The [record](R01.md) distinguishes those requests from observed reviews and model answers from owner responses. Gate decision pending.
+**R01.** A fresh engineering and controller review, a separate [ledger sweep](../05-review.md#reproduce-the-review) and three local PR reviews produced [eight corrections](../05-review.md#findings-and-outcomes). The owner authorized three hosted requests. The [record](R01.md) distinguishes those requests from observed reviews and model answers from owner responses. The owner accepted Review with GO for D01.
+
+## 6. Document
+
+**D01.** The owner asked for Stage 6 and separately authorized GitHub private vulnerability reporting. Codex wrote the [judge walkthrough](../../README.md), guides, private reporting procedure and [repeatable proof](https://github.com/NhatThai2109/gaptrace/commit/1efd25a433271d1e0c1b0bd7ef51685122b02a0b). It corrected stale version and policy claims, checked public setup in two independent clones and [timed the six demo segments](D01.md#timed-rehearsal). The full path worked locally. Human presentation time and user outcomes remain unknown. [PR #52](https://github.com/NhatThai2109/gaptrace/pull/52) awaits the owner’s decision. Shipping has not started.
 
 ## Remaining stages
 
-6. Document — pending
 7. Ship — pending
 8. Automate — pending

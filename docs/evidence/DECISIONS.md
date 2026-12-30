@@ -174,3 +174,9 @@ Use two vintage columns published together by [ONS](../../bench/ons/README.md) f
 The owner accepted Test with GO for [Review](../05-review.md) and requested GPT-6.3-Astra xHigh. The lead retained context and assigned fresh Codex contexts with no inherited chat to the engineering and controller passes, the invariant challenge and the separate PR comparisons. The owner confirmed an existing connection and approved three hosted requests. Keep evidence of requests separate from returned findings. No setup change, automatic trigger, publication or merge was authorized.
 
 Correct false policy passes before reviewing the controller labels. The period rule must consider non-unique one-sided rows even after earlier assignment. Keep warned matches visible, including after a repair. Preserve the distinction between a supported pattern and the source owner's decision. Keep the original T02 scores and deferred trial intact. The owner requested sample answers to the five questions. No independent answers were assessed.
+
+## 30 December 2026 · D01 documentation
+
+The owner accepted Review with GO for [D01](D01.md) and requested GPT-6.3-Astra xHigh. The owner separately authorized private vulnerability reporting for this repository. The lead enabled it and checked the setting and the signed-out redirect. Keep reports synthetic and private. No publication or merge approval followed from that setting.
+
+Use [a short walkthrough](../../README.md#the-60-second-walkthrough) for the decision and keep the [command reference](../reference.md) accessible separately. Preserve the frozen verifier specification and put operating instructions in a [companion guide](../certificate-guide.md). Time setup and scripted interaction separately. The presentation slots are targets. The owner deferred the human trial. Leave the valid second-sale counterexample visible alongside a separate corrected cutoff error.

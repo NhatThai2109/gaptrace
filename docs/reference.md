@@ -247,7 +247,7 @@ The last command prints `gaptrace 0.0.0`. Run `./node_modules/.bin/gaptrace --he
 | `npm run smoke` | Check both built outputs after a build |
 | `node --test --test-name-pattern=B10 scripts/browser.test.mjs` | Run the nine B10 Chrome cases after building |
 | `node --test --test-name-pattern=B13 scripts/browser.test.mjs scripts/smoke.test.mjs` | Check certificate downloads, originals and CLI file rules after building |
-| `node --test --test-name-pattern=B12 scripts/browser.test.mjs` | Repeat the six Tier 1 comparisons and the masked Build checks locally |
+| `node --test --test-name-pattern=B12 scripts/browser.test.mjs` | Repeat the six Tier 1 comparisons locally |
 | `npm run test:verifier` | Rebuild the 12-file handoff in a temporary directory and replay the independent Python tests |
 | `npm test -- tests/verify.test.ts` | Exercise the TypeScript certificate checker |
 | `node --test --test-name-pattern=B14 scripts/browser.test.mjs scripts/smoke.test.mjs` | Verify the built issuer with Python, then exercise local file selection, trust and cancellation in Chrome |
