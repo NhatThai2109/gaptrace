@@ -4,5 +4,5 @@
     "types": ["node"],
     "resolveJsonModule": true
   },
-  "include": ["**/*.ts", "../apps/*/vite.config.ts", "../vitest.config.ts"]
+  "include": ["**/*.ts", "../bench/**/*.ts", "../apps/*/vite.config.ts", "../vitest.config.ts"]
 }
