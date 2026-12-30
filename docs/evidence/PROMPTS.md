@@ -35,6 +35,7 @@ These are edited English summaries of the original requests. Personal fields, ac
 | 30 Dec 2026 | GO D01 with GPT-6.3-Astra xHigh. Enable private vulnerability reporting for GapTrace. | [Rehearsal](D01.md), [reporting instructions](../../SECURITY.md) and [model log](MODEL_LOG.md#document-d01--30-december-2026). |
 | 30 Dec 2026 | GO S01 with GPT-6.3-Astra xHigh. After checks, approve the tag, release and Pages update. Enable free default CodeQL and sign build provenance through GitHub. | [Shipping record](S01.md), [release procedure](../ship.md) and [model log](MODEL_LOG.md#ship-s01--30-december-2026). |
 | 30 Dec 2026 | GO A01 with GPT-6.3-Astra xHigh. Approve nightly checks, a labelled regression issue and closure, a rebuild of exactly v1.0.0, trial packaging and read-only version reporting. Resume using the same models. | [Hosted proof](A01.md), [operations guide](../automation.md) and [QA recovery](MODEL_LOG.md#automate-a01--30-december-2026). |
+| 30 Dec 2026 | GO A02 with GPT-6.3-Astra xHigh. Keep a required policy check only on the isolated demonstration branch. The owner schedules weekly maintenance. | [Required checks](A02.md), [weekly prompt](../weekly-maintenance.md) and [model log](MODEL_LOG.md#automate-a02--30-december-2026). |
 
 ## Scoped instructions in brief
 

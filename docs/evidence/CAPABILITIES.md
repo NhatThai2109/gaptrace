@@ -61,4 +61,6 @@
 |---|---|---|
 | GitHub Actions and CLI | Separate comparison code from issue and Pages write permissions. Exercise the approved workflows on real runners. | [Failed drill, issue, recovery, package, deployment and update report](A01.md). Timers await merge to main. |
 | Scoped Codex review and QA | Find the frozen oracle and check for false alerts and accidental deployment. Recover interrupted evidence without re-running a completed suite. | [Handoffs and arithmetic correction](MODEL_LOG.md#automate-a01--30-december-2026) and [offline guard checks](a01/guards.mjs). |
-| Manual record-evidence | Retain run metadata and relevant log lines after hosted logs expire. | [Run records](a01/runs.json) and [rehearsal checksums](a01/rehearsal.sha256). A02 remains pending. |
+| Manual record-evidence | Retain run metadata and relevant log lines after hosted logs expire. | [Run records](a01/runs.json) and [rehearsal checksums](a01/rehearsal.sha256). |
+| Public composite Action, GitHub CLI and an isolated branch ruleset | Keep the policy outcome distinct from the workspace tests and show the merge decision. | [Two DEMO PRs](A02.md), [required check observations](a02/checks.json) and [CLI replay](a02/decisions.json). |
+| Scheduled task preparation | Turn the owner's maintenance question into a repeatable read-only prompt. | [Setup and prompt](../weekly-maintenance.md) and [manual test](A02.md#weekly-review). Recurring execution belongs to the owner and is unverified. |

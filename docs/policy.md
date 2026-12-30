@@ -77,7 +77,7 @@ For each policy change, inspect the original hashes, selected entries, signs, gr
 
 ## Reuse the Action
 
-The [composite Action](../action.yml) is prepared for a Linux runner with Bash, Node 22.17.1 and npm 10.9 or later. It installs locked dependencies and builds the CLI inside the Action checkout. That step requires package registry access or a populated cache. The policy command reads local files and has no upload step. Inputs are passed through environment variables to an argument list. Only a constant decision label is printed by the gate. Absolute paths, parent traversal and symbolic links along the contract path are rejected.
+The [public v1.0.0 composite Action](https://github.com/NhatThai2109/gaptrace/blob/15a8ecf8ab119527bc114a0797dee54219cbe271/action.yml) runs on a Linux runner with Bash, Node 22.17.1 and npm 10.9 or later. It installs locked dependencies and builds the CLI inside the Action checkout. That step requires package registry access or a populated cache. The policy command reads local files and has no upload step. Inputs are passed through environment variables to an argument list. Only a constant decision label is printed by the gate. Absolute paths, parent traversal and symbolic links along the contract path are rejected.
 
 Run `npm run test:action` after the local build. The tests execute the decision step with a temporary workspace and both passing and failing contracts. To try the same step from the repository root, run these examples in Bash.
 
@@ -90,27 +90,24 @@ GAPTRACE_CONTRACT=fixtures/policy/v1/fail.yml node scripts/policy-action.mjs || 
 test "$result_code" -eq 1
 ```
 
-The following **job fragment** is for a future trusted caller using the synthetic example. It has no trigger. Review and pin the intended Action revision before enabling a hosted workflow. Keep credentials out of data processing. Follow GitHub's [composite action reference](https://docs.github.com/en/actions/reference/workflows-and-actions/metadata-syntax) and [secure use guidance](https://docs.github.com/en/actions/reference/security/secure-use).
+## Run the Action on a proposed batch
+
+[See the two policy decisions](evidence/A02.md) or open the [complete caller](../examples/claim-gate.yml). Its only proposed change is `fixtures/pr/claims.csv`. It compares those bytes with a base-owned reference under the same strict contract. The Action is available through the public repository at the full commit SHA of [v1.0.0](https://github.com/NhatThai2109/gaptrace/releases/tag/v1.0.0).
+
+1. In a trusted review branch, install the caller under `.github/workflows/` and change the branch filter to match your base. Keep the SHA pins and read-only permissions. Use [the reference](../fixtures/certificate/v1/offset/a.csv) and [contract](../fixtures/certificate/v1/offset/gaptrace.yml) at their existing paths for this synthetic example. Review all three files before accepting data.
+2. From that base, propose only `fixtures/pr/claims.csv` as a regular file. Use the reference bytes for a pass or [the duplicate and missing claim](../fixtures/certificate/v1/offset/b.csv) for a failure. Never commit a private export. The job checks out the proposed merge with both parents, takes the policy and A from the base, and stages the head's CSV as B. It rejects other changes, missing candidates and symlinks.
+3. To enforce the result, require **GapTrace claim policy** from the GitHub Actions app on the intended review branch. Verify the check is required on the PR. A red job alone need not prevent merging.
+
+The final step uses the published Action directly. The caller must prepare the three regular files under `review/` first.
 
 ```yaml
-permissions:
-  contents: read
-jobs:
-  policy:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
-        with:
-          node-version: "22.17.1"
-          package-manager-cache: false
-      - uses: NhatThai2109/gaptrace@e47605f7d2caaeabccb3c4f57b1eba9470a094ed
-        with:
-          contract: fixtures/policy/v1/pass.yml
-          allow-exceptions: "false"
+- name: Check the proposed claims
+  uses: NhatThai2109/gaptrace@15a8ecf8ab119527bc114a0797dee54219cbe271
+  with:
+    contract: review/gaptrace.yml
+    allow-exceptions: "false"
 ```
 
-PASS succeeds. PASS_WITH_EXCEPTIONS succeeds only with an explicit `allow-exceptions: "true"` and a valid `as-of` date. FAIL, INCONCLUSIVE, missing results, unexpected statuses, mismatched exits, timeouts and process errors block. Hosted demonstration, repository enforcement and publication remain separate decisions.
+PASS succeeds. PASS_WITH_EXCEPTIONS succeeds only with explicit `allow-exceptions: "true"` and a valid `as-of` date. FAIL and INCONCLUSIVE both stop the job. Read the constant decision label to distinguish a policy rejection from a runner or input error.
+
+**Trust boundary.** The example is for controlled synthetic PRs. A `pull_request` workflow can itself change in a proposal. Requiring a job name from the Actions app does not authenticate its YAML. Review the workflow and permissions independently and protect the caller, policy and reference outside the check before using this pattern for untrusted changes. Avoid running untrusted code with secrets or write privileges. See [GitHub secure use](https://docs.github.com/en/actions/reference/security/secure-use) and [required status checks](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#require-status-checks-to-pass-before-merging).

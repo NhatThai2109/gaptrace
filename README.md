@@ -114,4 +114,4 @@ Confirm comparable units. The worksheet and `run` use one key and one measure pe
 
 The owner chose the problem, approved stage boundaries and directed a solo Codex build. Codex explored adversarial examples, implemented the shared engine and tests, and used an isolated session for the independent verifier. Fresh reviewers found two false policy passes and an unsupported cutoff. [Corrections](docs/05-review.md) · [Stage record](docs/evidence/STAGES.md) · [Model choices and limits](docs/evidence/MODEL_LOG.md) · [Capability evidence](docs/evidence/CAPABILITIES.md)
 
-[Automation guide](docs/automation.md) · [Contributing](CONTRIBUTING.md) · [Change log](CHANGELOG.md) · [MIT license](LICENSE) · [Public data attribution](bench/ons/README.md)
+[Passing and blocked PRs](docs/evidence/A02.md) · [Automation guide](docs/automation.md) · [Contributing](CONTRIBUTING.md) · [Change log](CHANGELOG.md) · [MIT license](LICENSE) · [Public data attribution](bench/ons/README.md)

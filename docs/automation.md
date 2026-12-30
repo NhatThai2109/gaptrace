@@ -1,6 +1,6 @@
 # Operating the GapTrace checks
 
-A release reviewer can [follow an actual regression, issue and recovery](evidence/A01.md). The schedules below start after the owner merges the workflows into `main`. [GitHub runs scheduled workflows on the default branch](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). Start times can slip. An inactive public repository can have its schedules disabled.
+Review the [regression drill](evidence/A01.md), [required claim check](evidence/A02.md) and [weekly maintenance prompt](weekly-maintenance.md). The schedules below start after the owner merges the workflows into `main`. [GitHub runs scheduled workflows on the default branch](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). Start times can slip. An inactive public repository can have its schedules disabled.
 
 | Workflow | Vietnam time or event | Effect |
 |---|---|---|

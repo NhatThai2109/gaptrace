@@ -192,3 +192,11 @@ Retain GapTrace as the product name. Avoid the [existing executable collision](.
 The owner accepted Ship with GO for [A01](A01.md), requested GPT-6.3-Astra xHigh and approved free nightly comparisons, a separate issue writer, one labelled synthetic drill and its closure after recovery. Use an exact reviewed snapshot for both GapBench splits and the T01 per-host oracle. Keep execution errors visible as failed runs. Only changed measurements or a named verdict mismatch produce a drift signal. Deduplicate open alerts by bot and title. Retain human review of baseline changes and issue closure.
 
 The owner approved a read-only dependency report, automated packaging and rebuilding only the existing v1.0.0 Pages source. Choose 02:17 daily and Monday 02:43 Vietnam time for the two [schedules](../automation.md). Pin the checksum manifest, web ZIP and deployment source. The Pages build request uses the configured branch. Check the branch before and after and avoid concurrent source changes. Production pushes can package without deploying. No permission to publish a new release, change dependency pins or merge PRs was granted.
+
+## 30 December 2026 · A02 policy demonstration
+
+The owner approved A02 and separately authorized a retained, free [required check](https://github.com/NhatThai2109/gaptrace/rules/30872011) for `automate/a02-demo-base` alone. Require the GitHub Actions app and the exact job name. Keep both [DEMO PRs](A02.md) open and unmerged. Do not change the default branch or enable bypasses. Use the public Action at the existing v1.0.0 commit. No new release or Marketplace listing is needed to consume it by SHA.
+
+Hold A, the contract, amounts and workflow constant. Change a single event ID between the two candidates so that a zero net conceals a duplicate pattern and a missing reference. Verify the exact file diff and check outcomes as well as GitHub's merge decision. The controlled demonstration cannot establish independent reviewer approval or prevent every possible change to a PR's workflow.
+
+The owner creates any [weekly task](../weekly-maintenance.md). Suggest Monday at 09:00 Vietnam time after the proposed dependency report. Use a manual read-only rehearsal and keep reports private. An unavailable alert source remains unknown. No new security integration, schedule, secret or cost was authorized.
