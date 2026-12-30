@@ -14,8 +14,8 @@ Use the CLI ZIP with Node.js 22.17.1. No dependency installation or internet con
 
 ```sh
 node ./gaptrace.mjs --version
-node ./gaptrace.mjs run sample/a.csv sample/b.csv --key event_id --measure amount
-node ./gaptrace.mjs check sample/gaptrace.yml --certificate claims.json
+node ./gaptrace.mjs run samples/offset/a.csv samples/offset/b.csv --key event_id --measure amount
+node ./gaptrace.mjs check samples/offset/gaptrace.yml --certificate claims.json
 ```
 
 Expect `gaptrace 1.0.0 (engine 0.0.0)`. The engine identifier in the frozen certificates stays at 0.0.0. The release number identifies the product build. The report's scale is 2, net is `"0"` and grouped gross is `"25000"`. The last command deliberately exits **1** with FAIL. It creates `claims.json` for the failed batch. Use a new filename every time.
@@ -27,13 +27,22 @@ Run `node ./gaptrace.mjs --help` for flags. In usage messages, substitute `node 
 Use the separate verifier ZIP with Python 3.11 or later. These examples use a POSIX shell. In the extracted verifier directory run the following command.
 
 ```sh
-python3 ./gaptrace-verify sample/certificate.json sample/a.csv sample/b.csv \
-  --contract sample/gaptrace.yml --expected-sha256 "$(cat sample/trusted.sha256)"
+python3 ./gaptrace-verify samples/offset/certificate.json samples/offset/a.csv samples/offset/b.csv \
+  --contract samples/offset/gaptrace.yml --expected-sha256 "$(cat samples/offset/trusted.sha256)"
 ```
 
-On Windows use `py -3` and supply the 64 lowercase hex digits from the test file directly. Expect VERIFIED (exit 0). For the same test using the CLI's `claims.json`, supply its actual path as the first argument instead of `sample/certificate.json`.
+On Windows use `py -3` and supply the 64 lowercase hex digits from the test file directly. Expect VERIFIED (exit 0). For the same test using the CLI's `claims.json`, supply its actual path as the first argument instead of `samples/offset/certificate.json`.
 
 Omitting the digest returns CONSISTENT (exit 2) when the internal checks pass. In a copy, change the surplus entry's delta from `"12500"` to `"12501"` and check again without the digest. Expect INVALID (exit 1). Invocation or resource errors return 3. The included digest is a public test value. A real review requires an independently trusted certificate digest.
+
+For a balanced reassignment, try the second specimen. The first command returns CONSISTENT (exit 2). The second returns INVALID (exit 1) because the reviewer retained a digest of the original pairing.
+
+```sh
+v=samples/equal
+python3 ./gaptrace-verify "$v/reassigned.json" "$v/a.csv" "$v/b.csv"
+python3 ./gaptrace-verify "$v/reassigned.json" "$v/a.csv" "$v/b.csv" \
+  --expected-sha256 "$(cat "$v/trusted.sha256")"
+```
 
 ## Worksheet
 

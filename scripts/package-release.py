@@ -1,4 +1,5 @@
 """Build and test three separate ZIPs from a clean, locked checkout. Never publish."""
+import base64
 import hashlib
 import json
 from pathlib import Path
@@ -55,7 +56,9 @@ def inventory(folder):
         if "node_modules/" not in location or pkg.get("link"):
             continue
         ident = location.split("node_modules/")[-1] + "@" + pkg["version"]
-        require(ident in components and components[ident].get("hashes"), "Missing inventory: " + ident)
+        expected = {"alg": "SHA-512", "content": base64.b64decode(
+            pkg["integrity"].removeprefix("sha512-"), validate=True).hex()}
+        require(expected in components.get(ident, {}).get("hashes", []), "Missing inventory: " + ident)
     save_json(folder / "gaptrace.cdx.json", bom)
 
 
@@ -69,19 +72,19 @@ def smoke(archives):
         node = ["node", "--no-global-search-paths", "./gaptrace.mjs"]
         require(output(*node, "--version", cwd=cli) == f"gaptrace {release} (engine {engine})",
                 "Unexpected version")
-        ledger = json.loads(output(*node, "run", "sample/a.csv", "sample/b.csv",
+        ledger = json.loads(output(*node, "run", "samples/offset/a.csv", "samples/offset/b.csv",
                                    "--key", "event_id", "--measure", "amount", cwd=cli))
         require(ledger["totals"]["net"] == "0" and ledger["totals"]["gross"] == "25000",
                 "Unexpected totals")
-        decision = json.loads(output(*node, "check", "sample/gaptrace.yml", "--certificate",
+        decision = json.loads(output(*node, "check", "samples/offset/gaptrace.yml", "--certificate",
                                      "claims.json", cwd=cli, expected=1))
         require(decision["status"] == "FAIL", "Unexpected policy result")
         cert = cli / "claims.json"
-        require(cert.read_bytes() == (verifier / "sample/certificate.json").read_bytes(),
+        require(cert.read_bytes() == (verifier / "samples/offset/certificate.json").read_bytes(),
                 "Sample certificate differs")
-        check = [sys.executable, "./gaptrace-verify", str(cert), "sample/a.csv", "sample/b.csv",
-                 "--contract", "sample/gaptrace.yml"]
-        anchor = (verifier / "sample/trusted.sha256").read_text().strip()
+        check = [sys.executable, "./gaptrace-verify", str(cert), "samples/offset/a.csv", "samples/offset/b.csv",
+                 "--contract", "samples/offset/gaptrace.yml"]
+        anchor = (verifier / "samples/offset/trusted.sha256").read_text().strip()
         result = json.loads(output(*check, "--expected-sha256", anchor, cwd=verifier))
         require(result["result"] == "VERIFIED", "Independent verification failed")
         altered = json.loads(cert.read_bytes())
@@ -90,6 +93,16 @@ def smoke(archives):
         check[2] = "edited.json"
         invalid = json.loads(output(*check, cwd=verifier, expected=1))
         require(invalid == {"result": "INVALID", "reason": "entry"}, "Edited entry accepted")
+        for line in (verifier / "b14-handoff.sha256").read_text().splitlines():
+            value, name = line.split("  ", 1)
+            require(digest(verifier / name) == value, f"Verifier handoff changed at {name}")
+        swap = [sys.executable, "./gaptrace-verify", "samples/equal/reassigned.json",
+                "samples/equal/a.csv", "samples/equal/b.csv"]
+        unanchored = json.loads(output(*swap, cwd=verifier, expected=2))
+        require(unanchored["result"] == "CONSISTENT", "Unexpected unanchored reassignment")
+        anchor = (verifier / "samples/equal/trusted.sha256").read_text().strip()
+        anchored = json.loads(output(*swap, "--expected-sha256", anchor, cwd=verifier, expected=1))
+        require(anchored == {"result": "INVALID", "reason": "anchor"}, "Reassignment accepted")
         for file in web_files:
             require(digest(web / file) == digest(web_files[file]), "Static file mismatch")
 
@@ -106,8 +119,10 @@ if __name__ == "__main__":
     dest.parent.mkdir(exist_ok=True, parents=True)
     subprocess.run(["npm", "run", "build"], check=True)
     shared = {"LICENSE": Path("LICENSE"), "README.md": Path("docs/downloads.md")}
-    samples = {"sample/" + name: Path("fixtures/certificate/v1/offset") / name
+    samples = {"samples/offset/" + name: Path("fixtures/certificate/v1/offset") / name
                for name in ("a.csv", "b.csv", "gaptrace.yml", "certificate.json", "trusted.sha256")}
+    equal = {"samples/equal/" + name: Path("fixtures/certificate/v1/equal") / name
+             for name in ("a.csv", "b.csv", "reassigned.json", "certificate.json", "trusted.sha256")}
     web_dist = Path("apps/web/dist")
     web_files = {name: web_dist / name for name in ("index.html", "licenses.txt")}
     for asset in (web_dist / "assets").iterdir():
@@ -122,7 +137,8 @@ if __name__ == "__main__":
             **shared, **samples, "gaptrace.mjs": Path("apps/cli/dist/index.js"),
             "licenses.txt": Path("apps/cli/dist/licenses.txt")})
         verifier = archive(folder, f"gaptrace-verify-{release}", {
-            **shared, **samples, "gaptrace-verify": Path("verifier/gaptrace-verify"),
+            **shared, **samples, **equal, "b14-handoff.sha256": Path("docs/evidence/b14-handoff.sha256"),
+            "gaptrace-verify": Path("verifier/gaptrace-verify"),
             "gaptrace_verify.py": Path("verifier/gaptrace_verify.py"),
             "certificate-spec.md": Path("docs/certificate-spec.md"),
             "certificate-v1.schema.json": Path("schemas/certificate-v1.schema.json")})
