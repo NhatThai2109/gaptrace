@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   readdirSync,
@@ -500,6 +501,22 @@ test("B15 each YAML line break retains a collision rule after comments and binds
     hashes.add(result.contractHash);
   }
   assert.equal(hashes.size, 3);
+});
+
+test("R01 check reads the files beside the actual contract through a linked ancestor", (t) => {
+  const file = scratch(t);
+  mkdirSync(file("actual/sub"), { recursive: true });
+  symlinkSync(file("actual/sub"), file("link"), "dir");
+  const config = file("actual/gate.yml");
+  writeFileSync(config, fixtureText("pass.yml"));
+  for (const name of ["a.csv", "b.csv", "actual/a.csv"])
+    writeFileSync(file(name), "event_id,amount\nx,1\n");
+  writeFileSync(file("actual/b.csv"), "event_id,amount\nx,99\n");
+  // Keep ".." literal so the OS follows the link before traversing its parent.
+  const throughLink = `${file("link")}/../gate.yml`;
+  assert.deepEqual(gate(1, throughLink), gate(1, config));
+  symlinkSync(config, file("direct.yml"));
+  assert.equal(gate(3, file("direct.yml")).reason, "regular_file_required");
 });
 
 test("R01 blank required categories block clearance and certificate issuance", (t) => {

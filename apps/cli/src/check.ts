@@ -1,3 +1,4 @@
+import { realpathSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { parseArgs } from "node:util";
 import {
@@ -90,8 +91,11 @@ export async function check(args: string[]) {
     const contract = parseContract(bytes);
     if (!contract) return incomplete("invalid_contract");
     const { a, b } = contract.sources;
-    const left = snapshot(join(dirname(path), a.file), "a");
-    const right = snapshot(join(dirname(path), b.file), "b");
+    // Resolve the parent through the OS before join can collapse "link/..".
+    // Leave each final component to snapshot's regular-file and no-follow checks.
+    const directory = realpathSync.native(dirname(path));
+    const left = snapshot(join(directory, a.file), "a");
+    const right = snapshot(join(directory, b.file), "b");
     if (left.dev === right.dev && left.ino === right.ino) return incomplete("same_source");
     const first = readInput(left.data, a.delimiter),
       second = readInput(right.data, b.delimiter);
