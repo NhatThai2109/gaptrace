@@ -502,6 +502,26 @@ test("B15 each YAML line break retains a collision rule after comments and binds
   assert.equal(hashes.size, 3);
 });
 
+test("R01 blank required categories block clearance and certificate issuance", (t) => {
+  const file = scratch(t);
+  const config = file("gate.yml");
+  const output = file("result.json");
+  writeFileSync(
+    config,
+    fixtureText("pass.yml").replaceAll("measure: amount", "measure: amount, category: region"),
+  );
+  const row = (region) => `event_id,amount,region\nx,1,"${region}"\n`;
+  for (const [a, b] of [["\n", "\n"], ["\u00a0", "west"], ["west", " \t\r\n\u00a0"]]) {
+    writeFileSync(file("a.csv"), row(a));
+    writeFileSync(file("b.csv"), row(b));
+    assert.equal(gate(3, config, "--certificate", output).reason, "missing_category");
+    assert.equal(existsSync(output), false);
+  }
+  // Validation does not trim a nonblank value into an exact match.
+  writeFileSync(file("b.csv"), row(" west "));
+  assert.equal(gate(1, config).unresolved, 1);
+});
+
 test("B15 validates each declared timestamp and category before accepting even identical rows", (t) => {
   const file = scratch(t),
     config = file("contract.yml");

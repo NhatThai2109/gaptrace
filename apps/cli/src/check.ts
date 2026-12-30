@@ -55,7 +55,7 @@ function mapping(table: Table, source: Contract["sources"]["a"]): ColumnMapping 
   const start = parseInstant(source.windowStart),
     end = parseInstant(source.windowEnd);
   for (const { cells } of table.rows) {
-    if (category && !/[^ \t]/.test(cells[category - 1] ?? ""))
+    if (category && !cells[category - 1]?.trim())
       throw new Rejection("missing_category");
     if (date) {
       const value = parseInstant(cells[date - 1]);
