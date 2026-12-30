@@ -1,3 +1,4 @@
+import { version } from "../package.json";
 import { check } from "./check.js";
 import { bytes, save } from "./files.js";
 import { ENGINE_VERSION } from "@gaptrace/engine";
@@ -58,7 +59,8 @@ async function run(request: Request) {
 }
 
 const args = process.argv.slice(2);
-if (args.length === 1 && args[0] === "--version") console.log(`gaptrace ${ENGINE_VERSION}`);
+if (args.length === 1 && args[0] === "--version")
+  console.log(`gaptrace ${version} (engine ${ENGINE_VERSION})`);
 else if (args.length === 1 && args[0] === "--help") console.log(usage);
 else if (args[0] === "check") {
   const report = await check(args.slice(1));

@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
+  copyFileSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -19,10 +20,37 @@ const version = JSON.parse(readFileSync("packages/engine/package.json", "utf8"))
 const runCli = (...args) =>
   spawnSync(process.execPath, ["apps/cli/dist/index.js", ...args], { encoding: "utf8" });
 
-test("the built CLI reports the shared engine version", () => {
+test("the built CLI distinguishes release and frozen engine versions", () => {
   const result = runCli("--version");
   assert.equal(result.status, 0, result.stderr);
-  assert.equal(result.stdout.trim(), `gaptrace ${version}`);
+  const release = JSON.parse(readFileSync("package.json", "utf8")).version;
+  assert.match(release, /^\d+\.\d+\.\d+$/);
+  assert.equal(result.stdout.trim(), `gaptrace ${release} (engine ${version})`);
+});
+
+test("S01 the standalone CLI runs outside the workspace with just Node", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "gaptrace standalone "));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  copyFileSync("apps/cli/dist/index.js", join(dir, "gaptrace.mjs"));
+  for (const file of ["a.csv", "b.csv", "gaptrace.yml"]) {
+    copyFileSync(`fixtures/certificate/v1/offset/${file}`, join(dir, file));
+  }
+  const cli = (...args) =>
+    spawnSync(process.execPath, ["--no-global-search-paths", "gaptrace.mjs", ...args], {
+      cwd: dir,
+      encoding: "utf8",
+      env: { ...process.env, NODE_PATH: "", NODE_OPTIONS: "" },
+    });
+  const report = cli("run", "a.csv", "b.csv", "--key", "event_id", "--measure", "amount");
+  assert.equal(report.status, 0, report.stderr);
+  assert.equal(JSON.parse(report.stdout).totals.gross, "25000");
+  const gate = cli("check", "gaptrace.yml", "--certificate", "claims.json");
+  assert.equal(gate.status, 1, gate.stderr);
+  assert.equal(JSON.parse(gate.stdout).status, "FAIL");
+  assert.deepEqual(
+    readFileSync(join(dir, "claims.json")),
+    readFileSync("fixtures/certificate/v1/offset/certificate.json"),
+  );
 });
 
 test("an incomplete run never reports success", () => {
@@ -528,7 +556,11 @@ test("R01 blank required categories block clearance and certificate issuance", (
     fixtureText("pass.yml").replaceAll("measure: amount", "measure: amount, category: region"),
   );
   const row = (region) => `event_id,amount,region\nx,1,"${region}"\n`;
-  for (const [a, b] of [["\n", "\n"], ["\u00a0", "west"], ["west", " \t\r\n\u00a0"]]) {
+  for (const [a, b] of [
+    ["\n", "\n"],
+    ["\u00a0", "west"],
+    ["west", " \t\r\n\u00a0"],
+  ]) {
     writeFileSync(file("a.csv"), row(a));
     writeFileSync(file("b.csv"), row(b));
     assert.equal(gate(3, config, "--certificate", output).reason, "missing_category");
