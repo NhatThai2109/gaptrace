@@ -33,6 +33,7 @@ These are edited English summaries of the original requests. Personal fields, ac
 | 30 Dec 2026 | Go T02 with GPT-6.3-Astra xHigh. Defer the owner trial and explicitly report that no human data exist. | [GapBench and public example](T02.md), [role settings](MODEL_LOG.md#test-t02--30-december-2026) and [PR #50](https://github.com/NhatThai2109/gaptrace/pull/50). |
 | 30 Dec 2026 | GO R01 with GPT-6.3-Astra xHigh. Request reviews on #46–48 via the existing connection. Supply model answers to the five questions. | [Review and exercise](R01.md) and [roles](MODEL_LOG.md#review-r01--30-december-2026). |
 | 30 Dec 2026 | GO D01 with GPT-6.3-Astra xHigh. Enable private vulnerability reporting for GapTrace. | [Rehearsal](D01.md), [reporting instructions](../../SECURITY.md) and [model log](MODEL_LOG.md#document-d01--30-december-2026). |
+| 30 Dec 2026 | GO S01 with GPT-6.3-Astra xHigh. After checks, approve the tag, release and Pages update. Enable free default CodeQL and sign build provenance through GitHub. | [Shipping record](S01.md), [release procedure](../ship.md) and [model log](MODEL_LOG.md#ship-s01--30-december-2026). |
 
 ## Scoped instructions in brief
 

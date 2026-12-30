@@ -180,3 +180,9 @@ Correct false policy passes before reviewing the controller labels. The period r
 The owner accepted Review with GO for [D01](D01.md) and requested GPT-6.3-Astra xHigh. The owner separately authorized private vulnerability reporting for this repository. The lead enabled it and checked the setting and the signed-out redirect. Keep reports synthetic and private. No publication or merge approval followed from that setting.
 
 Use [a short walkthrough](../../README.md#the-60-second-walkthrough) for the decision and keep the [command reference](../reference.md) accessible separately. Preserve the frozen verifier specification and put operating instructions in a [companion guide](../certificate-guide.md). Time setup and scripted interaction separately. The presentation slots are targets. The owner deferred the human trial. Leave the valid second-sale counterexample visible alongside a separate corrected cutoff error.
+
+## 30 December 2026 · S01 release
+
+The owner accepted D01 with GO for [S01](S01.md) and requested GPT-6.3-Astra xHigh. The owner separately approved a v1.0.0 tag, GitHub Release and Pages update from the tested S01 revision after CI and recovery checks. Approval covers the default free CodeQL setup and signing in GitHub Actions with a public transparency record. The owner retains merge decisions. Nightly jobs, automatic deployment, automatic publication and dependency updates remain separate tasks.
+
+Retain GapTrace as the product name. Avoid the [existing executable collision](../research/alternatives.md#working-name) by distributing `gaptrace.mjs` for explicit local invocation with Node. Keep the independently built verifier separate. Preserve the original engine version inside the frozen certificate examples. Use the product version, source commit and attested asset digests for release identity. Test rollback without disrupting the live site.

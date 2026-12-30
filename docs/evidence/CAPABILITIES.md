@@ -45,3 +45,12 @@
 | Shell, Chrome and Python | Follow the README with an empty checkout, capture the UI, then test a failed batch and two changed copies. | [Timed steps](D01.md#timed-rehearsal), [raw results](d01/run.json) and [separate clean setup](d01/setup.json). Useful for replay. Human timing remains unknown. |
 | GitHub CLI | Confirm the issue, read reporting status, apply one approved repository setting and read it back. | [Private intake](../../SECURITY.md) redirects to sign-in. No vulnerability report was submitted. |
 | Manual use of [record-evidence](../../.agents/skills/record-evidence/SKILL.md) | Separate the tested revision, published version, helper outcomes and presentation targets. | [D01 record](D01.md) and [model log](MODEL_LOG.md#document-d01--30-december-2026). |
+
+## Ship
+
+| Capability | Why use it | Evidence and limits |
+|---|---|---|
+| Scoped release audit and dedicated QA | Exercise extracted files without workspace dependencies and compare independent builds. | [Missing specimen and checkout-name corrections](S01.md#failures-and-corrections). Both materially changed the distributions. |
+| Git, local scans and shell checks | Inspect all reachable objects, run OCR on the public-style screenshots and stage recovery with no remote. | [History scope](S01.md#history-and-dependencies), [lockfile advisory results](s01/osv.json) and [rollback drill](../rollback.md). No universal absence claim. |
+| GitHub settings and Actions | Enable default CodeQL, isolate OIDC signing and keep publication under owner approval. | [Preflight](https://github.com/NhatThai2109/gaptrace/actions/runs/52672047427) and [controls](S01.md#publication-controls). The default branch still needs source for language detection. |
+| Browser verification and manual record-evidence | Compare the known deployment, extracted candidate and recovery and link them to the exact revision. | [Observed comparisons](S01.md#rehearsal-evidence) separate local recovery from a real deployment. |

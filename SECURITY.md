@@ -10,6 +10,6 @@ Keep real files, credentials, private paths, account captures, certificates, log
 
 ## Scope and response
 
-The project is pre-release. Identify whether you tested the [published B17 worksheet](docs/evidence/B17.md#published-revision) or a source revision. The [review fixes](docs/05-review.md) are available in the D01 source. There is no published maintenance window or guaranteed response time.
+Identify the affected release, [live deployment](docs/evidence/STATUS.md) or source revision. Include the build digest when possible. The [review fixes](docs/05-review.md) are included in the 1.0.0 candidate. There is no published maintenance window or guaranteed response time.
 
 The maintainer can reproduce with synthetic inputs, assess affected revisions and coordinate a fix and disclosure privately. For a potentially incorrect clearance, stop relying on the result and preserve original evidence under your organization's access controls. [Threat model](docs/security.md) · [Ordinary bug reports](CONTRIBUTING.md)

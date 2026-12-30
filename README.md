@@ -4,7 +4,7 @@
 
 A distributor submitted promotion claims. The staging export repeats E01 and drops E02. A totals check misses both. GapTrace compares two local CSV or TSV files, accounts for every row and lets a reviewer test a correction on a copy.
 
-[Open the live worksheet](https://nhatthai2109.github.io/gaptrace/) · [Run locally](#check-the-workspace) · [Judge walkthrough](#the-60-second-walkthrough) · [Evidence pack](docs/evidence/README.md)
+[Open the live worksheet](https://nhatthai2109.github.io/gaptrace/) · [GitHub Releases](https://github.com/NhatThai2109/gaptrace/releases) · [Download guide](docs/downloads.md) · [Run from source](#check-the-workspace) · [Judge walkthrough](#the-60-second-walkthrough) · [Evidence pack](docs/evidence/README.md)
 
 ![Actual GapTrace worksheet. A starts at 230, an extra 125 brings the balance to 355 and a missing 125 returns B to 230. Grouped gross is 250.](docs/evidence/d01/waterfall.png)
 
@@ -23,14 +23,14 @@ Have the worksheet and a terminal ready after [setup](#check-the-workspace). Tim
 
 The last step issues a fresh certificate, checks it with independent Python and alters temporary copies. It checks both mutations without a digest so the input and arithmetic checks must catch them. [Try the edits by hand](#verify-a-certificate).
 
-**Which version?** [Pages runs B17](docs/evidence/B17.md#published-revision). The local build includes [eight review corrections](docs/05-review.md). On the live build, recheck masks after leaving the sample and check declared periods against source dates. Use the local build for the complete rehearsal and policy decisions.
+**Which version?** [Release notes](docs/release-notes.md) describe v1.0.0 and the [eight review corrections](docs/05-review.md). The [Ship issue](https://github.com/NhatThai2109/gaptrace/issues/24) records deployment and verification results. The older B17 site predates the fixes. Use the reviewed local build for the complete rehearsal and policy decisions.
 
 ## Check the workspace
 
-Use a POSIX shell, Git, [Node.js 22.17.1](.nvmrc), npm 10.9+ and Python 3.11+ as `python3`. Install Google Chrome for the automated browser rehearsal and full tests. No API key, account or global GapTrace install is needed. The commands use the D01 branch while the stacked PRs await merge. Once merged, you can omit `--branch docs/d01-judge-walkthrough` on main.
+Use a POSIX shell, Git, [Node.js 22.17.1](.nvmrc), npm 10.9+ and Python 3.11+ as `python3`. Install Google Chrome for the automated browser rehearsal and full tests. No API key, account or global GapTrace install is needed. The commands use the v1.0.0 release tag. For a pre-release checkout use `ship/s01-release` in its place.
 
 ```sh
-git clone --branch docs/d01-judge-walkthrough --single-branch https://github.com/NhatThai2109/gaptrace.git
+git clone --branch v1.0.0 --single-branch https://github.com/NhatThai2109/gaptrace.git
 cd gaptrace
 npm ci --ignore-scripts --no-audit --no-fund
 npm run build
@@ -38,9 +38,9 @@ node apps/cli/dist/index.js --version
 node scripts/demo.mjs
 ```
 
-Expect `gaptrace 0.0.0` (development version), one policy failure, a consistent and a verified check, and two rejected changes. The demo exits zero only when all expected results match. Keep this terminal in the repository root. In another terminal in the same directory run `npm run preview`, open the printed loopback URL and stop it with Ctrl+C when finished.
+Expect `gaptrace 1.0.0 (engine 0.0.0)`, one policy failure, a consistent and a verified check, and two rejected changes. The demo exits zero only when all expected results match. Keep this terminal in the repository root. In another terminal in the same directory run `npm run preview`, open the printed loopback URL and stop it with Ctrl+C when finished.
 
-For the automated five-minute **scenario**, run `node docs/evidence/d01/replay.mjs` after building. It drives a separate local Chrome preview, goes offline after page load and prints elapsed milliseconds and a temporary directory with screenshots and `run.json`. For the full suite run `npm run check`. [Command reference and individual tests](docs/reference.md#check-the-workspace)
+For the automated five-minute **scenario**, run `node docs/evidence/d01/replay.mjs` after building. It drives a separate local Chrome preview, goes offline after page load and prints elapsed milliseconds and a temporary directory with screenshots and `run.json`. For the full suite run `npm run check`. [Command reference and individual tests](docs/reference.md#check-the-workspace) · [Build the ZIPs](docs/ship.md)
 
 ## Run the CLI
 

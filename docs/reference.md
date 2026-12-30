@@ -6,7 +6,7 @@
 
 Open the [public worksheet](https://nhatthai2109.github.io/gaptrace/) and choose **Try a sample**. Follow the waterfall from 230 to 355 and back to 230. Select **Duplicate copy** or **Only in A** to filter the entries. Open a key with Enter and press Escape to return. **Show all entries** restores the full list, including the matched credit. The data is synthetic. One display unit represents 1,000 VND.
 
-**Review build.** The local build includes the [R01 corrections](05-review.md). Pages still runs B17. On the live build, reselect masks after leaving the sample and check the source dates against the declared periods. Use the corrected local build for these cases.
+**Review build.** The local build includes the [R01 corrections](05-review.md). Check the [deployment record](evidence/STATUS.md). On the older B17 build, reselect masks after leaving the sample and check the source dates against the declared periods. Use the corrected local build for these cases.
 
 The [signed-out check](evidence/B17.md) covers the sample, file imports, paste, [masking](#mask-columns), [certificate export](#issue-a-certificate) and [verification](#verify-a-certificate). The worksheet can also [simulate repairs](#simulate-repairs) on a copy. Run [policy checks](#check-a-reconciliation-policy) with the CLI. For a local worksheet, follow the [installation instructions](#check-the-workspace) and use `npm run preview`.
 
@@ -231,7 +231,7 @@ npm run check
 node apps/cli/dist/index.js --version
 ```
 
-The last command prints `gaptrace 0.0.0`. Run `./node_modules/.bin/gaptrace --help` for the comparison flags. To try the production build on your computer, run `npm run preview` and open the loopback URL printed in the terminal. The worksheet is in `apps/web/dist/`. Use `npm run build` first if you skipped the full check.
+The last command prints `gaptrace 1.0.0 (engine 0.0.0)`. Run `./node_modules/.bin/gaptrace --help` for the comparison flags. To try the production build on your computer, run `npm run preview` and open the loopback URL printed in the terminal. The worksheet is in `apps/web/dist/`. Use `npm run build` first if you skipped the full check.
 
 | Command | Scope |
 |---|---|
@@ -269,7 +269,7 @@ The last command prints `gaptrace 0.0.0`. Run `./node_modules/.bin/gaptrace --he
 
 For an optional [performance measurement](04-test.md#browser-timings), run `npm run --silent measure` after building. It generates synthetic files locally and prints JSON for one first run and five warm runs per size. On the test laptop the 100,000-row comparison per side took 565 ms on the first run and 534.9 ms at the warm median. The [test report](04-test.md) explains the workload, safety checks and limitations.
 
-To check the public site, build the [published source revision](evidence/B17.md#replay) and run `node scripts/verify-pages.mjs`. This opt-in check fetches the worksheet from GitHub Pages. It stops on a build mismatch. A successful run prints a temporary directory containing synthetic screenshots and measurements. CI uses only the local preview.
+To check the public site, build the revision listed in [deployment status](evidence/STATUS.md) and run `node scripts/verify-pages.mjs`. This opt-in check fetches the worksheet from GitHub Pages. It stops on a build mismatch. A successful run prints a temporary directory containing synthetic screenshots and measurements. CI uses only the local preview.
 
 ## Architecture
 

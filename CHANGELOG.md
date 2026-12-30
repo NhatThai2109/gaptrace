@@ -1,10 +1,12 @@
 # Change log
 
-## Unreleased
+## 1.0.0
 
-The CLI identifies this development build as `0.0.0`. The [live worksheet](docs/evidence/B17.md#published-revision) runs B17 and predates the review fixes below.
+The CLI reports product 1.0.0 and engine 0.0.0. The [release notes](docs/release-notes.md) explain the two versions and the [status record](docs/evidence/STATUS.md) tracks deployment separately.
 
 ### Added
+
+- [Standalone downloads](docs/downloads.md) with a bundled CLI, a separate independent verifier and a static worksheet. The packaging check exercises the extracted files and compares the dependency inventory to the lockfile.
 
 - Local CSV and TSV reconciliation in a worksheet and CLI, with exact decimals, row assignments, grouped gross, evidence links, collision warnings and [attribution rules](docs/how-attribution-works.md).
 - [Reports, masking](docs/reference.md#mask-columns) and [repair simulations](docs/repairs.md) on copies.
