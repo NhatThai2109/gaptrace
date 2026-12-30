@@ -22,6 +22,7 @@
     "check": "npm run lint && npm run typecheck && npm run test:boundary && npm test && npm run test:verifier && npm run build && npm run smoke && npm run test:action && npm run test:browser",
     "smoke": "node --test scripts/smoke.test.mjs",
     "test:browser": "node --test scripts/browser.test.mjs",
+    "measure": "node scripts/measure.mjs",
     "preview": "npm run preview -w @gaptrace/web"
   },
   "devDependencies": {
