@@ -1575,6 +1575,23 @@ test("B16 mixed edits, switching sides and SQL templates stay bound to the displ
   assert.equal(await dialog.getByText("Prediction matched").count(), 0);
 });
 
+test("R01 a sign repair still reports a matched entry outside the declared period", async (t) => {
+  const page = await worksheet(t, 375);
+  const file = (n) => fixture(`${n}.csv`, `id,amount,time\nx,${n},2025-01-01T00:00:00Z`);
+  await select(page, file(1), file(-1));
+  await contextFields(page, "3");
+  await november(page);
+  await button(page, "Compare files").click();
+  await button(page, "Simulate repairs").click();
+  await simulator(page).getByRole("checkbox").check();
+  await button(page, "Run on copy").click();
+  await see(page, "Prediction matched");
+  const outcome = await simulator(page).locator(".repair-outcome").innerText();
+  assert.match(outcome, /0 differences remain/);
+  assert.match(outcome, /1 matched entry still has warnings/);
+  await fitsPage(page);
+});
+
 test("B16 a reporting cutoff offers source guidance and no fabricated replacement", async (t) => {
   const page = await worksheet(t, 375);
   await select(page, "fixtures/understand/cutoff/a.csv", "fixtures/understand/cutoff/b.csv");

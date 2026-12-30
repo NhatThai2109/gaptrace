@@ -35,6 +35,7 @@ export interface RepairMeasurement extends RepairTotals {
   readonly grouped: boolean;
   readonly rows: Readonly<Record<Side, number>>;
   readonly differences: number;
+  readonly matchedWithWarnings: number;
   readonly unresolved: number;
 }
 
@@ -146,6 +147,13 @@ function measure(
   if (next.status !== "READY") return { status: "INCONCLUSIVE", reason: "rerun_failed" };
   if (next.gap !== prediction.gap || next.a.sum !== prediction.a || next.b.sum !== prediction.b)
     return { status: "INCONCLUSIVE", reason: "prediction_mismatch" };
+  // The worksheet also queues matched entries with notes. A single entry
+  // may carry multiple warnings, independently of its monetary difference.
+  const warnedMatches = new Set<number>();
+  for (const warning of next.warnings) {
+    if ("entry" in warning && next.entries[warning.entry - 1]?.cause === "matched")
+      warnedMatches.add(warning.entry);
+  }
   return {
     status: "TESTED",
     a: next.a.sum,
@@ -155,6 +163,7 @@ function measure(
     rows: { a: next.a.assignment.length, b: next.b.assignment.length },
     grouped: next.itemGross === null,
     differences: next.entries.reduce((n, e) => n + Number(e.cause !== "matched"), 0),
+    matchedWithWarnings: warnedMatches.size,
     unresolved: next.unresolvedCount,
   };
 }

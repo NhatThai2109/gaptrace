@@ -102,6 +102,10 @@ function Comparison({
                 ? "1 difference remains"
                 : `${measured.differences} differences remain`}
               .{measured.grouped && ` ${measured.unresolved} unresolved. Gross is grouped.`}
+              {measured.matchedWithWarnings > 0 &&
+                (measured.matchedWithWarnings === 1
+                  ? " 1 matched entry still has warnings."
+                  : ` ${measured.matchedWithWarnings} matched entries still have warnings.`)}
             </p>
           </>
         ) : prediction ? (

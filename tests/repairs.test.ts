@@ -58,12 +58,27 @@ test("A01 predicts B = 105 before rerunning. Only E01 is removable, E02 stays mi
     gross: 12500n,
     rows: { a: 3, b: 2 },
     differences: 1,
+    matchedWithWarnings: 0,
     unresolved: 0,
   });
   expect(preview.rerun()).toEqual(measured);
   expect(input).toEqual(original);
   expect(buildLedger(input)).toMatchObject({ gap: 0n, gross: 25000n });
   expect(plan(input, "a").repairs).toHaveLength(0);
+});
+
+test("R01 count warned matches once after the repair even if every amount agrees", () => {
+  const period = { start: "2026-01-01T00:00:00Z", end: "2027-01-01T00:00:00Z" };
+  const options = { windows: { a: period, b: period } };
+  const csv = (amount: number) =>
+    `id,amount,time\nx,${amount},2025-01-01T00:00:00Z\ny,2,invalid\ny,3,invalid`;
+  const columns = { ...map, date: 3 };
+  const input = pair(csv(1), csv(-1), columns);
+  const measured = predict(plan(input, "b", options)).rerun();
+  // x has a period warning. Each y has both a period and a repeated-key warning.
+  expect(measured).toMatchObject({
+    status: "TESTED", gap: 0n, gross: 0n, differences: 0, matchedWithWarnings: 3,
+  });
 });
 
 test("A21 refuses a repeated target, a fabricated insert, stale handles and an empty selection", () => {
