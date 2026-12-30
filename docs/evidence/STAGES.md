@@ -78,11 +78,14 @@ The [Plan PR](https://github.com/NhatThai2109/gaptrace/pull/29) is open and has 
 
 **T02.** The owner requested GPT-6.3-Astra xHigh and chose to run the human comparison later. [PR #50](https://github.com/NhatThai2109/gaptrace/pull/50) pins [GapBench](../../bench/gapbench/README.md), the baseline, [published retail revisions](../../bench/ons/README.md) and [the offline timing sheet](../../bench/trial/README.md). The [test record](T02.md) separates the 454 clean tests from the 1,848 synthetic comparisons. On holdout, the seven patterns achieved 72.14% row precision and 71.96% row recall. Amount recall was 42.02%. In the misleading family all 1,032 explanations were wrong. The [additional worksheet filter check](../../bench/gapbench/README.md#what-the-worksheet-shows) measured 89.99% row precision when matched entries with warnings are included.
 
-**Test awaits owner approval.** [Gate evidence](../04-test.md#test-decision) includes known limits and no user outcomes. [Review](https://github.com/NhatThai2109/gaptrace/issues/22) needs a new GO and a fresh session. Remaining allowance is unknown.
+The owner accepted [Test](../04-test.md#test-decision) with GO for R01. No user outcomes were measured.
+
+## 5. Review
+
+**R01.** A fresh engineering and controller review, a separate [ledger sweep](../05-review.md#reproduce-the-review) and three local PR reviews produced [eight corrections](../05-review.md#findings-and-outcomes). The owner authorized three hosted requests. The [record](R01.md) distinguishes those requests from observed reviews and model answers from owner responses. Gate decision pending.
 
 ## Remaining stages
 
-5. Review — pending
 6. Document — pending
 7. Ship — pending
 8. Automate — pending

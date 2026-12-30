@@ -7,7 +7,7 @@ Use the [local worksheet](../README.md#simulate-repairs) to ask what would happe
 1. Compare the original exports as individual postings. Check key identity, sign conventions, reporting periods and units. Inspect a key to see its original evidence.
 2. Select **Simulate repairs**. Pick the side to change. The other side stays fixed. B opens first. The scenario starts empty and covers the entire comparison, including entries outside an active filter.
 3. Select rows individually or choose **Select all** across pages. A label such as B2 means the second logical B record after the header. Its ledger entry can have a different number. **Predicted** shows the chosen side's new total and the remaining B minus A gap.
-4. Choose **Run on copy**. Check the **Rerun** column, including gross and any remaining differences. Gross is measured after regrouping. Equal net totals can still hide differences. If the rerun fails, reopen the original comparison and review the selected inputs.
+4. Choose **Run on copy**. Check the **Rerun** column, including gross and any remaining differences. The review build separately counts matched entries that still have warnings, once per entry. A repaired sign can leave a period warning. Gross is measured after regrouping. Equal net totals can still hide differences. If the rerun fails, reopen the original comparison and review the selected inputs.
 5. Deselect a row or clear the selection to discard its measured result. Switch sides, close the dialog or change the comparison to start a new plan. No edited file is saved. Export results and certificates always use the original data.
 
 | Operation | Evidence required | Change on the chosen copy |

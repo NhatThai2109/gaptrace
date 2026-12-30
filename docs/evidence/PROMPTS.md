@@ -31,6 +31,7 @@ These are edited English summaries of the original requests. Personal fields, ac
 | 30 Dec 2026 | Go B17 using GPT-6.3-Astra xHigh. Update GitHub Pages after tests pass. | [Masked output and Build gate](B17.md), [model choices](MODEL_LOG.md#build-b17--30-december-2026) and [PR #48](https://github.com/NhatThai2109/gaptrace/pull/48). The next GO accepted Build. |
 | 30 Dec 2026 | Go T01 using GPT-6.3-Astra xHigh. | [Test report](../04-test.md), [roles](MODEL_LOG.md#test-t01--30-december-2026) and [PR #49](https://github.com/NhatThai2109/gaptrace/pull/49). |
 | 30 Dec 2026 | Go T02 with GPT-6.3-Astra xHigh. Defer the owner trial and explicitly report that no human data exist. | [GapBench and public example](T02.md), [role settings](MODEL_LOG.md#test-t02--30-december-2026) and [PR #50](https://github.com/NhatThai2109/gaptrace/pull/50). |
+| 30 Dec 2026 | GO R01 with GPT-6.3-Astra xHigh. Request reviews on #46–48 via the existing connection. Supply model answers to the five questions. | [Review and exercise](R01.md) and [roles](MODEL_LOG.md#review-r01--30-december-2026). |
 
 ## Scoped instructions in brief
 
@@ -46,3 +47,8 @@ These are edited English summaries of the original requests. Personal fields, ac
 - Generate synthetic ledger truth before prediction, including clean, mixed and misleading inputs. Work independently from the scorer and avoid the public examples.
 - Construct two distinct spreadsheet and GapTrace tasks with comparable structure. Check the answers independently by key. Use test seeds only.
 - Recalculate both scored partitions directly from row observations. Challenge denominators, label leakage, zero amounts and conclusions. Keep the product unchanged.
+
+- Review the T02 snapshot twice in a new context, first as an engineer and then as a controller. Return reproducible discrepancies without changing code.
+- Challenge every ledger invariant with synthetic records in scratch storage. Report the smallest counterexample and the limits of each check.
+- Inspect the individual changes behind #46, #47 and #48 in a separate fresh context. Replay findings against the proposed corrections.
+- Check each distinct product revision in a clean worktree. Separate early results from the final suite.

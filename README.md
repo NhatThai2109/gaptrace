@@ -17,6 +17,8 @@ In the [synthetic TradePulse case](docs/promotion-claims.md), the two difference
 
 Open the [public worksheet](https://nhatthai2109.github.io/gaptrace/) and choose **Try a sample**. Follow the waterfall from 230 to 355 and back to 230. Select **Duplicate copy** or **Only in A** to filter the entries. Open a key with Enter and press Escape to return. **Show all entries** restores the full list, including the matched credit. The data is synthetic. One display unit represents 1,000 VND.
 
+**Review build.** The [R01 corrections](docs/05-review.md) are on the review branch. Pages still runs B17. On the live build, reselect masks after leaving the sample and check the source dates against the declared periods. Use the corrected local build for these cases.
+
 The [signed-out check](docs/evidence/B17.md) covers the sample, file imports, paste, [masking](#mask-columns), [certificate export](#issue-a-certificate) and [verification](#verify-a-certificate). The worksheet can also [simulate repairs](#simulate-repairs) on a copy. Run [policy checks](#check-a-reconciliation-policy) with the CLI. For a local worksheet, follow the [installation instructions](#check-the-workspace) and use `npm run preview`.
 
 ![The TradePulse waterfall adds a duplicate of 125 and subtracts a missing 125, leaving 230 on each side](docs/evidence/b17/sample.png)
@@ -39,7 +41,7 @@ The worksheet runs locally in a worker after startup. Unmasked source cells are 
 
 In **Review columns**, open **Mask columns** before changing key rules. For the synthetic sample, choose **Edit columns** first. Select `event_id` and compare again. Entries still link to the six rows. Their numbers replace the keys on screen, and Markdown and CSV show `[masked]`. Select `amount` to show counts only. Amounts, totals, row details, repair simulations and all downloads are then unavailable.
 
-- Selecting a header hides its values in both files. Mapped counterparts follow automatically, even with different names. Check the selection after remapping. **Back to files** keeps the selection. If a chosen name disappears on reload, all columns start hidden. **Start over** clears the selection.
+- Selecting a header hides its values in both files. Mapped counterparts follow automatically, even with different names. Check the selection after remapping. **Back to files** keeps the selection. Verify positions after changing files. If a chosen name disappears from both inputs on reload, all columns start hidden. **Start over** clears the selection.
 - When any column is masked, raw sample and pasted-source downloads are off. Keep the originals separately. Unsigned certificates still include amounts, row positions and hashes when allowed.
 - Masking limits the output of this comparison. The inputs, headers in the picker and manually entered settings remain available locally. A value repeated in an unrelated unselected column stays visible. Counts, findings and amounts can identify people or transactions. Earlier downloads and clipboard contents remain unchanged.
 

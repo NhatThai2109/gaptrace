@@ -4,7 +4,7 @@
 
 ## Test decision
 
-**The technical evidence is ready for owner review.** The [T02 checks](evidence/T02.md) cover synthetic accuracy and a public example. The [T01 checks](evidence/T01.md) below cover the six properties, two verifiers, privacy and laptop measurements. The owner deferred the timed trial. User observations and time savings remain unmeasured. Keep [Review](https://github.com/NhatThai2109/gaptrace/issues/22) for a fresh session after approval.
+**The owner accepted Test with GO for [R01](05-review.md).** The [T02 checks](evidence/T02.md) cover synthetic accuracy and a public example. The [T01 checks](evidence/T01.md) below cover the six properties, two verifiers, privacy and laptop measurements. The owner deferred the timed trial. User observations and time savings remain unmeasured.
 
 ## GapBench
 
